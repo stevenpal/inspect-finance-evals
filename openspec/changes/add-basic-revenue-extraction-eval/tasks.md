@@ -2,11 +2,11 @@
 
 ## 1. Set Up the Eval
 
-- [ ] 1.1 Add Inspect AI and Defeat Beta API as project dependencies and verify both import successfully.
+- [x] 1.1 Add Inspect AI and Defeat Beta API as project dependencies and verify both import successfully.
 
 ## 2. Save the Three Statements
 
-- [ ] 2.1 Create an approximately 20-line script with a hardcoded `AAPL`, `MSFT`, and `GOOG` constant that calls Defeat Beta and writes each quarterly income statement to a text file; run it once and inspect the three output files.
+- [x] 2.1 Create an approximately 20-line script with a hardcoded `AAPL`, `MSFT`, and `GOOG` constant that calls Defeat Beta and writes each quarterly income statement to a text file; run it once and inspect the three output files.
 
 ## 3. Build the Inspect Task
 

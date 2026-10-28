@@ -7,7 +7,10 @@ authors = [
     { name = "Steven Pal", email = "698097+stevenpal@users.noreply.github.com" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "defeatbeta-api>=0.0.63",
+    "inspect-ai>=0.3.286",
+]
 
 [project.scripts]
 inspect-finance-evals = "inspect_finance_evals:main"
