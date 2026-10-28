@@ -7,15 +7,11 @@ Provides a reproducible baseline for comparing local language models on determin
 ## ADDED Requirements
 
 ### Requirement: Explicit fixture acquisition
-The system SHALL provide an explicit acquisition operation that retrieves quarterly income statements for exactly AAPL, MSFT, and GOOG from Defeat Beta and saves one complete, readable text fixture per ticker.
+The system SHALL provide a script with a hardcoded list of AAPL, MSFT, and GOOG that retrieves each ticker's quarterly income statement from Defeat Beta and writes one readable text file per ticker.
 
 #### Scenario: Successful acquisition
 - **WHEN** the user runs the acquisition operation with network access and Defeat Beta data is available for all three tickers
 - **THEN** the system saves one quarterly income statement fixture each for AAPL, MSFT, and GOOG
-
-#### Scenario: Acquisition failure
-- **WHEN** a requested statement cannot be retrieved or does not contain a usable reporting period and total revenue value
-- **THEN** the operation reports the affected ticker and exits unsuccessfully rather than presenting the acquisition as complete
 
 ### Requirement: Frozen eval inputs
 The system SHALL execute the revenue extraction eval exclusively from saved local fixtures and SHALL NOT contact Defeat Beta or refresh financial data during an eval run.
@@ -23,10 +19,6 @@ The system SHALL execute the revenue extraction eval exclusively from saved loca
 #### Scenario: Eval runs from local data
 - **WHEN** the user runs the eval after fixtures and labels have been created
 - **THEN** all sample documents and targets are loaded from the repository without requesting financial data from Defeat Beta
-
-#### Scenario: Existing fixtures remain stable
-- **WHEN** the acquisition operation is invoked while target fixture files already exist and replacement was not explicitly requested
-- **THEN** the operation refuses to overwrite the existing fixtures
 
 ### Requirement: Auditable reference labels
 The system SHALL associate each fixture with a manually verifiable target containing the `total_revenue` value for the most recent reporting period shown in that fixture, along with the ticker and reporting period needed to audit the label.

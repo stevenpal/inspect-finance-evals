@@ -1,25 +1,19 @@
 # Tasks
 
-## 1. Establish the Eval Environment
+## 1. Set Up the Eval
 
-- [ ] 1.1 Add compatible, pinned Inspect AI, Defeat Beta API, and test dependencies to the project and verify the environment installs and imports them successfully with `uv sync` and import checks.
-- [ ] 1.2 Add the initial data, eval, and test directory structure and verify the package and test runner discover the empty scaffolding without errors.
+- [ ] 1.1 Add Inspect AI and Defeat Beta API as project dependencies and verify both import successfully.
 
-## 2. Acquire and Label the Static Dataset
+## 2. Save the Three Statements
 
-- [ ] 2.1 Implement deterministic rendering and validation for a Defeat Beta quarterly income statement, including reporting-period ordering and presence of `total_revenue`, and verify focused unit tests with fake statement data pass.
-- [ ] 2.2 Implement the explicit AAPL/MSFT/GOOG acquisition command with staged publication, acquisition metadata, clear per-ticker failures, and opt-in replacement of existing files; verify unit tests cover all three tickers, partial failure, and overwrite protection without network access.
-- [ ] 2.3 Document the one-time acquisition workflow next to the command, run it to create the three committed text fixtures, and verify each fixture is readable, complete, and records its acquisition time and latest reporting period.
-- [ ] 2.4 Manually inspect each fixture's latest period, create the three-record JSONL manifest with stable IDs and exact `total_revenue` target strings, and verify every target is a verbatim value visible in its referenced fixture.
+- [ ] 2.1 Create an approximately 20-line script with a hardcoded `AAPL`, `MSFT`, and `GOOG` constant that calls Defeat Beta and writes each quarterly income statement to a text file; run it once and inspect the three output files.
 
 ## 3. Build the Inspect Task
 
-- [ ] 3.1 Implement manifest validation and local sample loading, then verify tests reject missing, duplicate, malformed, or mismatched records and load exactly the AAPL, MSFT, and GOOG samples without invoking Defeat Beta.
-- [ ] 3.2 Implement the shared prompt template and Inspect task using the standard generation solver and exact-position non-numeric matching, then verify tests cover an exact answer, surrounding whitespace, added explanation, and numerically equivalent alternate formatting.
-- [ ] 3.3 Add task-level tests using controlled local fixtures or a mock model and verify Inspect records stable sample IDs, raw responses, per-sample verdicts, and aggregate accuracy.
+- [ ] 3.1 Manually identify the latest `total_revenue` value in each saved statement, record the three targets directly in the eval module, and verify each target appears verbatim in its statement.
+- [ ] 3.2 Implement the three-sample Inspect task with one shared extraction prompt, the standard generation solver, and exact text matching; run Inspect's task-discovery command and verify the task loads with three samples.
 
-## 4. Run and Explain the Baseline
+## 4. Run the Baseline
 
-- [ ] 4.1 Document the dataset layout, question, target-labeling process, exact-scoring semantics, generation settings, and Inspect log review workflow; verify every documented local command resolves the intended task and paths.
-- [ ] 4.2 Document and run equivalent Inspect commands for `ollama/gemma4:e2b` and `ollama/qwen3.5:4b` with temperature zero and the same token limit, then verify both runs produce logs containing all three scored samples and record the installed model details used for comparison.
-- [ ] 4.3 Run the complete offline test suite and project checks, and verify acquisition tests require neither network access nor Ollama while eval execution does not access Defeat Beta.
+- [ ] 4.1 Document the minimal commands for acquiring the statements, running the eval, and viewing Inspect logs; verify the commands match the implemented paths and task name.
+- [ ] 4.2 Run the unchanged task against `ollama/gemma4:e2b` and `ollama/qwen3.5:4b`, then verify both logs contain results for all three samples.

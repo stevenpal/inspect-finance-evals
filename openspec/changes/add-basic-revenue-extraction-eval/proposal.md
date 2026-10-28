@@ -6,11 +6,11 @@ The project needs a small, reproducible baseline for learning how Inspect AI eva
 
 ## What Changes
 
-- Add a one-time data acquisition command that retrieves quarterly income statements for AAPL, MSFT, and GOOG through Defeat Beta and saves stable local text fixtures.
+- Add a small script with a hardcoded list of AAPL, MSFT, and GOOG that retrieves each ticker's quarterly income statement from Defeat Beta and writes it to a local text file.
 - Add manually verified targets for the `total_revenue` value in the most recent reporting period represented by each saved fixture.
 - Add an Inspect AI task with three samples that asks models to return each statement's latest total revenue exactly as shown.
 - Score responses deterministically using exact matching without unit or numeric normalization.
-- Document how to acquire the fixtures once, review the labels, and run the same eval against `gemma4:e2b` and `qwen3.5:4b` through Ollama.
+- Document how to run the acquisition script, review the labels, and run the same eval against `gemma4:e2b` and `qwen3.5:4b` through Ollama.
 
 ## Capabilities
 
@@ -25,6 +25,6 @@ None.
 ## Impact
 
 - Adds Inspect AI and Defeat Beta API as project dependencies.
-- Adds a one-time acquisition entry point, committed financial-statement fixtures and labels, an Inspect eval task, and focused tests.
-- Requires network access only when explicitly acquiring fixtures and a running local Ollama service only when executing the eval.
-- Does not change or refresh fixtures during normal eval runs.
+- Adds a small acquisition script, saved financial-statement fixtures and labels, and an Inspect eval task.
+- Requires network access when running the acquisition script and a running local Ollama service when executing the eval.
+- Keeps fixture acquisition separate from normal eval runs.
