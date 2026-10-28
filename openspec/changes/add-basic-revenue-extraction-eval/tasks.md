@@ -10,8 +10,8 @@
 
 ## 3. Build the Inspect Task
 
-- [ ] 3.1 Manually identify the latest `total_revenue` value in each saved statement, record the three targets directly in the eval module, and verify each target appears verbatim in its statement.
-- [ ] 3.2 Implement the three-sample Inspect task with one shared extraction prompt, the standard generation solver, and exact text matching; run Inspect's task-discovery command and verify the task loads with three samples.
+- [x] 3.1 Manually identify the latest `total_revenue` value in each saved statement, record the three targets directly in the eval module, and verify each target appears verbatim in its statement.
+- [x] 3.2 Implement the three-sample Inspect task with one shared extraction prompt, the standard generation solver, and exact text matching; run Inspect's task-discovery command and verify the task loads with three samples.
 
 ## 4. Run the Baseline
 
