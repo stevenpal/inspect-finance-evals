@@ -21,17 +21,17 @@ INSTRUCTIONS:
 
 STATEMENTS = {
     "AAPL": {
-        "period": "2026-06-30",
+        "period": "TTM",
         "target": "466,823,000",
         "path": "aapl_quarterly_income_statement.txt",
     },
     "MSFT": {
-        "period": "2026-06-30",
+        "period": "TTM",
         "target": "331,839,000",
         "path": "msft_quarterly_income_statement.txt",
     },
     "GOOG": {
-        "period": "2026-06-30",
+        "period": "TTM",
         "target": "445,866,000",
         "path": "goog_quarterly_income_statement.txt",
     },

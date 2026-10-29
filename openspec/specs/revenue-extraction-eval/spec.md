@@ -21,14 +21,14 @@ The system SHALL execute the revenue extraction eval exclusively from saved loca
 - **THEN** all sample documents and targets are loaded from the repository without requesting financial data from Defeat Beta
 
 ### Requirement: Auditable reference labels
-The system SHALL associate each fixture with a manually verifiable target containing the `total_revenue` value for the most recent reporting period shown in that fixture, along with the ticker and reporting period needed to audit the label.
+The system SHALL associate each fixture with a manually verifiable target containing the `total_revenue` value from the TTM column, along with the ticker and period designation needed to audit the label.
 
 #### Scenario: Reviewer checks a target
 - **WHEN** a reviewer opens a sample's fixture and reference label
-- **THEN** the reviewer can identify the ticker and reporting period and confirm that the target exactly matches the displayed total revenue value
+- **THEN** the reviewer can identify the ticker and TTM column and confirm that the target exactly matches the displayed total revenue value
 
 ### Requirement: Consistent three-sample extraction task
-The system SHALL expose an Inspect task containing one sample for each saved statement and SHALL ask every sample to return only the total revenue for the most recent reporting period exactly as it appears in the statement.
+The system SHALL expose an Inspect task containing one sample for each saved statement and SHALL ask every sample to return only the total revenue from the TTM column exactly as it appears in the statement.
 
 #### Scenario: Task dataset is loaded
 - **WHEN** Inspect loads the revenue extraction task
@@ -36,7 +36,7 @@ The system SHALL expose an Inspect task containing one sample for each saved sta
 
 #### Scenario: Model receives a sample
 - **WHEN** a model is evaluated on a sample
-- **THEN** its input contains the complete saved statement and the instruction to return only the latest period's total revenue value
+- **THEN** its input contains the complete saved statement and the instruction to return only the TTM total revenue value
 
 ### Requirement: Deterministic exact scoring
 The system SHALL score each model response using deterministic exact text matching against the sample target after insignificant surrounding whitespace handling, without numeric or unit normalization.
