@@ -64,6 +64,8 @@ Introduce controlled complications one at a time, such as:
 - Distracting or similarly named line items.
 - Additional financial statement types and document representations.
 
+See [Milestone-03-Details.md](Milestone-03-Details.md) for the planned 3A-3F sub-milestones, task contracts, scoring approach, and implementation sequence.
+
 Learning goals:
 
 - Design adversarial and edge-case samples.
