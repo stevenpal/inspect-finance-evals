@@ -4,7 +4,7 @@ from defeatbeta_api.data.ticker import Ticker
 
 
 TICKERS = ("AAPL", "MSFT", "GOOG")
-DATA_DIR = Path(__file__).parent / "data" / "revenue_extraction"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "income_statements"
 
 
 def main() -> None:

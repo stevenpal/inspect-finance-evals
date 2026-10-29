@@ -2,10 +2,10 @@
 
 ## 1. Reorganize shared inputs and milestone 1
 
-- [ ] 1.1 Move the three unchanged statement fixtures from `data/revenue_extraction/` to `data/income_statements/` and verify the destination contains exactly the AAPL, MSFT, and GOOG files with unchanged contents.
-- [ ] 1.2 Move the acquisition entry point to `scripts/acquire_statements.py`, update its output directory, and verify Python can compile the script and its resolved output paths target `data/income_statements/`.
-- [ ] 1.3 Create the eval subpackage and move the baseline task to `src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py`, preserving its exact TTM labels and scoring behavior; verify Inspect discovers a three-sample task from the new path.
-- [ ] 1.4 Update README acquisition and milestone 1 commands for the new paths and verify the documented task-discovery or eval command resolves successfully.
+- [x] 1.1 Move the three unchanged statement fixtures from `data/revenue_extraction/` to `data/income_statements/` and verify the destination contains exactly the AAPL, MSFT, and GOOG files with unchanged contents.
+- [x] 1.2 Move the acquisition entry point to `scripts/acquire_statements.py`, update its output directory, and verify Python can compile the script and its resolved output paths target `data/income_statements/`.
+- [x] 1.3 Create the eval subpackage and move the baseline task to `src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py`, preserving its exact TTM labels and scoring behavior; verify Inspect discovers a three-sample task from the new path.
+- [x] 1.4 Update README acquisition and milestone 1 commands for the new paths and verify the documented task-discovery or eval command resolves successfully.
 
 ## 2. Add structured multi-value extraction
 
