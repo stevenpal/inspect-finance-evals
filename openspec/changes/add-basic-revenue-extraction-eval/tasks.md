@@ -15,5 +15,5 @@
 
 ## 4. Run the Baseline
 
-- [ ] 4.1 Document the minimal commands for acquiring the statements, running the eval, and viewing Inspect logs; verify the commands match the implemented paths and task name.
-- [ ] 4.2 Run the unchanged task against `ollama/gemma4:e2b` and `ollama/qwen3.5:4b`, then verify both logs contain results for all three samples.
+- [x] 4.1 Document the minimal commands for acquiring the statements, running the eval, and viewing Inspect logs; verify the commands match the implemented paths and task name.
+- [x] 4.2 Run the unchanged task against `ollama/gemma4:e2b` and `ollama/qwen3.5:4b`, then verify both logs contain results for all three samples.
