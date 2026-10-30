@@ -14,9 +14,9 @@
 
 ## 3. Multiple Reporting Periods
 
-- [ ] 3.1 Add scorer tests for date-keyed exact-string extraction, covering the complete schema, invalid JSON, missing and extra dates, a transposed value, a substituted TTM value, and partial period accuracy; verify the test command passes.
-- [ ] 3.2 Implement an independently discoverable milestone 3C task that extracts Total Revenue for `2026-06-30`, `2026-03-31`, and `2025-12-31` without unit normalization and reports JSON, schema, per-date, and period-accuracy diagnostics; verify Inspect discovers the task and all three reference objects match the frozen statements.
-- [ ] 3.3 Document milestone 3C discovery, both baseline-model commands, the exact string contract, and period diagnostics in the README; verify every documented command resolves the intended task.
+- [x] 3.1 Add scorer tests for date-keyed exact-string extraction, covering the complete schema, invalid JSON, missing and extra dates, a transposed value, a substituted TTM value, and partial period accuracy; verify the test command passes.
+- [x] 3.2 Implement an independently discoverable milestone 3C task that extracts Total Revenue for `2026-06-30`, `2026-03-31`, and `2025-12-31` without unit normalization and reports JSON, schema, per-date, and period-accuracy diagnostics; verify Inspect discovers the task and all three reference objects match the frozen statements.
+- [x] 3.3 Document milestone 3C discovery, both baseline-model commands, the exact string contract, and period diagnostics in the README; verify every documented command resolves the intended task.
 
 ## 4. Explicit Missing Values
 

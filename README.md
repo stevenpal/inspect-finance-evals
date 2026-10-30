@@ -93,6 +93,36 @@ After a run, use `inspect log list` and `inspect view` to review every
 diagnostic, raw response, exact target, and the source-value metadata for each
 ticker.
 
+## Milestone 3C: multiple reporting periods
+
+Run the date-keyed exact-string scorer and frozen-reference tests, then confirm
+Inspect discovers the task:
+
+```console
+uv run pytest tests/test_milestone_03c_multiple_reporting_periods.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03c_multiple_reporting_periods.py
+```
+
+Run the same milestone 3C task against each baseline model:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03c_multiple_reporting_periods.py@multiple_reporting_periods --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03c_multiple_reporting_periods.py@multiple_reporting_periods --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
+```
+
+The prompt requests Total Revenue for `2026-06-30`, `2026-03-31`, and
+`2025-12-31`. The response must be a bare JSON object with exactly those dates
+as keys and their displayed values copied exactly as strings, including commas.
+Values are not unit-normalized, and substituting the TTM value is incorrect.
+
+The scorer reports independent `json_valid`, `schema_valid`, `2026-06-30`,
+`2026-03-31`, `2025-12-31`, and `period_accuracy` diagnostics. A correct date
+retains credit even if another date is missing, transposed, or incorrect, or an
+extra key makes the complete schema invalid. After a run, use
+`uv run inspect log list` and `uv run inspect view` to inspect these diagnostics,
+the raw date-keyed response, exact target, and requested-period metadata for
+each ticker.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
