@@ -32,10 +32,10 @@
 
 ## 6. Earnings-Call Transcript Acquisition and Validation
 
-- [ ] 6.1 Inspect the installed DefeatBeta API for earnings-call transcript operations and select explicit, comparable ticker/period inputs for AAPL, MSFT, and GOOG; verify the chosen call and period-selection behavior with a small read-only invocation or API-level inspection before writing the acquisition path.
-- [ ] 6.2 Implement the one-time transcript acquisition operation with hardcoded selected inputs, readable files under `data/earnings_call_transcripts/`, auditable ticker/period metadata, and explicit unavailable-data handling; run it once and verify exactly three non-empty fixtures are saved or that unavailable inputs are reported without placeholder files.
-- [ ] 6.3 Inspect and record each acquired fixture's reporting period, quarterly-revenue wording and value, prepared-remarks/Q&A structure, character or token size, and representation artifacts; verify all three contain a comparable explicitly reported quarterly revenue value and reasonably fit the intended local-model context before proceeding.
-- [ ] 6.4 If task 6.3 fails its comparability or context check, pause implementation and revise the OpenSpec proposal, spec, design, and remaining tasks with the observed evidence; verify the revised change validates before resuming. If it passes, record that no revision was required.
+- [x] 6.1 Inspect the installed DefeatBeta API for earnings-call transcript operations and select explicit, comparable ticker/period inputs for AAPL, MSFT, and GOOG; verify the chosen call and period-selection behavior with a small read-only invocation or API-level inspection before writing the acquisition path.
+- [x] 6.2 Implement the one-time transcript acquisition operation with hardcoded selected inputs, readable files under `data/earnings_call_transcripts/`, auditable ticker/period metadata, and explicit unavailable-data handling; run it once and verify exactly three non-empty fixtures are saved or that unavailable inputs are reported without placeholder files.
+- [x] 6.3 Inspect and record each acquired fixture's reporting period, quarterly-revenue wording and value, prepared-remarks/Q&A structure, character or token size, and representation artifacts; verify all three contain a comparable explicitly reported quarterly revenue value and reasonably fit the intended local-model context before proceeding.
+- [x] 6.4 If task 6.3 fails its comparability or context check, pause implementation and revise the OpenSpec proposal, spec, design, and remaining tasks with the observed evidence; verify the revised change validates before resuming. If it passes, record that no revision was required.
 
 ## 7. Earnings-Call Transcript Extraction
 
