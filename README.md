@@ -6,6 +6,9 @@ Acquire and save the three quarterly income statements:
 uv run python scripts/acquire_statements.py
 ```
 
+All documented eval commands use `--max-samples 1 --max-connections 1` so
+samples and model requests run sequentially on the local Ollama instance.
+
 Confirm Inspect discovers the milestone 1 revenue extraction task:
 
 ```console
@@ -16,8 +19,8 @@ Run the milestone 1 revenue extraction task against each baseline model (with
 Ollama running and both model tags installed):
 
 ```console
-uv run inspect eval src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py@revenue_extraction --model ollama/gemma4:e2b
-uv run inspect eval src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py@revenue_extraction --model ollama/qwen3.5:4b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py@revenue_extraction --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_01_revenue_extraction.py@revenue_extraction --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
 ```
 
 Confirm Inspect discovers the milestone 2 structured extraction task:
@@ -29,8 +32,8 @@ uv run inspect list tasks src/inspect_finance_evals/evals/milestone_02_structure
 Run the unchanged milestone 2 task against each baseline model:
 
 ```console
-uv run inspect eval src/inspect_finance_evals/evals/milestone_02_structured_extraction.py@structured_extraction --model ollama/gemma4:e2b
-uv run inspect eval src/inspect_finance_evals/evals/milestone_02_structured_extraction.py@structured_extraction --model ollama/qwen3.5:4b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_02_structured_extraction.py@structured_extraction --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_02_structured_extraction.py@structured_extraction --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
 ```
 
 ## Milestone 3A: single-value unit normalization
@@ -46,8 +49,8 @@ uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03a_unit_nor
 Run the same milestone 3A task against each baseline model:
 
 ```console
-uv run inspect eval src/inspect_finance_evals/evals/milestone_03a_unit_normalization.py@unit_normalization --model ollama/gemma4:e2b
-uv run inspect eval src/inspect_finance_evals/evals/milestone_03a_unit_normalization.py@unit_normalization --model ollama/qwen3.5:4b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03a_unit_normalization.py@unit_normalization --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03a_unit_normalization.py@unit_normalization --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
 ```
 
 The prompt identifies the source values as thousands of dollars and asks for
@@ -59,6 +62,36 @@ symbols, and other non-numeric output are rejected.
 After a run, use `inspect log list` and `inspect view`. Review the aggregate
 `accuracy` score and each AAPL, MSFT, and GOOG sample's raw output, target,
 score, and metadata to audit the source value and conversion.
+
+## Milestone 3B: structured unit normalization
+
+Run the structured decimal scorer tests, then confirm Inspect discovers the
+task:
+
+```console
+uv run pytest tests/test_milestone_03b_structured_unit_normalization.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03b_structured_unit_normalization.py
+```
+
+Run the same milestone 3B task against each baseline model:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03b_structured_unit_normalization.py@structured_unit_normalization --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03b_structured_unit_normalization.py@structured_unit_normalization --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
+```
+
+The prompt asks for TTM Total Revenue, Operating Income, and Net Income Common
+Stockholders as JSON numbers in billions. It states that the source statement
+is in thousands and includes a short thousands-to-billions example. The scorer
+reports independent `json_valid`, `schema_valid`, `total_revenue`,
+`operating_income`, `net_income`, and `field_accuracy` diagnostics. Field
+values use exact decimal comparison: insignificant trailing zeros are accepted,
+rounding is rejected, and correct fields retain credit even when the whole
+object violates the schema.
+
+After a run, use `inspect log list` and `inspect view` to review every
+diagnostic, raw response, exact target, and the source-value metadata for each
+ticker.
 
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the

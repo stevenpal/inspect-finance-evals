@@ -8,9 +8,9 @@
 
 ## 2. Structured Unit Normalization
 
-- [ ] 2.1 Add scorer tests for structured decimal output, covering valid JSON numbers, trailing-zero equivalence, rounding rejection, strings, booleans, invalid JSON, missing and extra keys, and partial field success; verify the test command passes.
-- [ ] 2.2 Implement an independently discoverable milestone 3B task for TTM Total Revenue, Operating Income, and Net Income Common Stockholders as JSON numbers in billions, with exact decimal targets and independent JSON, schema, per-field, and field-accuracy diagnostics; verify Inspect discovers the task and a scorer test demonstrates partial credit independently of schema validity.
-- [ ] 2.3 Document milestone 3B discovery, both baseline-model commands, the three normalized fields, and every reported diagnostic in the README; verify every documented command resolves the intended task.
+- [x] 2.1 Add scorer tests for structured decimal output, covering valid JSON numbers, trailing-zero equivalence, rounding rejection, strings, booleans, invalid JSON, missing and extra keys, and partial field success; verify the test command passes.
+- [x] 2.2 Implement an independently discoverable milestone 3B task for TTM Total Revenue, Operating Income, and Net Income Common Stockholders as JSON numbers in billions, with exact decimal targets and independent JSON, schema, per-field, and field-accuracy diagnostics; verify Inspect discovers the task and a scorer test demonstrates partial credit independently of schema validity.
+- [x] 2.3 Document milestone 3B discovery, both baseline-model commands, the three normalized fields, and every reported diagnostic in the README; verify every documented command resolves the intended task.
 
 ## 3. Multiple Reporting Periods
 
