@@ -26,9 +26,9 @@
 
 ## 5. Similar Line Items
 
-- [ ] 5.1 Add deterministic checks for the TTM EBITDA labels, including distinct EBITDA and Normalized EBITDA values for MSFT and GOOG and the identical AAPL control; verify the expected values match the frozen statement rows.
-- [ ] 5.2 Implement an independently discoverable milestone 3E task that requests the row labeled exactly `EBITDA` without calling attention to Normalized EBITDA, uses `generate()`, and exact-scores the copied TTM string; verify Inspect discovers three samples and their metadata identifies AAPL as the non-discriminating control.
-- [ ] 5.3 Document milestone 3E discovery, both baseline-model commands, and the need to interpret MSFT and GOOG per-sample results separately from the AAPL control; verify every documented command resolves the intended task.
+- [x] 5.1 Add deterministic checks for the TTM EBITDA labels, including distinct EBITDA and Normalized EBITDA values for MSFT and GOOG and the identical AAPL control; verify the expected values match the frozen statement rows.
+- [x] 5.2 Implement an independently discoverable milestone 3E task that requests the row labeled exactly `EBITDA` without calling attention to Normalized EBITDA, uses `generate()`, and exact-scores the copied TTM string; verify Inspect discovers three samples and their metadata identifies AAPL as the non-discriminating control.
+- [x] 5.3 Document milestone 3E discovery, both baseline-model commands, and the need to interpret MSFT and GOOG per-sample results separately from the AAPL control; verify every documented command resolves the intended task.
 
 ## 6. Earnings-Call Transcript Acquisition and Validation
 

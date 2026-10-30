@@ -155,6 +155,34 @@ preserved in a mixed response. After a run, use `uv run inspect log list` and
 `uv run inspect view` to inspect these diagnostics, the raw response, exact
 target, and missing-period metadata for each ticker.
 
+## Milestone 3E: similar line items
+
+Run the frozen-row checks, then confirm Inspect discovers the similar-line-item
+task:
+
+```console
+uv run pytest tests/test_milestone_03e_similar_line_items.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03e_similar_line_items.py
+```
+
+Run the same milestone 3E task against each baseline model:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03e_similar_line_items.py@similar_line_items --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03e_similar_line_items.py@similar_line_items --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
+```
+
+The prompt asks for the TTM value from the row labeled exactly `EBITDA`, and
+the exact scorer accepts only that copied string. Interpret MSFT and GOOG
+per-sample results separately: their EBITDA and Normalized EBITDA values differ,
+so they reveal whether the requested row was selected. AAPL's two TTM values
+are identical, so its sample is a non-discriminating control and a correct AAPL
+answer alone is not evidence that the model distinguished the labels.
+
+After a run, use `uv run inspect log list` and `uv run inspect view` to review
+each ticker's raw response, target, exact score, and `is_discriminating`
+metadata rather than relying only on aggregate accuracy.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
