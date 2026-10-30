@@ -20,9 +20,9 @@
 
 ## 4. Explicit Missing Values
 
-- [ ] 4.1 Add scorer tests for typed missing values, covering present strings, JSON `null`, the string `"null"`, `"N/A"`, `"*"`, wrong field types, and partial correctness in a mixed object; verify the test command passes.
-- [ ] 4.2 Implement an independently discoverable milestone 3D task for `2023-03-31`, `2022-12-31`, and `2022-09-30`, requiring exact strings for present Total Revenue values and JSON `null` for `*`; verify its targets reproduce the three-missing AAPL, two-missing MSFT, and one-missing GOOG pattern.
-- [ ] 4.3 Document milestone 3D discovery, both baseline-model commands, true-null behavior, and per-date diagnostics in the README; verify every documented command resolves the intended task.
+- [x] 4.1 Add scorer tests for typed missing values, covering present strings, JSON `null`, the string `"null"`, `"N/A"`, `"*"`, wrong field types, and partial correctness in a mixed object; verify the test command passes.
+- [x] 4.2 Implement an independently discoverable milestone 3D task for `2023-03-31`, `2022-12-31`, and `2022-09-30`, requiring exact strings for present Total Revenue values and JSON `null` for `*`; verify its targets reproduce the three-missing AAPL, two-missing MSFT, and one-missing GOOG pattern.
+- [x] 4.3 Document milestone 3D discovery, both baseline-model commands, true-null behavior, and per-date diagnostics in the README; verify every documented command resolves the intended task.
 
 ## 5. Similar Line Items
 

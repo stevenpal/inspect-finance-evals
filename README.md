@@ -123,6 +123,38 @@ extra key makes the complete schema invalid. After a run, use
 the raw date-keyed response, exact target, and requested-period metadata for
 each ticker.
 
+## Milestone 3D: explicit missing values
+
+Run the typed missing-value scorer and frozen-reference tests, then confirm
+Inspect discovers the task:
+
+```console
+uv run pytest tests/test_milestone_03d_explicit_missing_values.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03d_explicit_missing_values.py
+```
+
+Run the same milestone 3D task against each baseline model:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03d_explicit_missing_values.py@explicit_missing_values --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03d_explicit_missing_values.py@explicit_missing_values --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
+```
+
+The prompt requests Total Revenue for `2023-03-31`, `2022-12-31`, and
+`2022-09-30`. Present values must be copied exactly as JSON strings, while a
+cell displayed as `*` must be represented by the JSON value `null`. The strings
+`"null"`, `"N/A"`, and `"*"` are not substitutes for true null. The fixtures
+deliberately progress from three missing AAPL values to two for MSFT and one for
+GOOG.
+
+The scorer reports independent `json_valid`, `schema_valid`, `2023-03-31`,
+`2022-12-31`, `2022-09-30`, and `period_accuracy` diagnostics. Schema validity
+requires each date's value to have the type implied by that ticker's target;
+per-date credit remains independent, so correct present and missing fields are
+preserved in a mixed response. After a run, use `uv run inspect log list` and
+`uv run inspect view` to inspect these diagnostics, the raw response, exact
+target, and missing-period metadata for each ticker.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
