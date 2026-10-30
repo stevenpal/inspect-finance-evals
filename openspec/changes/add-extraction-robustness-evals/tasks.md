@@ -2,9 +2,9 @@
 
 ## 1. Single-Value Unit Normalization
 
-- [ ] 1.1 Add a focused test module for the plain decimal scorer, covering exact values, insignificant trailing zeros, rounded values, surrounding prose, units, and non-numeric output; verify the test command passes.
-- [ ] 1.2 Implement an independently discoverable milestone 3A task with three frozen-statement samples, a prompt that states source values are in thousands of dollars, exact billion-denominated targets, `generate()`, auditable metadata, and the tested decimal scorer; verify Inspect discovers the task and its dataset contains AAPL, MSFT, and GOOG.
-- [ ] 1.3 Document milestone 3A discovery, both baseline-model commands, decimal scoring behavior, and relevant log inspection in the README; verify every documented command resolves the intended task.
+- [x] 1.1 Add a focused test module for the plain decimal scorer, covering exact values, insignificant trailing zeros, rounded values, surrounding prose, units, and non-numeric output; verify the test command passes.
+- [x] 1.2 Implement an independently discoverable milestone 3A task with three frozen-statement samples, a prompt that states source values are in thousands of dollars, exact billion-denominated targets, `generate()`, auditable metadata, and the tested decimal scorer; verify Inspect discovers the task and its dataset contains AAPL, MSFT, and GOOG.
+- [x] 1.3 Document milestone 3A discovery, both baseline-model commands, decimal scoring behavior, and relevant log inspection in the README; verify every documented command resolves the intended task.
 
 ## 2. Structured Unit Normalization
 
