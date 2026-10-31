@@ -183,6 +183,66 @@ After a run, use `uv run inspect log list` and `uv run inspect view` to review
 each ticker's raw response, target, exact score, and `is_discriminating`
 metadata rather than relying only on aggregate accuracy.
 
+## Milestone 3F: earnings-call transcript extraction
+
+Transcript acquisition is a one-time, networked operation, separate from eval
+execution:
+
+```console
+uv run python scripts/acquire_earnings_call_transcripts.py
+```
+
+The script requests the hardcoded AAPL FY2026 Q3, MSFT FY2026 Q4, and GOOG
+FY2026 Q2 calls from DefeatBeta. These differently labeled fiscal periods all
+cover the quarter ending in June 2026. It saves one readable, complete fixture
+per ticker under `data/earnings_call_transcripts/`, or reports an unavailable
+selection without creating a placeholder. Do not run acquisition as part of an
+eval; milestone 3F reads only the saved files and makes no DefeatBeta calls.
+
+The fixture checkpoint is recorded in
+`data/earnings_call_transcripts/INSPECTION.md`. The complete AAPL, MSFT, and
+GOOG transcripts are 50,589, 59,810, and 54,938 characters respectively. Each
+contains prepared remarks followed by analyst Q&A, as well as competing annual,
+segment, product, prior-period, and forward-looking revenue figures. Their
+manually verified consolidated quarterly-revenue targets and source locations
+are:
+
+| Ticker | Exact target | Source location |
+| --- | --- | --- |
+| AAPL | `$109.4 billion` | paragraph 3, Tim Cook |
+| MSFT | `$90 billion` | paragraph 23, Amy Hood |
+| GOOG | `$119.8 billion` | paragraph 25, Anat Ashkenazi |
+
+All three fixtures fit the configured context windows reported during
+inspection (131,072 tokens for `gemma4:e2b` and 262,144 for `qwen3.5:4b`), so
+the task supplies each complete transcript without truncation or retrieval.
+Model context configuration can change; confirm the installed model's context
+window before running if its configuration differs from the inspected setup.
+
+Run the exact-value scorer and fixture checks, then confirm Inspect discovers
+the transcript task:
+
+```console
+uv run pytest tests/test_milestone_03f_transcript_extraction.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_03f_transcript_extraction.py
+```
+
+Run the same local-fixture task against each baseline model:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03f_transcript_extraction.py@transcript_extraction --model ollama/gemma4:e2b --max-samples 1 --max-connections 1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_03f_transcript_extraction.py@transcript_extraction --model ollama/qwen3.5:4b --max-samples 1 --max-connections 1
+```
+
+The prompt asks for consolidated quarterly revenue exactly as stated. The
+scorer permits surrounding whitespace only: currency symbols, decimals, and
+units must match, while normalized values, alternate unit formatting, labels,
+and explanations fail. After a run, use `uv run inspect log list` and
+`uv run inspect view` to review AAPL, MSFT, and GOOG separately. Inspect each
+raw response, exact score, and the `source_file`, `source_paragraph`,
+`source_speaker`, and `source_quote` metadata; the transcripts contain enough
+revenue distractors that aggregate accuracy alone does not explain a failure.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

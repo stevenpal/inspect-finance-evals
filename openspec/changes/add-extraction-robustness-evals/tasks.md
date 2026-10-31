@@ -39,9 +39,9 @@
 
 ## 7. Earnings-Call Transcript Extraction
 
-- [ ] 7.1 After the transcript checkpoint passes, add scorer and fixture checks for exact quarterly-revenue extraction, wrong units or formatting, surrounding prose, fixture presence, and auditable source locations; verify the test command passes against all three frozen transcripts.
-- [ ] 7.2 Implement an independently discoverable milestone 3F task with one complete saved transcript per ticker, manually verified exact targets, `generate()`, and no runtime network access; verify Inspect discovers the task and loads all three samples solely from local fixtures.
-- [ ] 7.3 Document transcript acquisition, fixture inspection results, milestone 3F discovery, both baseline-model commands, expected context considerations, and per-sample review in the README; verify every documented eval command resolves the intended task without contacting DefeatBeta.
+- [x] 7.1 After the transcript checkpoint passes, add scorer and fixture checks for exact quarterly-revenue extraction, wrong units or formatting, surrounding prose, fixture presence, and auditable source locations; verify the test command passes against all three frozen transcripts.
+- [x] 7.2 Implement an independently discoverable milestone 3F task with one complete saved transcript per ticker, manually verified exact targets, `generate()`, and no runtime network access; verify Inspect discovers the task and loads all three samples solely from local fixtures.
+- [x] 7.3 Document transcript acquisition, fixture inspection results, milestone 3F discovery, both baseline-model commands, expected context considerations, and per-sample review in the README; verify every documented eval command resolves the intended task without contacting DefeatBeta.
 
 ## 8. Cross-Task Verification
 
