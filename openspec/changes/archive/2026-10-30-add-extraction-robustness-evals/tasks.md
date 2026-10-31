@@ -45,6 +45,6 @@
 
 ## 8. Cross-Task Verification
 
-- [ ] 8.1 Run the complete deterministic test suite and Inspect task discovery across milestones 1, 2, and all implemented milestone 3 modules; verify earlier tasks remain unchanged and every robustness task is independently listed.
-- [ ] 8.2 Add README guidance for repeated runs or epochs with fixed model and generation settings, then verify the documented command is accepted by the installed Inspect CLI and preserves individual sample outputs in logs.
-- [ ] 8.3 Run `openspec validate add-extraction-robustness-evals --strict` and resolve every reported issue; verify strict validation completes successfully.
+- [x] 8.1 Run the complete deterministic test suite and Inspect task discovery across milestones 1, 2, and all implemented milestone 3 modules; verify earlier tasks remain unchanged and every robustness task is independently listed.
+- [x] 8.2 Add README guidance for repeated runs or epochs with fixed model and generation settings, then verify the documented command is accepted by the installed Inspect CLI and preserves individual sample outputs in logs.
+- [x] 8.3 Run `openspec validate add-extraction-robustness-evals --strict` and resolve every reported issue; verify strict validation completes successfully.
