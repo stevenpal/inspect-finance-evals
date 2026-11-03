@@ -6,7 +6,7 @@ Milestone 4A showed that exact Markdown serialization makes otherwise useful det
 
 ## What Changes
 
-- Add milestone 4A.1 with a structured four-category investor-summary response whose fields contain summary text and paragraph-number arrays.
+- Add milestone 4A.1 with a structured four-category investor-summary response whose fields contain summary text and paragraph-number arrays, and present that response shape explicitly in the prompt as well as through provider-assisted schema enforcement.
 - Replace Markdown-specific parsing in the downstream baseline with JSON and schema diagnostics while retaining narrow deterministic checks for length, target identity, citation coverage and existence, cited financial-token fidelity, and empty or duplicate content.
 - Keep semantic completeness, materiality, category correctness, and factual entailment explicitly outside deterministic scoring and defer them to 4B–4F.
 - Remove the unvalidated 512-token generation cap from documented comparison commands; require identical settings across models without constraining hidden reasoning below a tested safe budget.

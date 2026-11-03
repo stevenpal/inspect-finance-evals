@@ -25,11 +25,11 @@ The system SHALL request one JSON object with exactly the keys `quarterly_perfor
 - **THEN** the corresponding JSON-validity or schema-validity diagnostic fails without fabricating missing summary content
 
 ### Requirement: Provider-assisted structured generation
-The task SHALL supply the structured summary JSON Schema to the generation interface for both baseline models while retaining explicit JSON and schema diagnostics in the score record.
+The task SHALL show both baseline models a concise prompt-visible response template containing all four category keys, a `text` string and `citations` array for every category, and instructions that citation values are transcript paragraph integers. The task SHALL also supply the canonical structured summary JSON Schema to the generation interface while retaining explicit JSON and schema diagnostics in the score record.
 
 #### Scenario: Baseline model is evaluated
 - **WHEN** either documented Ollama model runs the milestone 4A.1 task
-- **THEN** it receives the same response schema and summary-content instructions
+- **THEN** it receives the same prompt-visible response shape, citation semantics, provider-enforced response schema, and summary-content instructions
 
 ### Requirement: Structured content constraints
 The system SHALL require the four summary texts to address their named categories, name the target company in `quarterly_performance`, avoid non-target dataset companies, and contain no more than 180 content words in total.

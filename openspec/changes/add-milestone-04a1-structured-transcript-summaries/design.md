@@ -32,13 +32,19 @@ This preserves free-form summarization where semantic evaluation matters while e
 
 Alternative considered: accept multiple Markdown variants with a lenient parser. That improves observability but retains unnecessary presentation heuristics and gives later milestones no canonical representation.
 
-### Request provider-assisted structured output and still score validation
+### Teach the response shape, request provider-assisted structured output, and still score validation
 
-The task will pass one JSON Schema through Inspect's response-schema generation setting for both baseline models. The scorer will independently parse and validate the returned completion, retaining `json_valid` and `schema_valid` components because provider and adapter behavior is itself observable and failures must remain auditable.
+The prompt will show a concise JSON response template with all four category keys, each category's `text` string and `citations` integer array, and the paragraph-number meaning of those citations. The task will also pass the canonical JSON Schema through Inspect's response-schema generation setting for both baseline models. The scorer will independently parse and validate the returned completion, retaining `json_valid` and `schema_valid` components because provider and adapter behavior is itself observable and failures must remain auditable.
+
+These layers have separate responsibilities. The prompt teaches the model what information belongs in each field, provider-assisted constrained decoding enforces the permitted structure, and scorer validation records what was actually returned. This is especially important for small local models: constrained decoding can force a structurally valid token sequence without supplying the semantic context needed to choose the intended fields and values.
+
+The prompt will use a human-readable response template rather than duplicate the complete machine JSON Schema. Constraints such as `additionalProperties`, `minItems`, regex patterns, and numeric minima remain in the provider schema and scorer, while the prompt communicates the keys, value shapes, and citation semantics the model needs to perform the task.
 
 Provider enforcement is scaffolding, not the behavior under study. Milestone 2 already examined JSON compliance; 4A.1 uses structure to isolate the new semantic-evaluation variables.
 
 Alternative considered: prompt for JSON without a response schema. That would reintroduce serialization variance already studied in earlier milestones and would not address the reason for inserting 4A.1.
+
+Alternative considered: rely on the provider schema without showing the response shape in the prompt. That makes the model succeed through constrained decoding without clearly instructing it that each category separates prose into `text` and paragraph-number evidence into `citations`, so it tests the wrong boundary for a reusable summarization baseline.
 
 ### Rebuild diagnostics over parsed fields
 

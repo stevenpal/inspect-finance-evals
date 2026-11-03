@@ -298,6 +298,46 @@ beyond the four requested categories, or overall summary quality. A
 syntactically valid citation can therefore pass without proving that its
 paragraph supports all surrounding prose.
 
+## Milestone 4A.1: structured evidence-linked transcript summaries
+
+Milestone 4A.1 preserves the 4A Markdown experiment as a negative result and
+introduces the structured summary contract inherited by milestones 4B through
+4F. Run its focused contract, diagnostic, scorer, and fixture tests, then
+confirm Inspect discovers exactly one structured-summary task:
+
+```console
+uv run pytest tests/test_milestone_04a1_structured_transcript_summaries.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04a1_structured_transcript_summaries.py
+```
+
+With Ollama running and both model tags installed, run the same task against
+each baseline model. Both commands use temperature zero, process one sample at
+a time, and retain logs in the same milestone-specific directory. They
+intentionally omit `--max-tokens`: the earlier 512-token cap could be exhausted
+by hidden reasoning before any visible structured response was produced.
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04a1_structured_transcript_summaries.py@structured_transcript_summaries --model ollama/gemma4:e2b --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04a1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04a1_structured_transcript_summaries.py@structured_transcript_summaries --model ollama/qwen3.5:4b --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04a1
+```
+
+Do not add `--no-log-samples`. Review every AAPL, MSFT, and GOOG record with:
+
+```console
+uv run inspect log list --log-dir logs/milestone_04a1
+uv run inspect view --log-dir logs/milestone_04a1
+```
+
+Inspect the complete raw response, parsed structured summary, source and
+contract metadata, token usage, and the independent `json_valid`,
+`schema_valid`, `word_limit`, `target_identity`, `citation_coverage`,
+`citation_existence`, `cited_financial_token_fidelity`, `empty_content`, and
+`duplicate_content` diagnostics. There is intentionally no aggregate summary
+quality score. Provider-assisted JSON structure is scaffolding; it does not
+measure category correctness, completeness, materiality, factual entailment,
+or general relevance. Complete this per-record review for both baseline models
+before beginning milestone 4B.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
