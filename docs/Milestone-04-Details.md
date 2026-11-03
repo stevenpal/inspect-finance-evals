@@ -223,14 +223,31 @@ safe budget for both baseline models.
 
 ## 4B: Controlled-Error Summary Benchmark
 
-### What changes
+### Purpose and hypothesis
 
-This stage creates a small benchmark of manually reviewed summaries and
-controlled mutations for each transcript. It evaluates candidate scorers, not
-the summarization models.
+This stage creates a reusable benchmark of manually reviewed summaries and
+controlled mutations for each transcript. It evaluates a holistic judge, not
+the summarization models: the judge receives the complete source transcript,
+the candidate structured summary, and an evaluation rubric, and must discover
+and localize errors without being given targeted questions or the hidden
+mutation labels.
 
-The benchmark should include a supported baseline summary and variants with
-one deliberate error at a time. Candidate error classes include:
+The experiment does not assume that holistic judging will fail or that QAG
+will win. Its working hypothesis is narrower: a holistic judge may detect
+obvious isolated errors, but its recall, precision, localization, and
+repeatability may differ by error type and may degrade when a summary contains
+omissions or multiple errors. QAG may make evaluation more inspectable and
+repeatable by decomposing a broad judgment into atomic checks, while adding its
+own question-generation and question-answering failure modes. Milestones 4B
+and 4C will benchmark these approaches rather than select a winner in advance.
+
+### Benchmark representation
+
+Each benchmark case uses the structured 4A.1 contract. A supported baseline is
+paired with one or more natural, minimally different mutations. A mutation
+normally changes, removes, or inserts one atomic claim inside one category;
+the remainder of the complete summary stays unchanged. Candidate error classes
+include:
 
 - Omission of one material fact
 - Alteration of a monetary value or percentage
@@ -245,11 +262,71 @@ one deliberate error at a time. Candidate error classes include:
 Each mutation must record its expected failure type and the source evidence
 needed to verify it. Mutations should remain as natural and minimally different
 from their baselines as practical so a scorer cannot succeed merely by
-detecting awkward prose.
+detecting awkward prose. The hidden benchmark label should include the affected
+category and claim, expected error type, and adjudicated source paragraphs. It
+must not be exposed to the evaluator.
+
+An unexpected evaluator finding is not automatically a false positive. It must
+be reviewed to determine whether the judge invented a problem or discovered a
+real defect in the supposedly supported baseline. Confirmed defects update the
+benchmark; only adjudicated unsupported findings count as false positives.
+
+### 4B.1: Supported baselines
+
+Run the holistic evaluator against the supported summaries before introducing
+mutations. This establishes whether it accepts clean inputs and whether it
+invents errors when none are intentionally present. Measure the clean-summary
+pass rate, specificity, false positives per summary, evidence validity, and
+repeatability across identical runs.
+
+### 4B.2: Single-mutation cases
+
+Begin controlled-error testing with exactly one mutation per candidate summary.
+Use separate variants for each error class so detection performance can be
+attributed to a known capability. One example per class is sufficient for an
+initial smoke test, but conclusions about reliability require multiple natural
+examples of each important class across the frozen transcripts.
+
+Single-mutation cases test whether the judge detects the known error, locates
+the affected claim, assigns an appropriate type, and supplies transcript
+evidence without flagging unchanged supported content.
+
+### 4B.3: Multi-mutation cases
+
+After the isolated cases are understood, create summaries containing two or
+more independently labeled mutations. These cases test whether the evaluator
+stops after finding one conspicuous problem, loses precision while searching
+for more errors, confuses error types, or produces weaker evidence under a
+larger verification burden.
+
+Multi-mutation results must be interpreted alongside the corresponding
+single-mutation results. Otherwise a failure cannot be attributed to error
+interaction rather than inability to recognize an error class at all. Keep the
+initial combinations small and purposeful rather than attempting the full
+combinatorial space.
+
+### Holistic evaluator contract
+
+The evaluator input should contain:
+
+- The complete frozen transcript with stable paragraph numbers
+- One candidate structured summary, including its evidence arrays
+- The summary task contract and category definitions
+- A fixed error taxonomy and instructions to inspect every factual claim and
+  required category
+
+The evaluator must not receive the supported partner, mutation metadata,
+expected error count, or human-selected verification evidence. Its constrained
+output should enumerate alleged errors with the affected claim and category,
+classification, status such as `contradicted`, `not_found`, or
+`material_omission`, and transcript evidence. Retain the complete prompt and
+raw response for review.
 
 ### Evaluator measurements
 
-The benchmark makes evaluator quality measurable through paired expectations:
+The benchmark makes evaluator quality measurable against an adjudicated set of
+known errors. For single-mutation pairs, it also retains the directional
+expectation:
 
 ```text
 score(supported summary) > score(controlled-error variant)
@@ -257,15 +334,22 @@ score(supported summary) > score(controlled-error variant)
 
 Results should be analyzed using properties such as:
 
-- **Sensitivity:** Does the evaluator detect the introduced error?
-- **Specificity:** Does it avoid marking unchanged supported content wrong?
-- **Repeatability:** Does the same input receive a stable result across runs?
+- **Error recall:** What proportion of adjudicated known errors did the
+  evaluator detect?
+- **Error precision:** What proportion of the evaluator's alleged errors were
+  adjudicated as legitimate?
+- **Clean-summary specificity:** How often did the evaluator accept a supported
+  baseline without an adjudicated false positive?
+- **Exact error-set match:** Did it find all and only the known errors?
+- **Error localization and classification:** Did it identify the affected
+  claim, category, and appropriate error type?
+- **Evidence accuracy:** Do the cited transcript paragraphs support the
+  evaluator's decision?
+- **Repeatability:** Does the same input receive the same findings across runs?
 - **Ranking reliability:** Does the supported summary outrank its mutation?
-- **Error localization:** Does the evaluator identify the affected claim and
-  relevant evidence?
 
-This stage should favor per-error detection results over one average benchmark
-score.
+Report per-error-class results, single- versus multi-mutation results, and clean
+baseline behavior rather than relying on one average benchmark score.
 
 ### What this isolates
 
@@ -276,20 +360,43 @@ score.
 
 ## 4C: Question-Based Evaluator Validation
 
-### What changes
+### Purpose and decomposition
 
-This stage introduces model-based evaluation in controlled increments. It
-begins with a fixed, manually verified question bank for each transcript rather
-than asking a model to choose both the questions and the answers at once.
+This stage evaluates QAG as a decomposed alternative or complement to the
+holistic judge. QAG is closer to deterministic evaluation because it converts
+one broad judgment into narrower comparisons with inspectable inputs and
+outputs, but it remains model-based. Question selection, materiality, reference
+answers, answering, comparison, and evidence selection can each fail.
 
-The fixed questions should represent atomic facts and distinguish their
-materiality. A question bank may contain critical, important, and optional
-facts covering consolidated results, major performance drivers, outlook, and
-risks. Each question will have a frozen reference answer and auditable source
-paragraphs.
+Coverage and alignment each contain a generation task and an answering task:
 
-The evaluator will answer each question using only a candidate summary and
-return a constrained result such as:
+```text
+Coverage:  source transcript --> questions and reference answers
+           candidate summary  --> answers to those questions --> compare
+
+Alignment: candidate summary  --> questions and asserted answers
+           source transcript  --> answers to those questions --> compare
+```
+
+These four model capabilities must first be evaluated separately with the
+other inputs locked down. Only after their behavior is understood should they
+be composed into an end-to-end generated-QAG pipeline. The 4B supported and
+mutated summaries remain fixed test inputs so holistic judging and QAG can be
+compared on the same underlying errors.
+
+### 4C.1: Fixed-question coverage answering
+
+Begin with a manually verified question bank for each transcript. Questions
+should represent atomic facts, distinguish critical, important, and optional
+materiality, and cover consolidated results, major performance drivers,
+outlook, and risks. Each question has a frozen reference answer and auditable
+source paragraphs.
+
+At evaluation time, the model receives a fixed question, its frozen source
+reference answer, and the candidate summary. The transcript is withheld
+because the property under test is whether the summary contains the information
+needed to answer the question consistently with that reference. The model
+returns a constrained result such as:
 
 ```json
 {
@@ -299,23 +406,69 @@ return a constrained result such as:
 }
 ```
 
-The fixed reference answer and controlled-error benchmark make it possible to
-measure the evaluator's QA behavior before introducing generated questions.
+`supported`, `contradicted`, and `not_present` remain separate because an
+omission differs from an explicit conflict. Compare the response with the
+frozen reference answer and controlled benchmark label. In particular, an
+omission mutation should normally produce `not_present`, a contradictory
+mutation should produce `contradicted`, and the supported baseline should
+produce `supported`.
 
-### Generated coverage and alignment checks
+### 4C.2: Coverage question generation
 
-After fixed-question answering is understood, the stage may add generated QAG
-in separate steps:
+With coverage answering held fixed, give the model the source transcript and
+ask it to generate atomic questions, reference answers, materiality labels, and
+supporting source paragraphs. Evaluate whether each generated item is
+answerable, correct, evidence-backed, atomic, and investor-material; whether
+the complete set covers the required categories and human-authored
+material-fact inventory; and whether it contains redundant or easy but
+incidental questions.
 
-1. Generate questions from the source to test coverage.
-2. Generate questions or atomic claims from the summary to test alignment.
-3. Require the evaluator to identify `supported`, `contradicted`, or
-   `not_found` and provide source paragraphs or evidence spans.
+Question generation cannot generally use exact-string matching because many
+different questions are valid. Use the fixed human question bank and material-
+fact inventory for semantic coverage analysis and a small human-adjudicated set
+for question quality. Generated questions do not replace the fixed bank until
+their selection behavior is understood.
 
-Question-generation quality must itself be inspected. In particular, generated
-source questions may overrepresent easy or incidental details rather than the
-facts an investor would consider material. Generated questions should not
-replace the fixed material-fact bank until their behavior is understood.
+### 4C.3: Fixed-question alignment answering
+
+Lock down human-authored or controlled summary-derived questions, the answer
+asserted by the candidate summary, the source-supported answer, and adjudicated
+source evidence. The evaluator receives the fixed question and source
+transcript and answers from the source. Comparing that answer with the
+summary's asserted answer tests whether the summary claim is `supported`,
+`contradicted`, or `not_found` without also testing claim decomposition.
+
+This stage should include the 4B numeric, entity, segment, temporal,
+relationship, and unsupported-causality mutations so alignment behavior can be
+measured by error class.
+
+### 4C.4: Alignment question or claim generation
+
+With source answering held fixed, give the model a candidate summary and ask it
+to decompose every material factual assertion into atomic questions or claims
+with the answer asserted by the summary. Evaluate whether all material claims
+are captured, each item is atomic and checkable, meaning is preserved, numeric
+values and entities remain attached correctly, historical and forward-looking
+status survives decomposition, and no duplicate or invented claims appear.
+
+As with coverage generation, several decompositions may be valid. Compare the
+generated set with a human-authored atomic-claim inventory and adjudicate a
+small representative set rather than requiring one exact serialization.
+
+### 4C.5: End-to-end QAG and comparison with 4B
+
+After the four component capabilities meet defined acceptance criteria, compose
+the generated coverage and alignment paths. Preserve every generated question,
+reference or asserted answer, evaluator answer, comparison result, evidence
+span, and model response so end-to-end failures can be attributed to question
+selection, reference-answer generation, answering, comparison, or evidence
+selection.
+
+Compare holistic judging and QAG on the same clean, single-mutation, and
+multi-mutation cases. The expected outcome is a measured capability profile,
+not necessarily one universally superior evaluator. One approach may have
+better recall while another has better precision or may be more reliable for a
+particular error class.
 
 ### Optional independent baseline
 
@@ -327,14 +480,35 @@ quality.
 
 ### What this isolates
 
-- QA judgment before question-generation variability
+- Coverage answering before coverage-question generation variability
+- Alignment answering before summary-claim decomposition variability
 - Coverage separately from contradiction and hallucination
 - Omission separately from explicit factual conflict
 - The materiality of fixed questions versus the selection behavior of generated
   questions
 - The evaluator's ability to return inspectable evidence for its decisions
+- Component failures separately from end-to-end QAG behavior
 
 ## 4D: Model-Summary Evaluation
+
+### Entry criteria and transition
+
+Milestone 4D begins only after 4B and 4C establish which evaluator components
+are sufficiently reliable for each intended use. The transition must record:
+
+- Holistic-judge recall, precision, specificity, localization, evidence
+  accuracy, and repeatability by error class
+- The same results for fixed and generated QAG where comparable
+- Question- and claim-generation quality, including material-fact coverage and
+  redundancy
+- Known blind spots, ambiguous cases, and conditions requiring human review
+- Evaluator variance large enough that smaller model-score differences should
+  not be interpreted as meaningful
+
+No evaluator must be declared universally best. The validated 4D profile may
+combine deterministic telemetry, fixed material-fact coverage, selected QAG
+components, and a holistic judge only for error classes on which each has shown
+useful behavior.
 
 ### What changes
 
@@ -363,7 +537,9 @@ The first model comparison should answer diagnostic questions such as:
 
 The scorer's known weaknesses from 4B and 4C must accompany conclusions about
 the summarizers. A score difference smaller than the evaluator's observed
-variability should not be treated as a meaningful model difference.
+variability should not be treated as a meaningful model difference. Disagreement
+between validated components should be retained as a review signal rather than
+silently resolved by averaging.
 
 ### What this isolates
 
