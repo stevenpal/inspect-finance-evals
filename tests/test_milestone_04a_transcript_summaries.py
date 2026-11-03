@@ -1,6 +1,11 @@
+import asyncio
+import json
 import re
+import socket
+from types import SimpleNamespace
 
 import pytest
+from inspect_ai.scorer import Target
 
 from inspect_finance_evals.evals.milestone_04a_transcript_summaries import (
     CATEGORY_INSTRUCTIONS,
@@ -8,11 +13,13 @@ from inspect_finance_evals.evals.milestone_04a_transcript_summaries import (
     DATA_DIR,
     PROMPT,
     SUMMARY_CATEGORIES,
+    SUMMARY_CONTRACT_METADATA,
     TRANSCRIPTS,
     count_content_words,
     evaluate_diagnostics,
     parse_response,
     parse_transcript_paragraphs,
+    transcript_summary_scorer,
     transcript_summaries,
 )
 
@@ -466,3 +473,87 @@ def test_diagnostic_result_has_components_and_details_but_no_aggregate() -> None
     }
     assert set(result.details) == set(result.values)
     assert not any("aggregate" in key or "quality" in key for key in result.values)
+
+
+def test_sample_metadata_is_complete_serializable_and_matches_frozen_fixtures() -> None:
+    samples = {sample.id: sample for sample in transcript_summaries().dataset}
+
+    for ticker, item in TRANSCRIPTS.items():
+        sample = samples[ticker]
+        transcript = (DATA_DIR / item["path"]).read_text(encoding="utf-8")
+        paragraphs = parse_transcript_paragraphs(transcript)
+
+        assert sample.metadata == {
+            "ticker": ticker,
+            "company_aliases": list(COMPANY_ALIASES[ticker]),
+            "dataset_company_aliases": {
+                company_ticker: list(aliases)
+                for company_ticker, aliases in COMPANY_ALIASES.items()
+            },
+            "fiscal_period": item["fiscal_period"],
+            "report_date": item["report_date"],
+            "source_file": item["path"],
+            "available_paragraph_numbers": list(paragraphs),
+            "summary_contract": SUMMARY_CONTRACT_METADATA,
+        }
+        json.dumps(sample.metadata)
+
+
+def test_task_construction_performs_no_network_operation(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unexpected_network(*args: object, **kwargs: object) -> None:
+        raise AssertionError(f"unexpected network operation: {args!r} {kwargs!r}")
+
+    monkeypatch.setattr(socket, "create_connection", unexpected_network)
+
+    eval_task = transcript_summaries()
+
+    assert len(eval_task.dataset) == 3
+
+
+def test_inspect_scorer_retains_answer_components_and_diagnostic_details() -> None:
+    response = """- Quarterly performance: Apple reported $109.4 billion in revenue, up 16%. [P3]
+- Product or segment: iPhone revenue reached $54.3 billion, up 22%. [P6]
+- Outlook: Management expects continued momentum. [P25]
+- Risk or uncertainty: Supply constraints and foreign exchange remain risks. [P3]"""
+    sample = transcript_summaries().dataset[0]
+    state = SimpleNamespace(
+        metadata=sample.metadata,
+        output=SimpleNamespace(completion=response),
+    )
+
+    score = asyncio.run(transcript_summary_scorer()(state, Target("")))
+
+    assert score.answer == response
+    assert set(score.value) == {
+        "parseability",
+        "required_structure",
+        "word_limit",
+        "target_identity",
+        "citation_syntax",
+        "citation_existence",
+        "citation_coverage",
+        "cited_financial_token_fidelity",
+        "empty_content",
+        "duplicate_content",
+    }
+    assert set(score.metadata["diagnostics"]) == set(score.value)
+    assert score.metadata["diagnostics"]["word_limit"]["word_count"] > 0
+
+
+def test_inspect_scorer_registers_only_named_component_mean_metrics() -> None:
+    metrics = transcript_summary_scorer.__registry_info__.metadata["metrics"]
+
+    assert set(metrics) == {
+        "parseability",
+        "required_structure",
+        "word_limit",
+        "target_identity",
+        "citation_syntax",
+        "citation_existence",
+        "citation_coverage",
+        "cited_financial_token_fidelity",
+        "empty_content",
+        "duplicate_content",
+    }
+    assert all(len(component_metrics) == 1 for component_metrics in metrics.values())
+    assert not any("aggregate" in key or "quality" in key for key in metrics)

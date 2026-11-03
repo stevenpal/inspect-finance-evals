@@ -15,10 +15,10 @@
 
 ## 3. Inspect Scorer and Audit Records
 
-- [ ] 3.1 Connect the pure diagnostic result to an Inspect scorer with named component mean metrics, complete response retention, and diagnostic details; verify a scorer-level test observes the expected metric keys and no aggregate summary-quality metric.
-- [ ] 3.2 Populate serializable sample metadata with ticker, company aliases, fiscal period, report date, source file, available paragraph numbers, and the complete summary contract; verify tests audit all three samples against their frozen fixtures and confirm the task performs no acquisition or network operation.
+- [x] 3.1 Connect the pure diagnostic result to an Inspect scorer with named component mean metrics, complete response retention, and diagnostic details; verify a scorer-level test observes the expected metric keys and no aggregate summary-quality metric.
+- [x] 3.2 Populate serializable sample metadata with ticker, company aliases, fiscal period, report date, source file, available paragraph numbers, and the complete summary contract; verify tests audit all three samples against their frozen fixtures and confirm the task performs no acquisition or network operation.
 
 ## 4. Run Guidance and Integration Verification
 
-- [ ] 4.1 Document milestone 4A test, discovery, and unchanged run commands for `ollama/gemma4:e2b` and `ollama/qwen3.5:4b`, including identical explicit generation settings, sequential sampling, retained logs, component-level review, and the deterministic scope boundary; verify the documented test and Inspect discovery commands run as written.
-- [ ] 4.2 Run the milestone 4A focused test module and the complete repository test suite, resolving regressions and recording that both commands pass before implementation is considered complete.
+- [x] 4.1 Document milestone 4A test, discovery, and unchanged run commands for `ollama/gemma4:e2b` and `ollama/qwen3.5:4b`, including identical explicit generation settings, sequential sampling, retained logs, component-level review, and the deterministic scope boundary; verify the documented test and Inspect discovery commands run as written.
+- [x] 4.2 Run the milestone 4A focused test module and the complete repository test suite, resolving regressions and recording that both commands pass before implementation is considered complete.

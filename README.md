@@ -262,6 +262,42 @@ raw response, exact score, and the `source_file`, `source_paragraph`,
 `source_speaker`, and `source_quote` metadata; the transcripts contain enough
 revenue distractors that aggregate accuracy alone does not explain a failure.
 
+## Milestone 4A: evidence-linked transcript summaries
+
+Run the focused deterministic tests, then confirm Inspect discovers exactly
+one transcript-summary task:
+
+```console
+uv run pytest tests/test_milestone_04a_transcript_summaries.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04a_transcript_summaries.py
+```
+
+With Ollama running and both model tags installed, run the unchanged task
+against each baseline model. Both commands use identical explicit generation
+settings, process one sample at a time, and retain their sample logs in the
+same milestone-specific directory:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04a_transcript_summaries.py@transcript_summaries --model ollama/gemma4:e2b --temperature 0 --max-tokens 512 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04a
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04a_transcript_summaries.py@transcript_summaries --model ollama/qwen3.5:4b --temperature 0 --max-tokens 512 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04a
+```
+
+Do not add `--no-log-samples`: the retained complete response, source metadata,
+summary contract, component values, and diagnostic details are required for
+review. Use `uv run inspect log list --log-dir logs/milestone_04a` and
+`uv run inspect view --log-dir logs/milestone_04a` to inspect each AAPL, MSFT,
+and GOOG response. Review `parseability`, `required_structure`, `word_limit`,
+`target_identity`, `citation_syntax`, `citation_existence`,
+`citation_coverage`, `cited_financial_token_fidelity`, `empty_content`, and
+`duplicate_content` separately; milestone 4A intentionally emits no aggregate
+summary-quality score.
+
+These checks are deterministic contract diagnostics only. They do not assess
+semantic completeness, materiality, general factual entailment, relevance
+beyond the four requested categories, or overall summary quality. A
+syntactically valid citation can therefore pass without proving that its
+paragraph supports all surrounding prose.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

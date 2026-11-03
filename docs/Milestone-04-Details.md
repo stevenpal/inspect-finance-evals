@@ -18,6 +18,7 @@ study the nondeterminism and bias of model-based evaluation directly.
 Milestone 4
 |
 +-- 4A Constrained transcript summaries and deterministic checks
++-- 4A.1 Structured evidence-linked transcript summaries
 +-- 4B Controlled-error summary benchmark
 +-- 4C Question-based evaluator validation
 +-- 4D Model-summary evaluation
@@ -131,6 +132,94 @@ or factually supported.
 - Producing evidence-linked output that can be inspected by people and later
   evaluators
 - Distinguishing output-contract failures from summary-quality failures
+
+### Result and limitation
+
+The strict Markdown experiment is retained as a negative result. Readable
+model summaries used equivalent Markdown markers and conventional citation
+punctuation that violated the exact serialization contract, causing the parser
+to make otherwise independent diagnostics unavailable. A separate run also
+showed that a 512-token output cap could be consumed by hidden reasoning before
+the model produced a visible answer. Later milestone 4 work will not inherit
+this presentation contract.
+
+## 4A.1: Structured Evidence-Linked Transcript Summaries
+
+### What changes
+
+Before building the controlled-error benchmark, add a structured replacement
+for the downstream summary contract. The response is one JSON object with the
+four fixed category keys. Each category contains open-ended summary text and a
+non-empty array of transcript paragraph numbers:
+
+```json
+{
+  "quarterly_performance": {
+    "text": "...",
+    "citations": [3, 18]
+  },
+  "product_or_segment": {
+    "text": "...",
+    "citations": [6]
+  },
+  "outlook": {
+    "text": "...",
+    "citations": [27]
+  },
+  "risk_or_uncertainty": {
+    "text": "...",
+    "citations": [35]
+  }
+}
+```
+
+Use provider-assisted structured generation so presentation formatting is not
+the variable under study. Retain the raw response and explicit JSON and schema
+diagnostics so adapter or provider failures remain observable. Do not add a
+Markdown fallback.
+
+### Deterministic checks
+
+Rebuild only the narrow diagnostics that operate meaningfully on parsed
+fields:
+
+- JSON and schema validity
+- Required categories and non-empty text
+- Combined content-word limit
+- Target-company identity and non-target dataset-company leakage
+- Citation coverage and source-paragraph existence
+- Exact cited monetary-value, percentage, and date surface fidelity
+- Normalized duplicate category text
+
+These values remain separate telemetry, not a summary-quality score. Drop
+Markdown parseability and citation-punctuation metrics. A valid structured
+response can still be semantically incomplete, immaterial, assigned to the
+wrong category, or unsupported in ways lexical checks cannot detect.
+
+### Downstream contract
+
+The structured object becomes the canonical representation for 4B through 4F:
+
+- 4B stores supported baselines and controlled mutations in the same shape.
+- 4C consumes category text and evidence arrays without parsing presentation.
+- 4D asks both local models to produce the 4A.1 contract and preserves its
+  deterministic telemetry alongside semantic evaluator results.
+- 4E extends the representation for news-specific attribution only through an
+  explicit later design decision.
+- 4F holds complete structured summaries fixed while measuring evaluator
+  variance.
+
+Document identical baseline commands with explicit temperature, sequential
+sampling, and retained logs. Omit the unvalidated 512-token output limit;
+record actual token usage and introduce a finite cap only after measuring a
+safe budget for both baseline models.
+
+### What this isolates
+
+- Machine-readable evidence linkage without presentation-parser fragility
+- Deterministic telemetry separately from open-ended semantic quality
+- A stable summary representation for controlled evaluator experiments
+- Provider/schema failures separately from summarizer-content failures
 
 ## 4B: Controlled-Error Summary Benchmark
 
@@ -256,8 +345,8 @@ models. The initial comparisons continue to use:
 - `ollama/gemma4:e2b`
 - `ollama/qwen3.5:4b`
 
-Both models will summarize the same three frozen transcripts with the contract
-defined in 4A. The evaluation will preserve deterministic checks, fixed
+Both models will summarize the same three frozen transcripts with the structured
+contract defined in 4A.1. The evaluation will preserve deterministic checks, fixed
 material-fact coverage, factual-alignment results, and evidence traces rather
 than collapsing them into one quality score.
 
@@ -394,7 +483,8 @@ The exact Inspect score representation will be selected during implementation,
 but the conceptual output should resemble a profile rather than a scalar:
 
 ```text
-contract_validity
+json_validity
+schema_validity
 citation_validity
 numeric_fidelity
 entity_attribution

@@ -5,6 +5,8 @@ from typing import Any
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
+from inspect_ai.scorer import Score, Target, mean, scorer
+from inspect_ai.solver import TaskState
 from inspect_ai.solver import generate
 
 
@@ -99,6 +101,26 @@ COMPONENT_NAMES = (
     "empty_content",
     "duplicate_content",
 )
+
+SUMMARY_CONTRACT_METADATA = {
+    "audience": "investor",
+    "bullet_count": 4,
+    "categories": [
+        {"label": category, "instruction": CATEGORY_INSTRUCTIONS[category]}
+        for category in SUMMARY_CATEGORIES
+    ],
+    "word_limit": 180,
+    "citation_format": "[P<n>]",
+    "citations_required_per_bullet": True,
+    "multiple_adjacent_citations_allowed": True,
+    "quarterly_performance_requires_target_identity": True,
+    "non_target_dataset_companies_prohibited": True,
+    "content_word_rule": (
+        "Exclude bullet markers, fixed labels, and trailing citations; count Unicode "
+        "word tokens with hyphenated terms, apostrophized terms, and formatted numbers "
+        "each counting as one word."
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -402,9 +424,34 @@ def evaluate_diagnostics(
     return DiagnosticResult(values, details)
 
 
+@scorer(metrics={component: [mean()] for component in COMPONENT_NAMES})
+def transcript_summary_scorer():
+    async def score(state: TaskState, target: Target) -> Score:
+        del target
+        ticker = state.metadata["ticker"]
+        source_file = state.metadata["source_file"]
+        expected_source = TRANSCRIPTS[ticker]["path"]
+        if source_file != expected_source:
+            raise ValueError(
+                f"unexpected source file for {ticker}: {source_file!r}"
+            )
+        transcript = (DATA_DIR / source_file).read_text(encoding="utf-8")
+        paragraphs = parse_transcript_paragraphs(transcript)
+        diagnostics = evaluate_diagnostics(
+            state.output.completion, ticker, paragraphs
+        )
+        return Score(
+            value=diagnostics.values,
+            answer=state.output.completion,
+            metadata={"diagnostics": diagnostics.details},
+        )
+
+    return score
+
+
 def _sample(ticker: str, item: dict[str, str]) -> Sample:
     transcript = (DATA_DIR / item["path"]).read_text(encoding="utf-8")
-    parse_transcript_paragraphs(transcript)
+    paragraphs = parse_transcript_paragraphs(transcript)
     return Sample(
         id=ticker,
         input=f"{PROMPT}\n{transcript}",
@@ -418,8 +465,8 @@ def _sample(ticker: str, item: dict[str, str]) -> Sample:
             "fiscal_period": item["fiscal_period"],
             "report_date": item["report_date"],
             "source_file": item["path"],
-            "summary_categories": list(SUMMARY_CATEGORIES),
-            "word_limit": 180,
+            "available_paragraph_numbers": list(paragraphs),
+            "summary_contract": SUMMARY_CONTRACT_METADATA,
         },
     )
 
@@ -430,4 +477,5 @@ def transcript_summaries() -> Task:
     return Task(
         dataset=[_sample(ticker, item) for ticker, item in TRANSCRIPTS.items()],
         solver=generate(),
+        scorer=transcript_summary_scorer(),
     )
