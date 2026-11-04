@@ -37,7 +37,7 @@ Alternatives considered:
 
 ### 2. Use a dedicated Inspect task with the selected task model acting as judge
 
-Create an independently discoverable milestone 4B.1 task with three samples. Each sample input contains the evaluator instructions, fixed taxonomy, summary contract, candidate summary, and complete transcript. The ordinary `generate()` solver calls the model selected with `--model`, so the same task can benchmark either supported local model without a nested or hidden judge configuration.
+Create an independently discoverable milestone 4B.1 task with three samples. Each sample input contains the evaluator instructions, fixed taxonomy, focused category definitions, explicit clean, present-claim, and material-omission response examples, candidate summary, and complete transcript. It omits the full 4A.1 summary metadata and candidate JSON Schema because word limits and structural summary generation are not part of semantic review. The ordinary `generate()` solver calls the model selected with `--model`, so the same task can benchmark either supported local model without a nested or hidden judge configuration.
 
 The task will use provider-assisted structured generation through `GenerateConfig(response_schema=...)`, matching the established 4A.1 pattern. Commands will fix temperature, connection count, sample order, and at least three epochs while retaining sample logs.
 
@@ -46,9 +46,9 @@ Alternatives considered:
 - Use a generic built-in model-grader scorer: rejected because 4B needs a project-owned finding schema, raw response, taxonomy, localization checks, and later matching to hidden mutation labels.
 - Invoke a separate model from inside the scorer: rejected because it obscures which model is under evaluation and complicates repeatability and audit records.
 
-### 3. Separate provider-enforced shape from scorer-enforced relationships
+### 3. Separate provider-supported shape from validator-enforced relationships
 
-The provider response schema will require exactly one `errors` array and exact finding fields. It will lock category, taxonomy, and status enums; nullable `claim_text`; non-empty explanation; and unique positive integer evidence references. The pure response validator will repeat these checks so provider compliance is measured rather than assumed.
+The provider response schema will require exactly one `errors` array and exact finding fields. It will lock the category, taxonomy, and status enums; nullable `claim_text`; non-empty string fields; and positive integer evidence items. Inspect 0.3.286's `JSONSchema` model does not preserve the standard `minItems` or `uniqueItems` keywords when constructing `GenerateConfig(response_schema=...)`, so the evaluator prompt and pure response validator will enforce non-empty and unique evidence arrays. The pure validator will repeat all provider-supported checks as well, so provider compliance is measured rather than assumed and the locked external contract remains unchanged.
 
 Rules that depend on candidate content or relationships between fields remain explicit scorer checks:
 
@@ -57,7 +57,7 @@ Rules that depend on candidate content or relationships between fields remain ex
 - Other findings must use `contradicted` or `not_found`.
 - Every cited paragraph must exist in the case transcript.
 
-This division avoids depending on conditional JSON Schema support across providers while preserving one locked externally visible contract.
+This division avoids depending on unsupported or conditional JSON Schema features across Inspect providers while preserving one locked externally visible contract.
 
 ### 4. Emit independent automatic diagnostics and retain a stable signature
 

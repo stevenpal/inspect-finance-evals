@@ -338,6 +338,55 @@ measure category correctness, completeness, materiality, factual entailment,
 or general relevance. Complete this per-record review for both baseline models
 before beginning milestone 4B.
 
+## Milestone 4B.1: supported-summary holistic evaluator baseline
+
+Run the offline benchmark-fixture, response-contract, task, and scorer tests,
+then confirm Inspect discovers exactly one milestone 4B.1 task:
+
+```console
+uv run pytest tests/test_milestone_04b1_supported_baselines.py tests/test_milestone_04b1_evaluator_contract.py tests/test_milestone_04b1_inspect_task.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py
+```
+
+The task model selected with `--model` is the evaluator. Run three epochs over
+the unchanged AAPL, MSFT, and GOOG cases with temperature zero and sequential
+sample/model execution. Retain both models' complete sample logs in the same
+milestone-specific directory:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py@holistic_supported_baseline_evaluation --model ollama/gemma4:e2b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py@holistic_supported_baseline_evaluation --model ollama/qwen3.5:4b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
+```
+
+Do not add `--no-log-samples`, change dataset order, or vary the task revision,
+benchmark version, prompt, schema, temperature, or other generation settings
+within a comparison. Inspect 0.3.286's provider-schema representation does not
+preserve non-empty or unique-array keywords, so the prompt states those rules
+and the pure validator measures them rather than assuming provider compliance.
+
+Review every epoch and case with:
+
+```console
+uv run inspect log list --log-dir logs/milestone_04b1
+uv run inspect view --log-dir logs/milestone_04b1
+```
+
+Inspect the complete prompt, raw and parsed response, evaluator settings,
+benchmark and source identity, candidate summary, normalized finding signature,
+pending-adjudication findings, and the independent `json_valid`, `schema_valid`,
+`clean_acceptance`, `alleged_error_count`, `claim_localization_valid`, and
+`evidence_references_valid` diagnostics.
+
+Human-adjudicate every alleged error before assigning it a meaning. If an
+allegation reveals a real defect in a supported fixture, correct the fixture,
+repeat its claim-and-citation review, re-freeze the benchmark, and rerun both
+evaluators. Only allegations confirmed as unsupported may later be counted as
+false positives. Report this stage only in terms of supported-baseline
+acceptance, alleged-error counts, evidence behavior, and repeatability; do not
+claim error recall, exact known-error-set match, ranking reliability, mutation
+performance, adjudicated specificity, or false-positive rates from automatic
+task scores alone.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

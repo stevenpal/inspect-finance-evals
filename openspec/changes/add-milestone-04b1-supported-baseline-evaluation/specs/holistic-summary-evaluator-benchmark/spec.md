@@ -18,7 +18,7 @@ The system SHALL provide exactly one manually reviewed structured summary for ea
 - **THEN** the representation is accepted when its amount, unit, entity, period, and surrounding claim are semantically equivalent
 
 ### Requirement: Isolated holistic evaluator input
-The system SHALL give the evaluator one complete paragraph-numbered transcript, one candidate structured summary including its citation arrays, the summary task contract and category definitions, a fixed error taxonomy, and instructions to inspect every factual claim and required category.
+The system SHALL give the evaluator one complete paragraph-numbered transcript, one candidate structured summary including its citation arrays, focused category definitions, a fixed error taxonomy, an explicit evaluator-output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit because the evaluator is reviewing semantic correctness rather than regenerating or structurally validating the candidate.
 
 #### Scenario: Supported baseline is evaluated
 - **WHEN** the evaluator prompt is assembled for a benchmark case
@@ -33,6 +33,8 @@ The evaluator SHALL classify every alleged error as exactly one of `material_omi
 
 ### Requirement: Constrained evaluator response
 The evaluator SHALL return one schema-valid JSON object containing only an `errors` array. Each finding SHALL contain exactly `category`, `claim_text`, `error_type`, `status`, `explanation`, and `evidence_paragraphs` using the locked field constraints.
+
+The provider response schema SHALL enforce the supported object, field, enum, string, and positive-integer constraints that Inspect preserves for the configured provider. The evaluator prompt and pure response validator SHALL additionally enforce every locked constraint, including the non-empty and unique requirements for `evidence_paragraphs`, so provider-schema limitations do not weaken the externally visible response contract.
 
 #### Scenario: Evaluator accepts a supported summary
 - **WHEN** the evaluator finds no error
