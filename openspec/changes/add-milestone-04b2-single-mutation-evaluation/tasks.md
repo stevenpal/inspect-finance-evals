@@ -8,11 +8,11 @@
 
 ## 2. Matching and Layered Diagnostics
 
-- [ ] 2.1 Add focused tests for deterministic one-to-one category-and-type matching, including correct matches, wrong categories, wrong types, duplicate predictions, unmatched known errors, unmatched predictions, deterministic assignments, and a multi-label shape that demonstrates the matcher can scale beyond one mutation; verify the tests fail before implementation and pass afterward.
-- [ ] 2.2 Implement pure known-error matching plus provisional precision, strict recall, F1, and exact-set diagnostics with explicit not-applicable denominator states; verify focused tests assert both component values and retained formulas, assignments, expected values, predicted values, and unmatched items.
-- [ ] 2.3 Add and implement focused claim-localization diagnostics for exact candidate-substring validity, bidirectional containment against present mutated claims, failed containment that does not erase a strict match, and null-claim omission handling; verify every result retains the compared strings and named rule.
-- [ ] 2.4 Add and implement focused evidence diagnostics for available references, expected-evidence hits, overlap and non-overlap, and available but non-annotated paragraphs; verify structural validity remains independent from annotation agreement and no automatic diagnostic labels non-overlap as semantic invalidity.
-- [ ] 2.5 Preserve final human-adjudicated precision as distinct from provisional known-error precision, including legitimate unexpected findings that receive no intended-mutation recall credit; verify tests and result metadata never silently classify unmatched findings as false positives.
+- [x] 2.1 Add focused tests for deterministic one-to-one category-and-type matching, including correct matches, wrong categories, wrong types, duplicate predictions, unmatched known errors, unmatched predictions, deterministic assignments, and a multi-label shape that demonstrates the matcher can scale beyond one mutation; verify the tests fail before implementation and pass afterward.
+- [x] 2.2 Implement pure known-error matching plus provisional precision, strict recall, F1, and exact-set diagnostics with explicit not-applicable denominator states; verify focused tests assert both component values and retained formulas, assignments, expected values, predicted values, and unmatched items.
+- [x] 2.3 Add and implement focused claim-localization diagnostics for exact candidate-substring validity, bidirectional containment against present mutated claims, failed containment that does not erase a strict match, and null-claim omission handling; verify every result retains the compared strings and named rule.
+- [x] 2.4 Add and implement focused evidence diagnostics for available references, expected-evidence hits, overlap and non-overlap, and available but non-annotated paragraphs; verify structural validity remains independent from annotation agreement and no automatic diagnostic labels non-overlap as semantic invalidity.
+- [x] 2.5 Preserve final human-adjudicated precision as distinct from provisional known-error precision, including legitimate unexpected findings that receive no intended-mutation recall credit; verify tests and result metadata never silently classify unmatched findings as false positives.
 
 ## 3. Shared Twelve-Case Inspect Evaluation
 
