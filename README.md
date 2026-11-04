@@ -387,6 +387,69 @@ claim error recall, exact known-error-set match, ranking reliability, mutation
 performance, adjudicated specificity, or false-positive rates from automatic
 task scores alone.
 
+## Milestone 4B.2: single-mutation evaluation
+
+Run the focused offline manifest, matching, scoring, prompt-isolation, and task
+tests, then confirm Inspect discovers exactly one milestone 4B.2 task:
+
+```console
+uv run pytest tests/test_milestone_04b2_benchmark_manifest.py tests/test_milestone_04b2_matching_diagnostics.py tests/test_milestone_04b2_inspect_task.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04b2_single_mutation_evaluation.py
+```
+
+These checks use only frozen local fixtures and do not require Ollama or network
+access. The discovered task contains the three unchanged source-supported cases
+followed by nine single-mutation cases, with exactly one case for each fixed
+error type. The task uses benchmark version `1.0.0` and evaluator protocol
+`milestone-04b-holistic-summary-evaluator` revision `1.0.0` for all twelve
+cases.
+
+With Ollama running and `gemma4:e2b` installed, run the minimum milestone 4B.2
+smoke evaluation: one epoch over all twelve cases, in stable order, with
+temperature zero and sequential sample/model execution. Retain every complete
+sample log in the milestone-specific directory:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b2_single_mutation_evaluation.py@holistic_single_mutation_evaluation --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b2
+```
+
+This command is runtime-sensitive because it evaluates three full-transcript
+clean cases and nine full-transcript mutations sequentially. Do not add
+`--no-log-samples`, truncate the dataset, change its order, or reuse 4B.1 logs
+as the clean side. Review the retained run with:
+
+```console
+uv run inspect log list --log-dir logs/milestone_04b2
+uv run inspect view --log-dir logs/milestone_04b2
+```
+
+For every case, inspect the complete prompt, raw and parsed response, benchmark
+and protocol identity, evaluator settings, candidate, component formulas and
+values, matching assignments, unmatched known errors and predictions, and
+pending-adjudication findings. For matched mutations, also inspect the compared
+claim strings and containment rule plus expected, predicted, overlapping, and
+non-overlapping evidence paragraphs. Treat a failed containment check or a
+non-overlapping but available evidence reference as a diagnostic for review,
+not an automatic semantic failure.
+
+Human-adjudicate every finding, including unmatched findings. Record whether it
+is semantically legitimate, and compute final precision only after every
+finding has been reviewed. A legitimate unexpected finding receives no recall
+credit for the intended mutation. If review reveals an incomplete hidden label,
+a mutation side effect, or a source-supported baseline defect, correct and
+re-freeze the benchmark, increment the benchmark or protocol revision as
+appropriate, and rerun the complete twelve-case epoch before reporting results.
+
+Any change to evaluator instructions, examples, taxonomy, response contract,
+transcript representation, prompt construction, solver, or generation settings
+requires a new shared protocol revision and a rerun of both the clean and
+mutated cases. Results from different revisions are not directly comparable.
+Three-epoch repeatability runs and Qwen runs are useful follow-up experiments,
+not implementation gates for milestone 4B.2. The initial one-epoch Gemma run is
+only a smoke test: one example per class and one epoch do not establish
+repeatability, per-class reliability, cross-model reliability, or general
+evaluator quality.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
