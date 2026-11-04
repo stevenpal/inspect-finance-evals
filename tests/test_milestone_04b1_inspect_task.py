@@ -15,6 +15,7 @@ from inspect_finance_evals.evals.milestone_04b1_supported_baseline_evaluation im
     BENCHMARK_VERSION,
     CLEAN_RESPONSE_EXAMPLE,
     ERROR_TAXONOMY,
+    ERROR_TAXONOMY_DEFINITIONS,
     EVALUATOR_COMPONENT_NAMES,
     EVALUATOR_RESPONSE_SCHEMA,
     OMISSION_RESPONSE_EXAMPLE,
@@ -56,6 +57,10 @@ def test_every_prompt_contains_only_required_evaluation_material() -> None:
         assert all(key in prompt for key in CATEGORY_KEYS)
         assert all(CATEGORY_INSTRUCTIONS[key] in prompt for key in CATEGORY_KEYS)
         assert all(error_type in prompt for error_type in ERROR_TAXONOMY)
+        assert all(
+            f"- `{error_type}`: {definition}" in prompt
+            for error_type, definition in ERROR_TAXONOMY_DEFINITIONS.items()
+        )
         assert json.dumps(CLEAN_RESPONSE_EXAMPLE, indent=2) in prompt
         assert json.dumps(PRESENT_CLAIM_RESPONSE_EXAMPLE, indent=2) in prompt
         assert json.dumps(OMISSION_RESPONSE_EXAMPLE, indent=2) in prompt

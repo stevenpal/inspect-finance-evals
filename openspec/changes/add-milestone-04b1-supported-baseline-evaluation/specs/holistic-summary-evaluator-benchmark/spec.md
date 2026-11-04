@@ -27,9 +27,21 @@ The system SHALL give the evaluator one complete paragraph-numbered transcript, 
 ### Requirement: Fixed evaluator error taxonomy
 The evaluator SHALL classify every alleged error as exactly one of `material_omission`, `incorrect_numeric_value`, `wrong_product_or_segment`, `wrong_company`, `historical_as_guidance`, `guidance_as_achieved`, `reversed_relationship`, `unsupported_causal_claim`, or `irrelevant_detail`.
 
+The evaluator SHALL use these canonical meanings:
+
+- `material_omission`: required, decision-useful content for the named category is absent.
+- `incorrect_numeric_value`: a stated amount, percentage, date, period, or other quantitative value conflicts with the transcript.
+- `wrong_product_or_segment`: a result or attribute is assigned to the wrong product, service, or business segment.
+- `wrong_company`: a claim about another company is presented as applying to the target company.
+- `historical_as_guidance`: a historical or achieved result is presented as forward-looking guidance.
+- `guidance_as_achieved`: guidance or an expectation is presented as an achieved result.
+- `reversed_relationship`: a direction, comparison, cause/effect, increase/decrease, or other relationship is inverted.
+- `unsupported_causal_claim`: the summary asserts causation that the transcript does not support.
+- `irrelevant_detail`: content may be factually plausible but is not relevant to the required category or investor-focused summary.
+
 #### Scenario: Evaluator alleges an error
 - **WHEN** the evaluator reports a finding
-- **THEN** the finding uses one taxonomy value without inventing or combining classifications
+- **THEN** the finding uses one taxonomy value according to its canonical meaning without inventing or combining classifications
 
 ### Requirement: Constrained evaluator response
 The evaluator SHALL return one schema-valid JSON object containing only an `errors` array. Each finding SHALL contain exactly `category`, `claim_text`, `error_type`, `status`, `explanation`, and `evidence_paragraphs` using the locked field constraints.

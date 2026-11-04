@@ -20,17 +20,40 @@ from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries 
 )
 
 
-ERROR_TAXONOMY = (
-    "material_omission",
-    "incorrect_numeric_value",
-    "wrong_product_or_segment",
-    "wrong_company",
-    "historical_as_guidance",
-    "guidance_as_achieved",
-    "reversed_relationship",
-    "unsupported_causal_claim",
-    "irrelevant_detail",
-)
+ERROR_TAXONOMY_DEFINITIONS = {
+    "material_omission": (
+        "Required, decision-useful content for the named category is absent."
+    ),
+    "incorrect_numeric_value": (
+        "A stated amount, percentage, date, period, or other quantitative value "
+        "conflicts with the transcript."
+    ),
+    "wrong_product_or_segment": (
+        "A result or attribute is assigned to the wrong product, service, or "
+        "business segment."
+    ),
+    "wrong_company": (
+        "A claim about another company is presented as applying to the target company."
+    ),
+    "historical_as_guidance": (
+        "A historical or achieved result is presented as forward-looking guidance."
+    ),
+    "guidance_as_achieved": (
+        "Guidance or an expectation is presented as an achieved result."
+    ),
+    "reversed_relationship": (
+        "A direction, comparison, cause/effect, increase/decrease, or other "
+        "relationship is inverted."
+    ),
+    "unsupported_causal_claim": (
+        "The summary asserts causation that the transcript does not support."
+    ),
+    "irrelevant_detail": (
+        "Content may be factually plausible but is not relevant to the required "
+        "category or investor-focused summary."
+    ),
+}
+ERROR_TAXONOMY = tuple(ERROR_TAXONOMY_DEFINITIONS)
 FINDING_STATUSES = ("contradicted", "not_found", "material_omission")
 FINDING_FIELDS = (
     "category",
@@ -142,7 +165,10 @@ def _prompt(candidate_summary: dict[str, Any], transcript: str) -> str:
     category_definitions = "\n".join(
         f"- {key}: {CATEGORY_INSTRUCTIONS[key]}" for key in CATEGORY_KEYS
     )
-    taxonomy = "\n".join(f"- {error_type}" for error_type in ERROR_TAXONOMY)
+    taxonomy = "\n".join(
+        f"- `{error_type}`: {definition}"
+        for error_type, definition in ERROR_TAXONOMY_DEFINITIONS.items()
+    )
     return f"""{EVALUATOR_INSTRUCTIONS}
 
 ### Required Category Definitions
