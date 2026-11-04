@@ -18,4 +18,4 @@
 
 ## 4. Integration Verification
 
-- [ ] 4.1 Run the complete test suite and OpenSpec strict validation, verify existing milestone behavior remains unchanged, and inspect the task dataset and score metadata to confirm 4B.1 contains no controlled mutations or mutation-only measurements.
+- [x] 4.1 Run the complete test suite and OpenSpec strict validation, verify existing milestone behavior remains unchanged, and inspect the task dataset and score metadata to confirm 4B.1 contains no controlled mutations or mutation-only measurements.

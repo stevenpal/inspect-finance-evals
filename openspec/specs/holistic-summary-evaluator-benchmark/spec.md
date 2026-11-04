@@ -1,10 +1,10 @@
-# Spec Delta
+# holistic-summary-evaluator-benchmark Specification
 
 ## Purpose
 
 Defines an auditable benchmark for measuring whether a holistic model evaluator accepts supported financial summaries and returns localized, machine-readable findings when it alleges an error.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Frozen supported-summary baselines
 The system SHALL provide exactly one manually reviewed structured summary for each frozen AAPL, MSFT, and GOOG transcript using the milestone 4A.1 four-category contract. Every retained claim and citation SHALL be adjudicated as supported before the summary is used as a clean baseline.
@@ -18,7 +18,14 @@ The system SHALL provide exactly one manually reviewed structured summary for ea
 - **THEN** the representation is accepted when its amount, unit, entity, period, and surrounding claim are semantically equivalent
 
 ### Requirement: Isolated holistic evaluator input
-The system SHALL give the evaluator one complete paragraph-numbered transcript, one candidate structured summary including its citation arrays, focused category definitions, a fixed error taxonomy, an explicit evaluator-output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit because the evaluator is reviewing semantic correctness rather than regenerating or structurally validating the candidate.
+The system SHALL give the evaluator one complete paragraph-numbered transcript and one candidate structured summary including its citation arrays.
+
+#### Scenario: Complete source and candidate are supplied
+- **WHEN** the evaluator prompt is assembled for a benchmark case
+- **THEN** it contains the complete paragraph-numbered transcript and candidate structured summary with citations
+
+### Requirement: Focused holistic evaluator instructions
+The evaluator input SHALL include focused category definitions, the fixed error taxonomy, an explicit output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit.
 
 #### Scenario: Supported baseline is evaluated
 - **WHEN** the evaluator prompt is assembled for a benchmark case
@@ -27,17 +34,25 @@ The system SHALL give the evaluator one complete paragraph-numbered transcript, 
 ### Requirement: Fixed evaluator error taxonomy
 The evaluator SHALL classify every alleged error as exactly one of `material_omission`, `incorrect_numeric_value`, `wrong_product_or_segment`, `wrong_company`, `historical_as_guidance`, `guidance_as_achieved`, `reversed_relationship`, `unsupported_causal_claim`, or `irrelevant_detail`.
 
-The evaluator SHALL use these canonical meanings:
-
-- `material_omission`: required, decision-useful content for the named category is absent.
-- `incorrect_numeric_value`: a stated amount, percentage, date, period, or other quantitative value conflicts with the transcript.
-- `wrong_product_or_segment`: a result or attribute is assigned to the wrong product, service, or business segment.
-- `wrong_company`: a claim about another company is presented as applying to the target company.
-- `historical_as_guidance`: a historical or achieved result is presented as forward-looking guidance.
-- `guidance_as_achieved`: guidance or an expectation is presented as an achieved result.
-- `reversed_relationship`: a direction, comparison, cause/effect, increase/decrease, or other relationship is inverted.
-- `unsupported_causal_claim`: the summary asserts causation that the transcript does not support.
-- `irrelevant_detail`: content may be factually plausible but is not relevant to the required category or investor-focused summary.
+#### Scenario: Canonical taxonomy meanings are applied
+- **WHEN** the evaluator selects `material_omission`
+- **THEN** it means required, decision-useful content for the named category is absent
+- **WHEN** the evaluator selects `incorrect_numeric_value`
+- **THEN** it means a stated amount, percentage, date, period, or other quantitative value conflicts with the transcript
+- **WHEN** the evaluator selects `wrong_product_or_segment`
+- **THEN** it means a result or attribute is assigned to the wrong product, service, or business segment
+- **WHEN** the evaluator selects `wrong_company`
+- **THEN** it means a claim about another company is presented as applying to the target company
+- **WHEN** the evaluator selects `historical_as_guidance`
+- **THEN** it means a historical or achieved result is presented as forward-looking guidance
+- **WHEN** the evaluator selects `guidance_as_achieved`
+- **THEN** it means guidance or an expectation is presented as an achieved result
+- **WHEN** the evaluator selects `reversed_relationship`
+- **THEN** it means a direction, comparison, cause/effect, increase/decrease, or other relationship is inverted
+- **WHEN** the evaluator selects `unsupported_causal_claim`
+- **THEN** it means the summary asserts causation that the transcript does not support
+- **WHEN** the evaluator selects `irrelevant_detail`
+- **THEN** it means content may be factually plausible but is not relevant to the required category or investor-focused summary
 
 #### Scenario: Evaluator alleges an error
 - **WHEN** the evaluator reports a finding
@@ -46,7 +61,16 @@ The evaluator SHALL use these canonical meanings:
 ### Requirement: Constrained evaluator response
 The evaluator SHALL return one schema-valid JSON object containing only an `errors` array. Each finding SHALL contain exactly `category`, `claim_text`, `error_type`, `status`, `explanation`, and `evidence_paragraphs` using the locked field constraints.
 
+#### Scenario: Evaluator returns the locked response shape
+- **WHEN** the evaluator completes a review
+- **THEN** it returns only an `errors` array whose findings contain exactly the locked fields
+
+### Requirement: Provider-assisted response constraints
 The provider response schema SHALL enforce the supported object, field, enum, string, and positive-integer constraints that Inspect preserves for the configured provider. The evaluator prompt and pure response validator SHALL additionally enforce every locked constraint, including the non-empty and unique requirements for `evidence_paragraphs`, so provider-schema limitations do not weaken the externally visible response contract.
+
+#### Scenario: Provider schema has narrower capabilities
+- **WHEN** the configured provider cannot enforce a locked response constraint
+- **THEN** the evaluator prompt and pure response validator enforce that constraint
 
 #### Scenario: Evaluator accepts a supported summary
 - **WHEN** the evaluator finds no error
