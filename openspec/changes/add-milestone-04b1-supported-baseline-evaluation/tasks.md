@@ -2,8 +2,8 @@
 
 ## 1. Supported Baseline Fixtures
 
-- [ ] 1.1 Create a versioned milestone 4B benchmark manifest and one four-category supported-summary JSON fixture for each AAPL, MSFT, and GOOG transcript; record a claim-and-citation adjudication note for every retained claim and verify the notes support conventional equivalent forms such as `B` and `billion` without requiring exact surface identity.
-- [ ] 1.2 Add fixture tests that load the benchmark entirely offline and verify exactly one clean case per ticker, source and period identity, the 4A.1 summary schema, category coverage, word limit, target identity, and resolvable paragraph citations; run the focused test module and verify all three cases pass.
+- [x] 1.1 Create a versioned milestone 4B benchmark manifest and one four-category supported-summary JSON fixture for each AAPL, MSFT, and GOOG transcript; record a claim-and-citation adjudication note for every retained claim and verify the notes support conventional equivalent forms such as `B` and `billion` without requiring exact surface identity.
+- [x] 1.2 Add fixture tests that load the benchmark entirely offline and verify exactly one clean case per ticker, source and period identity, the 4A.1 summary schema, category coverage, word limit, target identity, and resolvable paragraph citations; run the focused test module and verify all three cases pass.
 
 ## 2. Structured Holistic Evaluator Contract
 

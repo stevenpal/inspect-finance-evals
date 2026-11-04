@@ -1,0 +1,32 @@
+{
+  "benchmark_id": "holistic-summary-evaluator-benchmark",
+  "benchmark_version": "1.0.0",
+  "summary_contract": "milestone-04a1-structured-transcript-summary",
+  "expected_state": "supported",
+  "cases": [
+    {
+      "id": "AAPL-supported-v1",
+      "ticker": "AAPL",
+      "source_file": "aapl_fy2026_q3.txt",
+      "fiscal_period": "FY2026 Q3",
+      "report_date": "2026-07-30",
+      "summary_file": "supported/aapl_fy2026_q3.json"
+    },
+    {
+      "id": "MSFT-supported-v1",
+      "ticker": "MSFT",
+      "source_file": "msft_fy2026_q4.txt",
+      "fiscal_period": "FY2026 Q4",
+      "report_date": "2026-07-29",
+      "summary_file": "supported/msft_fy2026_q4.json"
+    },
+    {
+      "id": "GOOG-supported-v1",
+      "ticker": "GOOG",
+      "source_file": "goog_fy2026_q2.txt",
+      "fiscal_period": "FY2026 Q2",
+      "report_date": "2026-07-22",
+      "summary_file": "supported/goog_fy2026_q2.json"
+    }
+  ]
+}
