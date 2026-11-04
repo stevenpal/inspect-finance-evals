@@ -28,24 +28,31 @@ def _summary(case: dict[str, str]) -> dict[str, dict[str, object]]:
     return json.loads((BENCHMARK_DIR / case["summary_file"]).read_text(encoding="utf-8"))
 
 
-def test_manifest_has_one_supported_offline_case_per_ticker() -> None:
+def _source_supported_cases() -> list[dict[str, str]]:
+    return [
+        case
+        for case in _manifest()["cases"]
+        if case.get("kind") == "source_supported"
+    ]
+
+
+def test_manifest_has_one_source_supported_offline_case_per_ticker() -> None:
     manifest = _manifest()
-    cases = manifest["cases"]
+    cases = _source_supported_cases()
 
     assert manifest["benchmark_id"] == "holistic-summary-evaluator-benchmark"
     assert manifest["benchmark_version"] == "1.0.0"
-    assert manifest["expected_state"] == "supported"
     assert len(cases) == 3
     assert {case["ticker"] for case in cases} == set(TRANSCRIPTS)
     assert len({case["ticker"] for case in cases}) == len(cases)
     assert {
         path.relative_to(BENCHMARK_DIR).as_posix()
-        for path in (BENCHMARK_DIR / "supported").glob("*.json")
+        for path in (BENCHMARK_DIR / "source_supported").glob("*.json")
     } == {case["summary_file"] for case in cases}
 
 
-def test_supported_fixtures_match_sources_and_structured_summary_contract() -> None:
-    for case in _manifest()["cases"]:
+def test_source_supported_fixtures_match_sources_and_structured_summary_contract() -> None:
+    for case in _source_supported_cases():
         ticker = case["ticker"]
         transcript_info = TRANSCRIPTS[ticker]
         transcript = (DATA_DIR / case["source_file"]).read_text(encoding="utf-8")
@@ -72,8 +79,10 @@ def test_supported_fixtures_match_sources_and_structured_summary_contract() -> N
         )
 
 
-def test_supported_status_does_not_require_exact_financial_surface_identity() -> None:
-    case = next(case for case in _manifest()["cases"] if case["ticker"] == "AAPL")
+def test_source_supported_status_does_not_require_exact_financial_surface_identity() -> None:
+    case = next(
+        case for case in _source_supported_cases() if case["ticker"] == "AAPL"
+    )
     summary = _summary(case)
     transcript = (DATA_DIR / case["source_file"]).read_text(encoding="utf-8")
     diagnostics = evaluate_diagnostics(

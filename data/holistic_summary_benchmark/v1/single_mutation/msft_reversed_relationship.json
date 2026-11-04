@@ -1,0 +1,18 @@
+{
+  "quarterly_performance": {
+    "text": "Microsoft reported quarterly revenue of $90B, up 18% year over year, while quarterly operating income also increased 18%.",
+    "citations": [23]
+  },
+  "product_or_segment": {
+    "text": "Intelligent Cloud revenue was $39.3B, up 32% year over year, while Azure and other cloud services revenue grew 43%.",
+    "citations": [29]
+  },
+  "outlook": {
+    "text": "Management expects first-quarter revenue of $89.85B-$90.95B, representing 16%-17% growth, and Azure growth of about 45% in constant currency.",
+    "citations": [38, 40]
+  },
+  "risk_or_uncertainty": {
+    "text": "Available supply continues to exceed cloud demand, and Azure growth can vary with capacity, timing, and contract mix.",
+    "citations": [38]
+  }
+}

@@ -3,37 +3,37 @@
 ## ADDED Requirements
 
 ### Requirement: Single-mutation benchmark cases
-The system SHALL provide exactly nine manually adjudicated candidate variants, each derived from one frozen supported summary and containing exactly one natural, minimal mutation. The set SHALL contain exactly one case for each fixed evaluator error type.
+The system SHALL provide exactly nine manually adjudicated candidate variants, each derived from one frozen source-supported summary and containing exactly one natural, minimal mutation. The set SHALL contain exactly one case for each fixed evaluator error type.
 
 #### Scenario: Initial single-mutation dataset loads offline
 - **WHEN** the milestone 4B.2 task is constructed
-- **THEN** it loads the three frozen supported summaries and nine single-mutation variants without generating, refreshing, or fetching benchmark content
+- **THEN** it loads the three frozen source-supported summaries and nine single-mutation variants without generating, refreshing, or fetching benchmark content
 
 #### Scenario: Error taxonomy coverage is checked
 - **WHEN** the mutation manifest is validated
 - **THEN** every fixed error type appears in exactly one single-mutation case and no case declares more than one mutation
 
 ### Requirement: Hidden adjudicated mutation labels
-Each mutation SHALL retain a hidden label containing its supported partner, affected category, supported atomic claim, expected error type, and adjudicated transcript evidence paragraphs. Present-claim labels SHALL also contain the mutated atomic claim; omission labels SHALL represent its absence explicitly. Labels SHALL be available to scoring and review but omitted from evaluator input.
+Each mutation SHALL retain a hidden label containing its source-supported partner, affected category, source-supported atomic claim, expected error type, and adjudicated transcript evidence paragraphs. Present-claim labels SHALL also contain the mutated atomic claim; omission labels SHALL represent its absence explicitly. Labels SHALL be available to scoring and review but omitted from evaluator input.
 
 #### Scenario: Mutated candidate is evaluated
 - **WHEN** the evaluator prompt is assembled for a mutation case
-- **THEN** the prompt contains the complete transcript and mutated candidate but no supported partner, expected error count or type, affected claim label, mutation metadata, or adjudicated evidence
+- **THEN** the prompt contains the complete transcript and mutated candidate but no source-supported partner, expected error count or type, affected claim label, mutation metadata, or adjudicated evidence
 
 #### Scenario: Reviewer investigates a mutation
 - **WHEN** a retained result is reviewed
 - **THEN** the hidden label identifies the baseline, mutation, affected category and claims, expected type, and adjudicated evidence used by the automatic comparisons
 
 ### Requirement: Shared clean and mutation evaluation path
-The system SHALL evaluate the three supported baselines and nine mutations through the same evaluator instructions, category definitions, taxonomy, examples, response schema, transcript formatting, solver, model settings, and scorer path. Only case content and hidden scoring metadata SHALL vary.
+The system SHALL evaluate the three source-supported baselines and nine mutations through the same evaluator instructions, category definitions, taxonomy, examples, response schema, transcript formatting, solver, model settings, and scorer path. Only case content and hidden scoring metadata SHALL vary.
 
 #### Scenario: Twelve-case comparison is constructed
 - **WHEN** milestone 4B.2 constructs its dataset
-- **THEN** the dataset contains exactly three supported cases and nine mutation cases processed by one evaluation path
+- **THEN** the dataset contains exactly three source-supported cases and nine mutation cases processed by one evaluation path
 
 #### Scenario: Evaluator-facing protocol changes
 - **WHEN** an evaluator instruction, response contract, transcript representation, or generation setting changes
-- **THEN** supported and mutated cases use the same new protocol revision and results from different revisions are not presented as directly comparable
+- **THEN** source-supported and mutated cases use the same new protocol revision and results from different revisions are not presented as directly comparable
 
 ### Requirement: Deterministic known-error matching
 The system SHALL match evaluator findings to hidden known errors one-to-one. A strict known-error match SHALL require the expected category and expected error type; one finding SHALL NOT satisfy multiple known errors, and duplicate or unmatched findings SHALL remain visible.
@@ -62,11 +62,11 @@ The system SHALL report matched errors, unmatched known errors, unmatched predic
 - **THEN** final error precision is legitimate findings divided by all findings and remains distinct from provisional known-error precision
 
 #### Scenario: Clean candidate has no findings
-- **WHEN** a supported case has no known errors and the evaluator returns no findings
+- **WHEN** a source-supported case has no known errors and the evaluator returns no findings
 - **THEN** exact empty-set match and clean acceptance pass while error precision and recall are reported as not applicable
 
 #### Scenario: Clean candidate has findings
-- **WHEN** a supported case has no known errors and the evaluator returns findings
+- **WHEN** a source-supported case has no known errors and the evaluator returns findings
 - **THEN** those findings remain visible as unmatched predictions pending adjudication and clean acceptance fails provisionally
 
 ### Requirement: Independent mutation-claim localization diagnostics
@@ -107,8 +107,8 @@ The system SHALL retain the prompt, raw and parsed response, hidden labels, matc
 - **THEN** it is not adjudicated as a false positive and does not receive recall credit for the intentional mutation
 
 ### Requirement: Initial single-mutation smoke execution
-The system SHALL document a complete one-epoch run of all twelve unchanged cases with the supported Gemma evaluator and fixed settings as the minimum milestone 4B.2 smoke test. It SHALL not claim multi-epoch repeatability or cross-model reliability from that run.
+The system SHALL document a complete one-epoch run of all twelve unchanged cases with the designated Gemma evaluator and fixed settings as the minimum milestone 4B.2 smoke test. It SHALL not claim multi-epoch repeatability or cross-model reliability from that run.
 
 #### Scenario: Minimum smoke run completes
-- **WHEN** all three supported and nine mutation cases run once with the documented Gemma configuration
+- **WHEN** all three source-supported and nine mutation cases run once with the documented Gemma configuration
 - **THEN** per-case and aggregate detection, localization, evidence, clean-behavior, and audit outputs are available for adjudication

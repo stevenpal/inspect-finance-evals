@@ -2,7 +2,7 @@
 
 ## Context
 
-Milestone 4B.1 already owns the canonical evaluator instructions, taxonomy, prompt construction, response schema, pure response validation, supported fixtures, and clean-case scorer diagnostics. Its dataset contains three supported summaries and intentionally has no mutation labels or recall measurements. See `proposal.md` for why the benchmark is being extended.
+Milestone 4B.1 already owns the canonical evaluator instructions, taxonomy, prompt construction, response schema, pure response validation, source-supported fixtures, and clean-case scorer diagnostics. Its dataset contains three source-supported summaries and intentionally has no mutation labels or recall measurements. See `proposal.md` for why the benchmark is being extended.
 
 The new benchmark must remain small enough for local execution: Gemma processes the three clean cases quickly, while one Qwen sample can take more than ten minutes. The first 4B.2 run therefore prioritizes complete taxonomy coverage and diagnostic quality over repeated or cross-model execution.
 
@@ -11,7 +11,7 @@ The new benchmark must remain small enough for local execution: Gemma processes 
 **Goals:**
 
 - Reuse one evaluator-facing protocol for clean and mutated candidates.
-- Represent nine manually reviewable mutations without weakening the frozen supported fixtures.
+- Represent nine manually reviewable mutations without weakening the frozen source-supported fixtures.
 - Produce precision/recall measurements that extend to multi-mutation cases.
 - Make every automatic match, string comparison, and evidence comparison explainable from retained values.
 - Keep semantic adjudication distinct from deterministic scaffolding.
@@ -29,14 +29,14 @@ The new benchmark must remain small enough for local execution: Gemma processes 
 
 ### Extend the existing versioned benchmark with explicit case kinds
 
-Keep the supported summaries unchanged and add nine JSON candidate fixtures under a dedicated single-mutation area. Extend the manifest so each entry has an explicit supported or single-mutation kind. A mutation entry references its supported case and fixture and carries a hidden label with the expected category, error type, supported atomic claim, mutated atomic claim (null for an omission), and primary adjudicated evidence paragraphs.
+Keep the source-supported summaries unchanged and add nine JSON candidate fixtures under a dedicated single-mutation area. Extend the manifest so each entry has an explicit `source_supported` or `single_mutation` kind. A mutation entry references its source-supported case and fixture and carries a hidden label with the expected category, error type, source-supported atomic claim, mutated atomic claim (null for an omission), and primary adjudicated evidence paragraphs.
 
 The initial set contains exactly one example for every existing taxonomy value. Cases should be distributed across the three transcripts where natural examples permit, but equal per-company allocation is not a correctness requirement; natural, minimally different mutations take priority.
 
 Alternatives considered:
 
 - Put labels inside candidate JSON: rejected because it risks exposing answers to the evaluator and changes the candidate contract.
-- Use one manifest per stage: rejected because one manifest makes supported/mutated pairing and version identity easier to audit.
+- Use one manifest per stage: rejected because one manifest makes source-supported/mutated pairing and version identity easier to audit.
 - Generate mutations dynamically: rejected because content would not be frozen, reproducible, or manually adjudicated.
 
 ### Share evaluator construction and distinguish only case metadata
@@ -90,7 +90,7 @@ Alternatives considered:
 
 ### Keep clean-case and mutation metrics side by side
 
-Supported cases retain JSON/schema validity, clean acceptance, alleged-error count, localization validity, evidence-reference validity, normalized signatures, and pending adjudication. Their known-error recall is not applicable. Empty clean responses receive exact empty-set match; non-empty responses remain unmatched and pending adjudication.
+Source-supported cases retain JSON/schema validity, clean acceptance, alleged-error count, localization validity, evidence-reference validity, normalized signatures, and pending adjudication. Their known-error recall is not applicable. Empty clean responses receive exact empty-set match; non-empty responses remain unmatched and pending adjudication.
 
 Mutation cases add the known-error assignments and layered diagnostics. Aggregate reports separate clean behavior from mutation detection and report per-error-class results rather than relying on one average. This prevents twelve-case aggregation from hiding false clean allegations or class-specific misses.
 
@@ -109,10 +109,10 @@ Document and verify a fixed, sequential, one-epoch Gemma command over all twelve
 
 ## Migration Plan
 
-1. Add and validate the nine mutation fixtures and hidden labels without changing the supported fixtures.
+1. Add and validate the nine mutation fixtures and hidden labels without changing the source-supported fixtures.
 2. Extend the task and scorer while keeping the evaluator-facing protocol unchanged.
 3. Run offline tests and confirm the dataset contains exactly twelve samples.
 4. Run one sequential Gemma epoch, retain logs, and adjudicate every finding and deterministic mismatch.
 5. If adjudication changes a fixture or label, increment or re-freeze the benchmark as appropriate and rerun the complete twelve-case epoch.
 
-Rollback consists of using the archived 4B.1 task and unchanged supported fixtures; the new mutation fixtures and measurements do not alter the evaluator response contract.
+Rollback consists of using the archived 4B.1 task and unchanged source-supported fixtures; the new mutation fixtures and measurements do not alter the evaluator response contract.

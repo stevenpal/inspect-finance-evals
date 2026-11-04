@@ -338,14 +338,14 @@ measure category correctness, completeness, materiality, factual entailment,
 or general relevance. Complete this per-record review for both baseline models
 before beginning milestone 4B.
 
-## Milestone 4B.1: supported-summary holistic evaluator baseline
+## Milestone 4B.1: source-supported-summary holistic evaluator baseline
 
 Run the offline benchmark-fixture, response-contract, task, and scorer tests,
 then confirm Inspect discovers exactly one milestone 4B.1 task:
 
 ```console
-uv run pytest tests/test_milestone_04b1_supported_baselines.py tests/test_milestone_04b1_evaluator_contract.py tests/test_milestone_04b1_inspect_task.py
-uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py
+uv run pytest tests/test_milestone_04b1_source_supported_baselines.py tests/test_milestone_04b1_evaluator_contract.py tests/test_milestone_04b1_inspect_task.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04b1_source_supported_baseline_evaluation.py
 ```
 
 The task model selected with `--model` is the evaluator. Run three epochs over
@@ -354,8 +354,8 @@ sample/model execution. Retain both models' complete sample logs in the same
 milestone-specific directory:
 
 ```console
-uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py@holistic_supported_baseline_evaluation --model ollama/gemma4:e2b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
-uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_supported_baseline_evaluation.py@holistic_supported_baseline_evaluation --model ollama/qwen3.5:4b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_source_supported_baseline_evaluation.py@holistic_source_supported_baseline_evaluation --model ollama/gemma4:e2b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b1_source_supported_baseline_evaluation.py@holistic_source_supported_baseline_evaluation --model ollama/qwen3.5:4b --epochs 3 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b1
 ```
 
 Do not add `--no-log-samples`, change dataset order, or vary the task revision,
@@ -378,10 +378,10 @@ pending-adjudication findings, and the independent `json_valid`, `schema_valid`,
 `evidence_references_valid` diagnostics.
 
 Human-adjudicate every alleged error before assigning it a meaning. If an
-allegation reveals a real defect in a supported fixture, correct the fixture,
+allegation reveals a real defect in a source-supported fixture, correct the fixture,
 repeat its claim-and-citation review, re-freeze the benchmark, and rerun both
 evaluators. Only allegations confirmed as unsupported may later be counted as
-false positives. Report this stage only in terms of supported-baseline
+false positives. Report this stage only in terms of source-supported-baseline
 acceptance, alleged-error counts, evidence behavior, and repeatability; do not
 claim error recall, exact known-error-set match, ranking reliability, mutation
 performance, adjudicated specificity, or false-positive rates from automatic

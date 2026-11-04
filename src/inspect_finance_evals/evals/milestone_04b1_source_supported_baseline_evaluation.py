@@ -1,4 +1,4 @@
-"""Supported-baseline holistic evaluator benchmark for milestone 4B.1."""
+"""Source-supported-baseline holistic evaluator benchmark for milestone 4B.1."""
 
 from dataclasses import dataclass
 import json
@@ -449,7 +449,7 @@ def _benchmark_sample(case: dict[str, str]) -> Sample:
 
 
 @scorer(metrics={component: [mean()] for component in EVALUATOR_COMPONENT_NAMES})
-def holistic_supported_baseline_scorer():
+def holistic_source_supported_baseline_scorer():
     async def score(state: TaskState, target: Target) -> Score:
         del target
         metadata = state.metadata
@@ -508,13 +508,17 @@ def holistic_supported_baseline_scorer():
 
 
 @task
-def holistic_supported_baseline_evaluation() -> Task:
-    """Evaluate three frozen supported summaries with the selected task model."""
+def holistic_source_supported_baseline_evaluation() -> Task:
+    """Evaluate three frozen source-supported summaries with the selected task model."""
     manifest = _load_manifest()
     return Task(
-        dataset=[_benchmark_sample(case) for case in manifest["cases"]],
+        dataset=[
+            _benchmark_sample(case)
+            for case in manifest["cases"]
+            if case.get("kind") == "source_supported"
+        ],
         solver=generate(),
-        scorer=holistic_supported_baseline_scorer(),
+        scorer=holistic_source_supported_baseline_scorer(),
         config=GenerateConfig(
             temperature=GENERATION_SETTINGS["temperature"],
             response_schema=EVALUATOR_RESPONSE_SCHEMA,

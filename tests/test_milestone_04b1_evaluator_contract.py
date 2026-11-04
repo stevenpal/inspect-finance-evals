@@ -6,7 +6,7 @@ import pytest
 from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import (
     CATEGORY_KEYS,
 )
-from inspect_finance_evals.evals.milestone_04b1_supported_baseline_evaluation import (
+from inspect_finance_evals.evals.milestone_04b1_source_supported_baseline_evaluation import (
     ERROR_TAXONOMY,
     EVALUATOR_COMPONENT_NAMES,
     EVALUATOR_RESPONSE_SCHEMA,

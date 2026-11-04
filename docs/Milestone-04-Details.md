@@ -200,7 +200,7 @@ wrong category, or unsupported in ways lexical checks cannot detect.
 
 The structured object becomes the canonical representation for 4B through 4F:
 
-- 4B stores supported baselines and controlled mutations in the same shape.
+- 4B stores source-supported baselines and controlled mutations in the same shape.
 - 4C consumes category text and evidence arrays without parsing presentation.
 - 4D asks both local models to produce the 4A.1 contract and preserves its
   deterministic telemetry alongside semantic evaluator results.
@@ -243,7 +243,7 @@ and 4C will benchmark these approaches rather than select a winner in advance.
 
 ### Benchmark representation
 
-Each benchmark case uses the structured 4A.1 contract. A supported baseline is
+Each benchmark case uses the structured 4A.1 contract. A source-supported baseline is
 paired with one or more natural, minimally different mutations. A mutation
 normally changes, removes, or inserts one atomic claim inside one category;
 the remainder of the complete summary stays unchanged. Candidate error classes
@@ -268,12 +268,12 @@ must not be exposed to the evaluator.
 
 An unexpected evaluator finding is not automatically a false positive. It must
 be reviewed to determine whether the judge invented a problem or discovered a
-real defect in the supposedly supported baseline. Confirmed defects update the
+real defect in the supposedly source-supported baseline. Confirmed defects update the
 benchmark; only adjudicated unsupported findings count as false positives.
 
-### 4B.1: Supported baselines
+### 4B.1: Source-supported baselines
 
-Run the holistic evaluator against the supported summaries before introducing
+Run the holistic evaluator against the source-supported summaries before introducing
 mutations. This establishes whether it accepts clean inputs and whether it
 invents errors when none are intentionally present. Measure the clean-summary
 pass rate, specificity, false positives per summary, evidence validity, and
@@ -289,7 +289,7 @@ examples of each important class across the frozen transcripts.
 
 Single-mutation cases test whether the judge detects the known error, locates
 the affected claim, assigns an appropriate type, and supplies transcript
-evidence without flagging unchanged supported content.
+evidence without flagging unchanged source-supported content.
 
 ### 4B.3: Multi-mutation cases
 
@@ -315,7 +315,7 @@ The evaluator input should contain:
 - A fixed error taxonomy and instructions to inspect every factual claim and
   required category
 
-The evaluator must not receive the supported partner, mutation metadata,
+The evaluator must not receive the source-supported partner, mutation metadata,
 expected error count, or human-selected verification evidence. Its constrained
 output should enumerate alleged errors with the affected claim and category,
 classification, status such as `contradicted`, `not_found`, or
@@ -329,7 +329,7 @@ known errors. For single-mutation pairs, it also retains the directional
 expectation:
 
 ```text
-score(supported summary) > score(controlled-error variant)
+score(source-supported summary) > score(controlled-error variant)
 ```
 
 Results should be analyzed using properties such as:
@@ -338,7 +338,7 @@ Results should be analyzed using properties such as:
   evaluator detect?
 - **Error precision:** What proportion of the evaluator's alleged errors were
   adjudicated as legitimate?
-- **Clean-summary specificity:** How often did the evaluator accept a supported
+- **Clean-summary specificity:** How often did the evaluator accept a source-supported
   baseline without an adjudicated false positive?
 - **Exact error-set match:** Did it find all and only the known errors?
 - **Error localization and classification:** Did it identify the affected
@@ -346,7 +346,7 @@ Results should be analyzed using properties such as:
 - **Evidence accuracy:** Do the cited transcript paragraphs support the
   evaluator's decision?
 - **Repeatability:** Does the same input receive the same findings across runs?
-- **Ranking reliability:** Does the supported summary outrank its mutation?
+- **Ranking reliability:** Does the source-supported summary outrank its mutation?
 
 Report per-error-class results, single- versus multi-mutation results, and clean
 baseline behavior rather than relying on one average benchmark score.
@@ -380,7 +380,7 @@ Alignment: candidate summary  --> questions and asserted answers
 
 These four model capabilities must first be evaluated separately with the
 other inputs locked down. Only after their behavior is understood should they
-be composed into an end-to-end generated-QAG pipeline. The 4B supported and
+be composed into an end-to-end generated-QAG pipeline. The 4B source-supported and
 mutated summaries remain fixed test inputs so holistic judging and QAG can be
 compared on the same underlying errors.
 
@@ -410,7 +410,7 @@ returns a constrained result such as:
 omission differs from an explicit conflict. Compare the response with the
 frozen reference answer and controlled benchmark label. In particular, an
 omission mutation should normally produce `not_present`, a contradictory
-mutation should produce `contradicted`, and the supported baseline should
+mutation should produce `contradicted`, and the source-supported baseline should
 produce `supported`.
 
 ### 4C.2: Coverage question generation

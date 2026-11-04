@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Defines an auditable benchmark for measuring whether a holistic model evaluator accepts supported financial summaries and returns localized, machine-readable findings when it alleges an error.
+Defines an auditable benchmark for measuring whether a holistic model evaluator accepts source-supported financial summaries and returns localized, machine-readable findings when it alleges an error.
 
 ## Requirements
 
-### Requirement: Frozen supported-summary baselines
-The system SHALL provide exactly one manually reviewed structured summary for each frozen AAPL, MSFT, and GOOG transcript using the milestone 4A.1 four-category contract. Every retained claim and citation SHALL be adjudicated as supported before the summary is used as a clean baseline.
+### Requirement: Frozen source-supported-summary baselines
+The system SHALL provide exactly one manually reviewed structured summary for each frozen AAPL, MSFT, and GOOG transcript using the milestone 4A.1 four-category contract. Every retained claim and citation SHALL be adjudicated as source-supported before the summary is used as a clean baseline.
 
 #### Scenario: Clean benchmark dataset loads offline
 - **WHEN** the milestone 4B.1 task is constructed or evaluated
-- **THEN** it loads the three frozen transcripts and their three supported summaries without generating, refreshing, or fetching benchmark content
+- **THEN** it loads the three frozen transcripts and their three source-supported summaries without generating, refreshing, or fetching benchmark content
 
 #### Scenario: Conventional financial abbreviation is equivalent
-- **WHEN** a supported summary uses a conventional representation such as `$109.4B` for transcript evidence stated as `$109.4 billion`
+- **WHEN** a source-supported summary uses a conventional representation such as `$109.4B` for transcript evidence stated as `$109.4 billion`
 - **THEN** the representation is accepted when its amount, unit, entity, period, and surrounding claim are semantically equivalent
 
 ### Requirement: Isolated holistic evaluator input
@@ -27,9 +27,9 @@ The system SHALL give the evaluator one complete paragraph-numbered transcript a
 ### Requirement: Focused holistic evaluator instructions
 The evaluator input SHALL include focused category definitions, the fixed error taxonomy, an explicit output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit.
 
-#### Scenario: Supported baseline is evaluated
+#### Scenario: Source-supported baseline is evaluated
 - **WHEN** the evaluator prompt is assembled for a benchmark case
-- **THEN** it contains the complete source and candidate needed for holistic review but no expected error count, mutation metadata, supported partner, adjudication result, or human-selected verification evidence
+- **THEN** it contains the complete source and candidate needed for holistic review but no expected error count, mutation metadata, source-supported partner, adjudication result, or human-selected verification evidence
 
 ### Requirement: Fixed evaluator error taxonomy
 The evaluator SHALL classify every alleged error as exactly one of `material_omission`, `incorrect_numeric_value`, `wrong_product_or_segment`, `wrong_company`, `historical_as_guidance`, `guidance_as_achieved`, `reversed_relationship`, `unsupported_causal_claim`, or `irrelevant_detail`.
@@ -72,7 +72,7 @@ The provider response schema SHALL enforce the supported object, field, enum, st
 - **WHEN** the configured provider cannot enforce a locked response constraint
 - **THEN** the evaluator prompt and pure response validator enforce that constraint
 
-#### Scenario: Evaluator accepts a supported summary
+#### Scenario: Evaluator accepts a source-supported summary
 - **WHEN** the evaluator finds no error
 - **THEN** it returns `{"errors": []}`
 
@@ -118,7 +118,7 @@ The system SHALL support review of every unexpected finding before classifying i
 The system SHALL support at least three epochs over unchanged cases with fixed evaluator identity, prompt, schema, generation settings, dataset order, and benchmark version, and SHALL retain enough data to compare clean decisions and normalized finding signatures across epochs.
 
 #### Scenario: Identical-input epochs complete
-- **WHEN** the same three supported summaries are evaluated for three or more epochs
+- **WHEN** the same three source-supported summaries are evaluated for three or more epochs
 - **THEN** clean-summary pass rate, adjudicated specificity, false positives per summary, evidence validity, and agreement of normalized finding signatures can be reported by evaluator and case
 
 ### Requirement: Complete evaluation audit record
@@ -133,4 +133,4 @@ The milestone 4B.1 capability SHALL NOT introduce controlled mutations or claim 
 
 #### Scenario: Clean benchmark is reported
 - **WHEN** milestone 4B.1 results are summarized
-- **THEN** conclusions are limited to supported-baseline acceptance, alleged false positives, evidence behavior, and repeatability
+- **THEN** conclusions are limited to source-supported-baseline acceptance, alleged false positives, evidence behavior, and repeatability

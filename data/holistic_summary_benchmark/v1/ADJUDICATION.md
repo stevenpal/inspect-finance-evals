@@ -1,6 +1,8 @@
-# Supported-summary adjudication
+# Source-supported-summary adjudication
 
 Benchmark version: `1.0.0`
+
+Evaluator protocol: `milestone-04b-holistic-summary-evaluator` revision `1.0.0`
 
 These notes record the claim-level review behind the clean baseline fixtures.
 They are benchmark-maintenance records and must not be included in evaluator
@@ -9,7 +11,7 @@ equivalent to their expanded transcript forms when the amount, unit, entity,
 period, and surrounding claim agree; for example, `$109.4B` is equivalent to
 `$109.4 billion`.
 
-## AAPL-supported-v1
+## AAPL-source-supported-v1
 
 | Claim | Category | Evidence | Adjudication note |
 | --- | --- | ---: | --- |
@@ -22,7 +24,7 @@ period, and surrounding claim agree; for example, `$109.4B` is equivalent to
 | Advanced-node availability constrains iPhone, Mac, and iPad supply. | risk_or_uncertainty | 37 | Paragraph 37 identifies advanced nodes used for Apple SoCs as the primary constraint and names all three affected product lines. |
 | The supply-constraint impact is expected to increase significantly in the September quarter. | risk_or_uncertainty | 37 | Paragraph 37 gives this forward-looking expectation directly. |
 
-## MSFT-supported-v1
+## MSFT-source-supported-v1
 
 | Claim | Category | Evidence | Adjudication note |
 | --- | --- | ---: | --- |
@@ -36,7 +38,7 @@ period, and surrounding claim agree; for example, `$109.4B` is equivalent to
 | Cloud demand continues to exceed available supply. | risk_or_uncertainty | 38 | Paragraph 38 explicitly states that customer demand continues to exceed supply. |
 | Azure growth can vary with capacity, timing, and contract mix. | risk_or_uncertainty | 38 | Paragraph 38 lists these three sources of quarter-to-quarter variation. |
 
-## GOOG-supported-v1
+## GOOG-source-supported-v1
 
 | Claim | Category | Evidence | Adjudication note |
 | --- | --- | ---: | --- |
@@ -49,3 +51,41 @@ period, and surrounding claim agree; for example, `$109.4B` is equivalent to
 | Alphabet plans to use more third-party capacity in Q3, creating modest near-term margin pressure. | outlook | 32 | Paragraph 32 describes the bridging strategy and its expected margin effect. |
 | Alphabet remains supply constrained. | risk_or_uncertainty | 38 | Paragraph 38 says the company remains in a supply-constrained environment. |
 | Demand from cloud customers and across the business continues to outpace capacity investments. | risk_or_uncertainty | 38 | Paragraph 38 identifies those demand sources and says demand still outpaces the increased capacity. |
+
+## Single-mutation adjudication
+
+Each candidate below is a copy of its source-supported partner with exactly one
+affected category. Present-claim labels replace the recorded source-supported atomic
+claim with the recorded mutated atomic claim. The omission label uses
+`mutated_claim: null`, and its source-supported atomic claim is absent from the
+candidate. Evidence lists identify the primary transcript paragraphs for
+review; they do not claim that every other paragraph is semantically invalid.
+
+| Case | Partner | Category | Error type | Claim-and-evidence rationale |
+| --- | --- | --- | --- | --- |
+| `AAPL-incorrect-numeric-value-v1` | `AAPL-source-supported-v1` | quarterly_performance | incorrect_numeric_value | Replaces `$109.4B` with `$119.4B`; paragraph 3 reports `$109.4 billion`. |
+| `AAPL-wrong-product-or-segment-v1` | `AAPL-source-supported-v1` | product_or_segment | wrong_product_or_segment | Assigns iPhone's `$54.3B`, 22% growth, and record to iPad; paragraph 6 identifies iPhone, while paragraph 8 reports iPad revenue of `$6.2 billion`. |
+| `AAPL-material-omission-v1` | `AAPL-source-supported-v1` | risk_or_uncertainty | material_omission | Omits the expected significant sequential increase in supply-constraint impact; paragraphs 35 and 37 state that expectation. The remaining sentence still records the current constraint. |
+| `AAPL-irrelevant-detail-v1` | `AAPL-source-supported-v1` | product_or_segment | irrelevant_detail | Replaces the material iPhone revenue result with a camera-feature detail from paragraph 6 that is true but not a material business-segment result. |
+| `MSFT-historical-as-guidance-v1` | `MSFT-source-supported-v1` | quarterly_performance | historical_as_guidance | Changes the reported `$90B` quarterly result into an expectation; paragraph 23 identifies it as the completed quarter's revenue. |
+| `MSFT-guidance-as-achieved-v1` | `MSFT-source-supported-v1` | outlook | guidance_as_achieved | Changes management's first-quarter revenue expectation into a reported result; paragraph 40 gives the range as forward guidance. |
+| `MSFT-reversed-relationship-v1` | `MSFT-source-supported-v1` | risk_or_uncertainty | reversed_relationship | Reverses demand exceeding supply into supply exceeding demand; paragraphs 29 and 38 state the original relationship. |
+| `GOOG-wrong-company-v1` | `GOOG-source-supported-v1` | quarterly_performance | wrong_company | Attributes Alphabet's consolidated result to Microsoft; paragraph 25 reports the result at the Alphabet level. |
+| `GOOG-unsupported-causal-claim-v1` | `GOOG-source-supported-v1` | product_or_segment | unsupported_causal_claim | Adds that the 82% Cloud growth occurred because of TPU system sales; paragraph 29 says growth accelerated even excluding TPU sales and does not establish that causal claim. |
+
+### Maintenance rules
+
+- Keep the three `source_supported/` fixtures byte-for-byte frozen for benchmark
+  revision `1.0.0`.
+- Store evaluator-hidden labels only in `manifest.json`, never in candidate
+  fixtures or evaluator-visible prompts.
+- A present mutation must change only its labeled atomic claim, keep all other
+  categories and citations equal to its source-supported partner, and place the full
+  `mutated_claim` in the affected category.
+- An omission must use `mutated_claim: null`, remove its labeled source-supported
+  claim, and leave the rest of the partner unchanged.
+- Evidence paragraph numbers must resolve in the case's complete local
+  transcript. Benchmark loading must not generate, refresh, or fetch content.
+- Any evaluator-facing protocol change requires a new shared protocol revision
+  for both source-supported and mutation cases; results from different revisions are
+  not directly comparable.

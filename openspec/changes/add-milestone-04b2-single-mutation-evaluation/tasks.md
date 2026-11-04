@@ -2,9 +2,9 @@
 
 ## 1. Single-Mutation Benchmark Data
 
-- [ ] 1.1 Add manifest validation tests that require three unchanged supported cases, nine single-mutation cases, one case per fixed taxonomy value, valid supported-partner references, exactly one hidden label per mutation, and no network access; verify the focused tests fail before fixture implementation and pass afterward.
-- [ ] 1.2 Manually author and adjudicate nine natural, minimally different candidate fixtures under the versioned holistic benchmark, recording the affected category, supported claim, mutated claim or explicit omission, expected error type, and primary transcript evidence; verify each candidate differs from its supported partner only as required for its single labeled mutation.
-- [ ] 1.3 Extend the benchmark manifest and maintenance notes with explicit case kinds, supported-partner links, hidden labels, benchmark/protocol identity, and claim-and-evidence rationale; verify all paths resolve, all labeled paragraphs exist, all present mutated claims occur in their candidate category, and omission labels use the explicit absent form.
+- [x] 1.1 Add manifest validation tests that require three unchanged source-supported cases, nine single-mutation cases, one case per fixed taxonomy value, valid source-supported-partner references, exactly one hidden label per mutation, and no network access; verify the focused tests fail before fixture implementation and pass afterward.
+- [x] 1.2 Manually author and adjudicate nine natural, minimally different candidate fixtures under the versioned holistic benchmark, recording the affected category, source-supported claim, mutated claim or explicit omission, expected error type, and primary transcript evidence; verify each candidate differs from its source-supported partner only as required for its single labeled mutation.
+- [x] 1.3 Extend the benchmark manifest and maintenance notes with explicit case kinds, source-supported-partner links, hidden labels, benchmark/protocol identity, and claim-and-evidence rationale; verify all paths resolve, all labeled paragraphs exist, all present mutated claims occur in their candidate category, and omission labels use the explicit absent form.
 
 ## 2. Matching and Layered Diagnostics
 
@@ -16,8 +16,8 @@
 
 ## 3. Shared Twelve-Case Inspect Evaluation
 
-- [ ] 3.1 Add task tests requiring exactly twelve samples in stable order—three supported and nine mutated—with one canonical prompt builder, evaluator instructions, taxonomy, examples, response schema, solver, generation settings, and scorer path; verify tests fail before extending the task and pass afterward.
-- [ ] 3.2 Extend the milestone 4B task to load both case kinds through the shared evaluator path while keeping hidden labels scorer-only; verify every prompt contains its complete transcript and candidate and serialized evaluator-visible inputs contain no supported partner, expected count or type, affected-claim label, mutation metadata, or adjudicated evidence.
+- [ ] 3.1 Add task tests requiring exactly twelve samples in stable order—three source-supported and nine mutated—with one canonical prompt builder, evaluator instructions, taxonomy, examples, response schema, solver, generation settings, and scorer path; verify tests fail before extending the task and pass afterward.
+- [ ] 3.2 Extend the milestone 4B task to load both case kinds through the shared evaluator path while keeping hidden labels scorer-only; verify every prompt contains its complete transcript and candidate and serialized evaluator-visible inputs contain no source-supported partner, expected count or type, affected-claim label, mutation metadata, or adjudicated evidence.
 - [ ] 3.3 Extend scorer tests and implementation so clean cases retain 4B.1 diagnostics and empty-set behavior while mutation cases add matching, localization, evidence, and pending-adjudication details; verify malformed and schema-invalid responses remain independently diagnosable without fabricated matches.
 - [ ] 3.4 Add aggregate and per-class reporting that keeps clean behavior separate from mutation detection and exposes provisional known-error precision, strict recall, F1, exact set match, localization, and evidence components without inventing one summary-quality score; verify zero-denominator cases remain explicitly not applicable.
 
