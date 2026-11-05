@@ -15,9 +15,9 @@
 
 ## 3. Answerer contract and diagnostics
 
-- [ ] 3.1 Define fixed answering instructions, representative `yes`/`no`/`idk` boundary examples, the exact single-property provider schema, and fixed generation settings; verify contract tests accept only `{"answer":"yes|no|idk"}` with one concrete enum value and reject extra fields.
-- [ ] 3.2 Implement pure raw-response parsing and independent JSON, exact-schema, and enum diagnostics without repair or coercion; verify tests retain raw responses and cover valid answers plus every independently reportable malformed form.
-- [ ] 3.3 Implement context-specific expected-answer comparison and audit metadata while keeping both gold labels, evidence, category, materiality, and context identity hints out of prompts; verify correctness, disagreement, non-evaluable, and leakage tests.
+- [x] 3.1 Define fixed answering instructions, representative `yes`/`no`/`idk` boundary examples, the exact single-property provider schema, and fixed generation settings; verify contract tests accept only `{"answer":"yes|no|idk"}` with one concrete enum value and reject extra fields.
+- [x] 3.2 Implement pure raw-response parsing and independent JSON, exact-schema, and enum diagnostics without repair or coercion; verify tests retain raw responses and cover valid answers plus every independently reportable malformed form.
+- [x] 3.3 Implement context-specific expected-answer comparison and audit metadata while keeping both gold labels, evidence, category, materiality, and context identity hints out of prompts; verify correctness, disagreement, non-evaluable, and leakage tests.
 
 ## 4. Inspect task and calibration reporting
 
