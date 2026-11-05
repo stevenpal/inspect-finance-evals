@@ -6,7 +6,7 @@
       "fiscal_period": "FY2026 Q3",
       "bank": {
         "file": "banks/aapl.json",
-        "sha256": "d61a335c18107887e43a0f6920116004bb55934816501d1ff479cae7a3c3f20d",
+        "sha256": "c3fdd7a65491d5b42ae1c5bfc54c62b411d6818b595a559ffbcbaf42e41d8e82",
         "ticker": "AAPL",
         "fiscal_period": "FY2026 Q3"
       },
@@ -27,7 +27,7 @@
       "fiscal_period": "FY2026 Q4",
       "bank": {
         "file": "banks/msft.json",
-        "sha256": "8615765748da7de398e7cc77974efe154ad43f81a176f8855b5730376f7ae9c3",
+        "sha256": "acbd7723b060cbe163d5670256fc562e50aa962469cae2d0068ceb29ac05f754",
         "ticker": "MSFT",
         "fiscal_period": "FY2026 Q4"
       },
@@ -48,7 +48,7 @@
       "fiscal_period": "FY2026 Q2",
       "bank": {
         "file": "banks/goog.json",
-        "sha256": "a92f85c2e37ee82b98b646a72da09caebc4454faad0e484b0b8269f5a7d123b7",
+        "sha256": "c825819ac57dfb01d8fb9755fa0c06d6711ba35d0ec12b3f4af0b6d7df8ce39f",
         "ticker": "GOOG",
         "fiscal_period": "FY2026 Q2"
       },

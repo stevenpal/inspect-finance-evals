@@ -19,6 +19,8 @@ def test_all_frozen_banks_and_contexts_validate_offline() -> None:
         assert all(artifacts["distribution"]["materiality_counts"].values())
         assert sum(artifacts["distribution"]["source_answer_counts"].values()) == artifacts["distribution"]["question_count"]
         assert sum(artifacts["distribution"]["summary_answer_counts"].values()) == artifacts["distribution"]["question_count"]
+        assert all(artifacts["distribution"]["source_answer_counts"].values())
+        assert all(artifacts["distribution"]["summary_answer_counts"].values())
 
 
 def test_closed_contract_has_dual_gold_and_no_superseded_fields() -> None:
@@ -27,6 +29,8 @@ def test_closed_contract_has_dual_gold_and_no_superseded_fields() -> None:
     for artifacts in loaded["contexts"].values():
         for item in artifacts["bank"]["questions"]:
             assert item["proposition"]
+            assert "?" not in item["proposition"]
+            assert not item["proposition"].startswith("The answer to")
             assert item["source_expected_answer"] in qag.ANSWER_ENUM
             assert item["summary_expected_answer"] in qag.ANSWER_ENUM
             assert not forbidden.intersection(item)
@@ -50,6 +54,26 @@ def test_stable_ids_enums_distributions_and_evidence_references() -> None:
         mutation(changed)
         with pytest.raises(ValueError, match=message):
             qag.validate_bank(changed, transcript)
+
+
+def test_all_yes_bank_is_rejected() -> None:
+    loaded = qag.load_and_validate_benchmark()["contexts"]["AAPL"]
+    bank = copy.deepcopy(loaded["bank"])
+    for question in bank["questions"]:
+        question["source_expected_answer"] = "yes"
+        question["summary_expected_answer"] = "yes"
+    transcript = loaded["source_path"].read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="every expected answer"):
+        qag.validate_bank(bank, transcript)
+
+
+def test_distributions_report_each_context_independently() -> None:
+    contexts = qag.load_and_validate_benchmark()["contexts"]
+    for artifacts in contexts.values():
+        distribution = artifacts["distribution"]
+        assert set(distribution["source_answer_counts"]) == qag.ANSWER_ENUM
+        assert set(distribution["summary_answer_counts"]) == qag.ANSWER_ENUM
+        assert distribution["source_answer_counts"] != distribution["summary_answer_counts"]
 
 
 def test_all_six_context_digests_and_ticker_period_links_are_locked() -> None:

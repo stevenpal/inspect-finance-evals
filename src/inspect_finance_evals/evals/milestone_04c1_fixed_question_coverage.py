@@ -76,6 +76,8 @@ def validate_bank(bank: dict[str, Any], transcript_text: str) -> dict[str, Any]:
         summary_answers[item["summary_expected_answer"]] += 1
     if any(categories[key] == 0 for key in CATEGORY_KEYS) or any(strata[key] == 0 for key in MATERIALITY_STRATA):
         raise ValueError("bank: every category and materiality stratum must be represented")
+    if any(source_answers[key] == 0 for key in ANSWER_ENUM) or any(summary_answers[key] == 0 for key in ANSWER_ENUM):
+        raise ValueError("bank: every expected answer must be represented in both contexts")
     return {
         "question_count": len(questions),
         "category_counts": {key: categories[key] for key in CATEGORY_KEYS},

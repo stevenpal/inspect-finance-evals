@@ -6,7 +6,7 @@
   "questions": [
     {
       "id": "msft-q01",
-      "proposition": "The answer to \"What quarterly revenue did Microsoft report?\" is $90 billion.",
+      "proposition": "Microsoft reported quarterly revenue of $90 billion.",
       "category": "quarterly_performance",
       "materiality": "critical",
       "source_evidence": [
@@ -14,23 +14,23 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q02",
-      "proposition": "The answer to \"How fast did quarterly revenue grow?\" is 18% year over year.",
+      "proposition": "Microsoft's quarterly revenue grew 15% year over year.",
       "category": "quarterly_performance",
       "materiality": "critical",
       "source_evidence": [
         23
       ],
-      "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "source_expected_answer": "no",
+      "summary_expected_answer": "no",
+      "annotation_note": "Contradicted-value control: both contexts state the incompatible reviewed value."
     },
     {
       "id": "msft-q03",
-      "proposition": "The answer to \"How fast did operating income grow?\" is 18% year over year.",
+      "proposition": "Microsoft's quarterly operating income grew 18% year over year.",
       "category": "quarterly_performance",
       "materiality": "critical",
       "source_evidence": [
@@ -38,11 +38,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q04",
-      "proposition": "The answer to \"What was Intelligent Cloud revenue?\" is $39.3 billion.",
+      "proposition": "Microsoft reported Intelligent Cloud revenue of $39.3 billion.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
@@ -50,23 +50,23 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q05",
-      "proposition": "The answer to \"How fast did Intelligent Cloud revenue grow?\" is 32% year over year.",
+      "proposition": "Microsoft's Intelligent Cloud revenue grew 28% year over year.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
         29
       ],
-      "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "source_expected_answer": "no",
+      "summary_expected_answer": "no",
+      "annotation_note": "Contradicted-value control: both contexts state the incompatible reviewed value."
     },
     {
       "id": "msft-q06",
-      "proposition": "The answer to \"How fast did Azure and other cloud services revenue grow?\" is 43%.",
+      "proposition": "Microsoft's Azure and other cloud services revenue grew 43%.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
@@ -74,11 +74,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q07",
-      "proposition": "The answer to \"What first-quarter revenue range did management expect?\" is $89.85 billion to $90.95 billion.",
+      "proposition": "Microsoft expected first-quarter revenue of $89.85 billion to $90.95 billion.",
       "category": "outlook",
       "materiality": "critical",
       "source_evidence": [
@@ -86,11 +86,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q08",
-      "proposition": "The answer to \"What first-quarter revenue growth did that imply?\" is 16% to 17%.",
+      "proposition": "Microsoft expected first-quarter revenue growth of 16% to 17%.",
       "category": "outlook",
       "materiality": "critical",
       "source_evidence": [
@@ -98,11 +98,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q09",
-      "proposition": "The answer to \"What Azure constant-currency growth did management expect?\" is About 45%.",
+      "proposition": "Microsoft expected Azure revenue growth of about 45% in constant currency.",
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
@@ -110,11 +110,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q10",
-      "proposition": "The answer to \"What supply-demand condition affected cloud?\" is Demand exceeded available supply.",
+      "proposition": "Microsoft's cloud demand exceeded its available supply.",
       "category": "risk_or_uncertainty",
       "materiality": "important",
       "source_evidence": [
@@ -122,11 +122,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q11",
-      "proposition": "The answer to \"What factors can make Azure growth vary?\" is Capacity, timing, and contract mix.",
+      "proposition": "Azure growth can vary with capacity, timing, and contract mix.",
       "category": "risk_or_uncertainty",
       "materiality": "important",
       "source_evidence": [
@@ -134,11 +134,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q12",
-      "proposition": "The answer to \"What was annual revenue?\" is Over $331 billion.",
+      "proposition": "Microsoft reported annual revenue exceeding $331 billion.",
       "category": "quarterly_performance",
       "materiality": "important",
       "source_evidence": [
@@ -146,11 +146,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q13",
-      "proposition": "The answer to \"How fast did annual revenue grow?\" is 18%.",
+      "proposition": "Microsoft's annual revenue grew 18%.",
       "category": "quarterly_performance",
       "materiality": "important",
       "source_evidence": [
@@ -158,11 +158,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q14",
-      "proposition": "The answer to \"What was quarterly Microsoft Cloud revenue?\" is $51.5 billion.",
+      "proposition": "Microsoft reported quarterly Microsoft Cloud revenue of $51.5 billion.",
       "category": "product_or_segment",
       "materiality": "important",
       "source_evidence": [
@@ -170,11 +170,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q15",
-      "proposition": "The answer to \"How fast did Microsoft Cloud revenue grow?\" is 26%.",
+      "proposition": "Microsoft Cloud revenue grew 26%.",
       "category": "product_or_segment",
       "materiality": "important",
       "source_evidence": [
@@ -182,11 +182,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q16",
-      "proposition": "The answer to \"What was Productivity and Business Processes revenue?\" is $33.1 billion.",
+      "proposition": "Microsoft reported Productivity and Business Processes revenue of $33.1 billion.",
       "category": "product_or_segment",
       "materiality": "important",
       "source_evidence": [
@@ -194,11 +194,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q17",
-      "proposition": "The answer to \"What was More Personal Computing revenue?\" is $13.5 billion.",
+      "proposition": "Microsoft reported More Personal Computing revenue of $13.5 billion.",
       "category": "product_or_segment",
       "materiality": "optional",
       "source_evidence": [
@@ -206,11 +206,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q18",
-      "proposition": "The answer to \"What quarterly operating margin did Microsoft report?\" is 45%.",
+      "proposition": "Microsoft reported a quarterly operating margin of 45%.",
       "category": "quarterly_performance",
       "materiality": "optional",
       "source_evidence": [
@@ -218,11 +218,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q19",
-      "proposition": "The answer to \"What was quarterly capital expenditure?\" is $41 billion.",
+      "proposition": "Microsoft reported quarterly capital expenditures of $41 billion.",
       "category": "quarterly_performance",
       "materiality": "optional",
       "source_evidence": [
@@ -230,11 +230,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q20",
-      "proposition": "The answer to \"What was Microsoft 365 Commercial cloud revenue growth?\" is 16%.",
+      "proposition": "Microsoft 365 Commercial cloud revenue grew 16%.",
       "category": "product_or_segment",
       "materiality": "optional",
       "source_evidence": [
@@ -242,11 +242,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q21",
-      "proposition": "The answer to \"How many paid M365 Copilot seats were reported?\" is Over 30 million.",
+      "proposition": "Microsoft reported more than 30 million paid Microsoft 365 Copilot seats.",
       "category": "product_or_segment",
       "materiality": "optional",
       "source_evidence": [
@@ -254,11 +254,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q22",
-      "proposition": "The answer to \"What constrained Azure growth during the quarter?\" is Available capacity.",
+      "proposition": "Available capacity constrained Azure growth during the quarter.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
@@ -266,11 +266,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q23",
-      "proposition": "The answer to \"How quickly were efficiency gains monetized amid the imbalance?\" is Quickly within the quarter.",
+      "proposition": "Microsoft quickly monetized efficiency gains during the quarter's supply-demand imbalance.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
@@ -278,19 +278,19 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "msft-q24",
-      "proposition": "The answer to \"What assets could Microsoft slow if demand changed?\" is Short-lived CPU and GPU assets.",
+      "proposition": "Microsoft disclosed that half of its Azure capacity was reserved for government customers.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
         59
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "idk",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Unanswerable control: neither context states or contradicts the claimed allocation."
     }
   ]
 }

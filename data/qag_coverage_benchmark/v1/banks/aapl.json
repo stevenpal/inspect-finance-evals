@@ -6,7 +6,7 @@
   "questions": [
     {
       "id": "aapl-q01",
-      "proposition": "The answer to \"What revenue did Apple report for the June quarter?\" is $109.4 billion.",
+      "proposition": "Apple reported June-quarter revenue of $109.4 billion.",
       "category": "quarterly_performance",
       "materiality": "critical",
       "source_evidence": [
@@ -14,23 +14,23 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q02",
-      "proposition": "The answer to \"What was Apple's year-over-year revenue growth?\" is 16%.",
+      "proposition": "Apple's June-quarter revenue grew 14% year over year.",
       "category": "quarterly_performance",
       "materiality": "critical",
       "source_evidence": [
         3
       ],
-      "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "source_expected_answer": "no",
+      "summary_expected_answer": "no",
+      "annotation_note": "Contradicted-value control: both contexts state the incompatible reviewed value."
     },
     {
       "id": "aapl-q03",
-      "proposition": "The answer to \"What was iPhone revenue?\" is $54.3 billion.",
+      "proposition": "Apple reported iPhone revenue of $54.3 billion.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
@@ -38,47 +38,47 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q04",
-      "proposition": "The answer to \"How fast did iPhone revenue grow?\" is 22% year over year.",
+      "proposition": "Apple's iPhone revenue grew 18% year over year.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
         6
       ],
-      "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "source_expected_answer": "no",
+      "summary_expected_answer": "no",
+      "annotation_note": "Contradicted-value control: both contexts state the incompatible reviewed value."
     },
     {
       "id": "aapl-q05",
-      "proposition": "The answer to \"What was Mac revenue?\" is $10.4 billion.",
+      "proposition": "Apple reported Mac revenue of $10.4 billion.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
         7
       ],
       "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "summary_expected_answer": "idk",
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q06",
-      "proposition": "The answer to \"How fast did Mac revenue grow?\" is 29% year over year.",
+      "proposition": "Apple's Mac revenue grew 29% year over year.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
         7
       ],
       "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "summary_expected_answer": "idk",
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q07",
-      "proposition": "The answer to \"What was iPad revenue?\" is $6.2 billion.",
+      "proposition": "Apple reported iPad revenue of $6.2 billion.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
@@ -86,11 +86,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q08",
-      "proposition": "The answer to \"What was wearables, home, and accessories revenue?\" is $7.9 billion.",
+      "proposition": "Apple reported wearables, home, and accessories revenue of $7.9 billion.",
       "category": "product_or_segment",
       "materiality": "critical",
       "source_evidence": [
@@ -98,11 +98,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q09",
-      "proposition": "The answer to \"What was Services revenue?\" is $30.7 billion.",
+      "proposition": "Apple reported Services revenue of $30.7 billion.",
       "category": "product_or_segment",
       "materiality": "important",
       "source_evidence": [
@@ -110,11 +110,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q10",
-      "proposition": "The answer to \"How fast did Services revenue grow?\" is 12% year over year.",
+      "proposition": "Apple's Services revenue grew 12% year over year.",
       "category": "product_or_segment",
       "materiality": "important",
       "source_evidence": [
@@ -122,11 +122,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q11",
-      "proposition": "The answer to \"What was company gross margin?\" is 50.1%.",
+      "proposition": "Apple reported a company gross margin of 50.1%.",
       "category": "quarterly_performance",
       "materiality": "important",
       "source_evidence": [
@@ -134,11 +134,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q12",
-      "proposition": "The answer to \"What was diluted EPS?\" is $2.02.",
+      "proposition": "Apple reported diluted earnings per share of $2.02.",
       "category": "quarterly_performance",
       "materiality": "important",
       "source_evidence": [
@@ -146,11 +146,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q13",
-      "proposition": "The answer to \"What September-quarter revenue growth did management expect?\" is 9% to 11% year over year.",
+      "proposition": "Apple expected September-quarter revenue growth of 9% to 11% year over year.",
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
@@ -158,11 +158,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q14",
-      "proposition": "The answer to \"What company gross-margin range did management expect?\" is 49% to 50%.",
+      "proposition": "Apple expected a September-quarter company gross margin of 49% to 50%.",
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
@@ -170,11 +170,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q15",
-      "proposition": "The answer to \"What operating-expense range did management expect?\" is $20.2 billion to $20.5 billion.",
+      "proposition": "Apple expected September-quarter operating expenses of $20.2 billion to $20.5 billion.",
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
@@ -182,11 +182,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q16",
-      "proposition": "The answer to \"What tax rate did management expect?\" is 16.5%.",
+      "proposition": "Apple expected a September-quarter tax rate of 16.5%.",
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
@@ -194,11 +194,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q17",
-      "proposition": "The answer to \"What was weighing on expected September-quarter growth?\" is Foreign exchange and worsening supply constraints.",
+      "proposition": "Foreign exchange and worsening supply constraints were expected to weigh on Apple's September-quarter growth.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
@@ -206,11 +206,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q18",
-      "proposition": "The answer to \"Which products were constrained by advanced-node availability?\" is iPhone, Mac, and iPad.",
+      "proposition": "Advanced-node availability constrained Apple's iPhone, Mac, and iPad supply.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
@@ -218,11 +218,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q19",
-      "proposition": "The answer to \"How did management expect the supply-constraint impact to change?\" is Increase significantly in the September quarter.",
+      "proposition": "Apple expected the supply-constraint impact to increase significantly in the September quarter.",
       "category": "risk_or_uncertainty",
       "materiality": "optional",
       "source_evidence": [
@@ -230,11 +230,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "yes",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q20",
-      "proposition": "The answer to \"What was products revenue?\" is $78.7 billion.",
+      "proposition": "Apple reported products revenue of $78.7 billion.",
       "category": "quarterly_performance",
       "materiality": "optional",
       "source_evidence": [
@@ -242,11 +242,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q21",
-      "proposition": "The answer to \"What was net income?\" is $29.8 billion.",
+      "proposition": "Apple reported net income of $29.8 billion.",
       "category": "quarterly_performance",
       "materiality": "optional",
       "source_evidence": [
@@ -254,11 +254,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q22",
-      "proposition": "The answer to \"What was operating cash flow?\" is $34.4 billion.",
+      "proposition": "Apple reported operating cash flow of $34.4 billion.",
       "category": "quarterly_performance",
       "materiality": "optional",
       "source_evidence": [
@@ -266,11 +266,11 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q23",
-      "proposition": "The answer to \"How large was Apple's active-device installed base?\" is Over 2.5 billion devices.",
+      "proposition": "Apple's active-device installed base exceeded 2.5 billion devices.",
       "category": "product_or_segment",
       "materiality": "optional",
       "source_evidence": [
@@ -278,19 +278,19 @@
       ],
       "source_expected_answer": "yes",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Manually reviewed against the locked transcript and summary."
     },
     {
       "id": "aapl-q24",
-      "proposition": "The answer to \"How many paid subscriptions had Services surpassed?\" is 1.5 billion.",
+      "proposition": "Apple disclosed that exactly 40% of its paid Services subscriptions were annual plans.",
       "category": "product_or_segment",
       "materiality": "optional",
       "source_evidence": [
         23
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "idk",
       "summary_expected_answer": "idk",
-      "annotation_note": "Migrated from the reviewed open-question fact; atomic wording and both labels require task-2 human review."
+      "annotation_note": "Unanswerable control: neither context states or contradicts the claimed allocation."
     }
   ]
 }

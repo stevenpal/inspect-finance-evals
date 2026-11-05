@@ -8,10 +8,10 @@
 
 ## 2. Closed source-derived question banks
 
-- [ ] 2.1 Rewrite and manually review the AAPL bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
-- [ ] 2.2 Rewrite and manually review the MSFT bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
-- [ ] 2.3 Rewrite and manually review the GOOG bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
-- [ ] 2.4 Add reviewed contradicted propositions and unanswerable controls so all three expected answers are exercised without conflating `no` with absent evidence; verify tests reject an all-`yes` bank and report per-context label distributions.
+- [x] 2.1 Rewrite and manually review the AAPL bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [x] 2.2 Rewrite and manually review the MSFT bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [x] 2.3 Rewrite and manually review the GOOG bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [x] 2.4 Add reviewed contradicted propositions and unanswerable controls so all three expected answers are exercised without conflating `no` with absent evidence; verify tests reject an all-`yes` bank and report per-context label distributions.
 
 ## 3. Answerer contract and diagnostics
 
