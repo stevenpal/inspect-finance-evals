@@ -69,7 +69,8 @@ Author exactly six natural combinations:
 - two spanning categories;
 - at least one pairing a conspicuous mutation with a subtler one;
 - at least one deliberately exercising a plausible taxonomy boundary;
-- at least one same-category/same-type pair to exercise claim-aware assignment.
+- at least one same-category/different-type pair to exercise multiple independently
+  localized defects within one category.
 
 A case may fulfill multiple roles, but the manifest records its declared roles and validation confirms aggregate coverage. Prefer two mutations per case; use more only when a third mutation is necessary for a specific documented learning question. Reuse constituent mutations rather than inventing new error concepts.
 
@@ -86,6 +87,11 @@ Construct eligible known-error/finding edges only when category and error type a
 Choose a deterministic maximum-cardinality one-to-one assignment, maximizing the identity-signal ranking within that cardinality. Retain all eligible edges, signal values, selected assignments, tie-breaks, and unmatched items. Continue to report localization and evidence diagnostics independently so assignment does not turn those heuristics into claims of semantic correctness.
 
 Stable first-match assignment was rejected because it can swap two same-category/same-type errors. Requiring exact full-claim equality was rejected because the evaluator contract permits narrower exact candidate substrings. A semantic model matcher was rejected because it would add another learned source of ambiguity.
+
+The frozen six-case fixture set uses same-category/different-type pairs because the
+nine isolated controls contain exactly one mutation per error type. Synthetic matcher
+tests still cover same-category/same-type collisions so assignment remains correct for
+that supported input shape without adding another isolated benchmark control.
 
 ### Report constituent-control outcomes without inferring causality automatically
 

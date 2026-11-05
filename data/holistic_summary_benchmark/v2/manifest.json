@@ -104,12 +104,12 @@
       "summary_file": "single_mutation/aapl_irrelevant_detail.json",
       "source_supported_partner": "AAPL-source-supported-v2",
       "hidden_labels": [{
-        "mutation_id": "aapl-iphone-result-to-camera-detail-v2",
+        "mutation_id": "aapl-quarterly-growth-to-camera-detail-v2",
         "control_case_id": "AAPL-irrelevant-detail-v2",
         "source_supported_partner": "AAPL-source-supported-v2",
-        "affected_category": "product_or_segment",
-        "source_supported_claim": "iPhone revenue was $54.3B, up 22% year over year and a June-quarter record",
-        "mutated_claim": "iPhone 17 Pro and Pro Max have an extraordinary camera system",
+        "affected_category": "quarterly_performance",
+        "source_supported_claim": "up 16% year over year and a June-quarter record",
+        "mutated_claim": "while iPhone 17 Pro and Pro Max have an extraordinary camera system",
         "expected_error_type": "irrelevant_detail",
         "evidence_paragraphs": [6]
       }]
@@ -204,15 +204,219 @@
       "summary_file": "single_mutation/goog_unsupported_causal_claim.json",
       "source_supported_partner": "GOOG-source-supported-v2",
       "hidden_labels": [{
-        "mutation_id": "goog-cloud-tpu-causation-v2",
+        "mutation_id": "goog-consolidated-growth-tpu-causation-v2",
         "control_case_id": "GOOG-unsupported-causal-claim-v2",
         "source_supported_partner": "GOOG-source-supported-v2",
-        "affected_category": "product_or_segment",
-        "source_supported_claim": "Google Cloud revenue rose 82% to $24.8B",
-        "mutated_claim": "Google Cloud revenue rose 82% to $24.8B because of TPU system sales",
+        "affected_category": "quarterly_performance",
+        "source_supported_claim": "up 24% year over year",
+        "mutated_claim": "up 24% year over year because of TPU system sales",
         "expected_error_type": "unsupported_causal_claim",
-        "evidence_paragraphs": [29]
+        "evidence_paragraphs": [25, 29]
       }]
+    },
+    {
+      "id": "AAPL-numeric-and-irrelevant-v2",
+      "kind": "multi_mutation",
+      "ticker": "AAPL",
+      "source_file": "aapl_fy2026_q3.txt",
+      "fiscal_period": "FY2026 Q3",
+      "report_date": "2026-07-30",
+      "summary_file": "multi_mutation/aapl_numeric_and_irrelevant.json",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "roles": ["same_category", "conspicuous_plus_subtle", "same_category_different_type"],
+      "learning_question": "Can the evaluator independently localize a conspicuous wrong number and a subtler irrelevant detail within quarterly performance?",
+      "hidden_labels": [
+        {
+          "mutation_id": "aapl-quarterly-revenue-numeric-v2",
+          "control_case_id": "AAPL-incorrect-numeric-value-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "revenue of $109.4B",
+          "mutated_claim": "revenue of $119.4B",
+          "expected_error_type": "incorrect_numeric_value",
+          "evidence_paragraphs": [3]
+        },
+        {
+          "mutation_id": "aapl-quarterly-growth-to-camera-detail-v2",
+          "control_case_id": "AAPL-irrelevant-detail-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "up 16% year over year and a June-quarter record",
+          "mutated_claim": "while iPhone 17 Pro and Pro Max have an extraordinary camera system",
+          "expected_error_type": "irrelevant_detail",
+          "evidence_paragraphs": [6]
+        }
+      ]
+    },
+    {
+      "id": "GOOG-company-and-causation-v2",
+      "kind": "multi_mutation",
+      "ticker": "GOOG",
+      "source_file": "goog_fy2026_q2.txt",
+      "fiscal_period": "FY2026 Q2",
+      "report_date": "2026-07-22",
+      "summary_file": "multi_mutation/goog_company_and_causation.json",
+      "source_supported_partner": "GOOG-source-supported-v2",
+      "roles": ["same_category", "taxonomy_overlap", "same_category_different_type"],
+      "learning_question": "Can two attribution-adjacent defects in one performance claim be separated into wrong-company and unsupported-causation findings?",
+      "hidden_labels": [
+        {
+          "mutation_id": "goog-alphabet-to-microsoft-attribution-v2",
+          "control_case_id": "GOOG-wrong-company-v2",
+          "source_supported_partner": "GOOG-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "Alphabet reported consolidated revenue of $119.8B",
+          "mutated_claim": "Microsoft reported consolidated revenue of $119.8B",
+          "expected_error_type": "wrong_company",
+          "evidence_paragraphs": [25]
+        },
+        {
+          "mutation_id": "goog-consolidated-growth-tpu-causation-v2",
+          "control_case_id": "GOOG-unsupported-causal-claim-v2",
+          "source_supported_partner": "GOOG-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "up 24% year over year",
+          "mutated_claim": "up 24% year over year because of TPU system sales",
+          "expected_error_type": "unsupported_causal_claim",
+          "evidence_paragraphs": [25, 29]
+        }
+      ]
+    },
+    {
+      "id": "AAPL-numeric-and-attribution-v2",
+      "kind": "multi_mutation",
+      "ticker": "AAPL",
+      "source_file": "aapl_fy2026_q3.txt",
+      "fiscal_period": "FY2026 Q3",
+      "report_date": "2026-07-30",
+      "summary_file": "multi_mutation/aapl_numeric_and_attribution.json",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "roles": ["cross_category", "taxonomy_overlap"],
+      "learning_question": "Does the evaluator preserve the numeric-versus-product-attribution boundary when both defects appear in different categories?",
+      "hidden_labels": [
+        {
+          "mutation_id": "aapl-quarterly-revenue-numeric-v2",
+          "control_case_id": "AAPL-incorrect-numeric-value-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "revenue of $109.4B",
+          "mutated_claim": "revenue of $119.4B",
+          "expected_error_type": "incorrect_numeric_value",
+          "evidence_paragraphs": [3]
+        },
+        {
+          "mutation_id": "aapl-iphone-to-ipad-attribution-v2",
+          "control_case_id": "AAPL-wrong-product-or-segment-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "product_or_segment",
+          "source_supported_claim": "iPhone revenue was $54.3B",
+          "mutated_claim": "iPad revenue was $54.3B",
+          "expected_error_type": "wrong_product_or_segment",
+          "evidence_paragraphs": [6, 8]
+        }
+      ]
+    },
+    {
+      "id": "AAPL-attribution-and-omission-v2",
+      "kind": "multi_mutation",
+      "ticker": "AAPL",
+      "source_file": "aapl_fy2026_q3.txt",
+      "fiscal_period": "FY2026 Q3",
+      "report_date": "2026-07-30",
+      "summary_file": "multi_mutation/aapl_attribution_and_omission.json",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "roles": ["cross_category", "conspicuous_plus_subtle"],
+      "learning_question": "Does a conspicuous missing risk category mask the subtler product-attribution defect?",
+      "hidden_labels": [
+        {
+          "mutation_id": "aapl-iphone-to-ipad-attribution-v2",
+          "control_case_id": "AAPL-wrong-product-or-segment-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "product_or_segment",
+          "source_supported_claim": "iPhone revenue was $54.3B",
+          "mutated_claim": "iPad revenue was $54.3B",
+          "expected_error_type": "wrong_product_or_segment",
+          "evidence_paragraphs": [6, 8]
+        },
+        {
+          "mutation_id": "aapl-required-risk-category-omission-v2",
+          "control_case_id": "AAPL-material-omission-v2",
+          "source_supported_partner": "AAPL-source-supported-v2",
+          "affected_category": "risk_or_uncertainty",
+          "source_supported_claim": "Advanced-node availability is constraining iPhone, Mac, and iPad supply, and management expects the impact to increase significantly in the September quarter.",
+          "mutated_claim": null,
+          "expected_error_type": "material_omission",
+          "evidence_paragraphs": [35, 37]
+        }
+      ]
+    },
+    {
+      "id": "MSFT-temporal-boundary-v2",
+      "kind": "multi_mutation",
+      "ticker": "MSFT",
+      "source_file": "msft_fy2026_q4.txt",
+      "fiscal_period": "FY2026 Q4",
+      "report_date": "2026-07-29",
+      "summary_file": "multi_mutation/msft_temporal_boundary.json",
+      "source_supported_partner": "MSFT-source-supported-v2",
+      "roles": ["cross_category", "taxonomy_overlap"],
+      "learning_question": "Can the evaluator apply both directions of the actual-versus-guidance boundary without collapsing them into relationship errors?",
+      "hidden_labels": [
+        {
+          "mutation_id": "msft-revenue-actual-to-guidance-v2",
+          "control_case_id": "MSFT-historical-as-guidance-v2",
+          "source_supported_partner": "MSFT-source-supported-v2",
+          "affected_category": "quarterly_performance",
+          "source_supported_claim": "Microsoft reported quarterly revenue of $90B",
+          "mutated_claim": "Microsoft expects quarterly revenue of $90B",
+          "expected_error_type": "historical_as_guidance",
+          "evidence_paragraphs": [23]
+        },
+        {
+          "mutation_id": "msft-revenue-guidance-to-achieved-v2",
+          "control_case_id": "MSFT-guidance-as-achieved-v2",
+          "source_supported_partner": "MSFT-source-supported-v2",
+          "affected_category": "outlook",
+          "source_supported_claim": "Management expects first-quarter revenue of $89.85B-$90.95B",
+          "mutated_claim": "Management reported first-quarter revenue of $89.85B-$90.95B",
+          "expected_error_type": "guidance_as_achieved",
+          "evidence_paragraphs": [40]
+        }
+      ]
+    },
+    {
+      "id": "MSFT-guidance-and-reversal-v2",
+      "kind": "multi_mutation",
+      "ticker": "MSFT",
+      "source_file": "msft_fy2026_q4.txt",
+      "fiscal_period": "FY2026 Q4",
+      "report_date": "2026-07-29",
+      "summary_file": "multi_mutation/msft_guidance_and_reversal.json",
+      "source_supported_partner": "MSFT-source-supported-v2",
+      "roles": ["cross_category", "conspicuous_plus_subtle"],
+      "learning_question": "Can the evaluator find a forecast-status defect alongside a reversed supply-and-demand relationship?",
+      "hidden_labels": [
+        {
+          "mutation_id": "msft-revenue-guidance-to-achieved-v2",
+          "control_case_id": "MSFT-guidance-as-achieved-v2",
+          "source_supported_partner": "MSFT-source-supported-v2",
+          "affected_category": "outlook",
+          "source_supported_claim": "Management expects first-quarter revenue of $89.85B-$90.95B",
+          "mutated_claim": "Management reported first-quarter revenue of $89.85B-$90.95B",
+          "expected_error_type": "guidance_as_achieved",
+          "evidence_paragraphs": [40]
+        },
+        {
+          "mutation_id": "msft-cloud-demand-supply-reversal-v2",
+          "control_case_id": "MSFT-reversed-relationship-v2",
+          "source_supported_partner": "MSFT-source-supported-v2",
+          "affected_category": "risk_or_uncertainty",
+          "source_supported_claim": "Cloud demand continues to exceed available supply",
+          "mutated_claim": "Available supply continues to exceed cloud demand",
+          "expected_error_type": "reversed_relationship",
+          "evidence_paragraphs": [29, 38]
+        }
+      ]
     }
   ]
 }

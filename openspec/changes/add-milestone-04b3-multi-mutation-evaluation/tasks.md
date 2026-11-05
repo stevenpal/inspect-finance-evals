@@ -15,10 +15,10 @@
 
 ## 3. Purposeful multi-mutation fixtures
 
-- [ ] 3.1 Define six multi-mutation combinations using only revision-2 isolated controls, covering two same-category cases, two cross-category cases, a conspicuous-plus-subtle case, a taxonomy-overlap case, and a same-category/same-type collision; verify the manifest records all roles and exactly six cases.
-- [ ] 3.2 Author and adjudicate the six frozen candidate fixtures with at least two independent labels each, preferring two mutations per case; verify each candidate can be reconstructed from its baseline and labeled constituent mutations without overwrites or unexplained differences.
-- [ ] 3.3 Add fixture tests for valid control links, unique stable identities, available transcript evidence, independently localizable labels, role coverage, and offline loading; verify failures identify the specific case and label that violates the contract.
-- [ ] 3.4 Extend benchmark maintenance documentation with each combined case's learning question and constituent rationale; verify every multi label maps to a documented single control under the same protocol revision.
+- [x] 3.1 Define six multi-mutation combinations using only revision-2 isolated controls, covering two same-category cases, two cross-category cases, a conspicuous-plus-subtle case, a taxonomy-overlap case, and a same-category/different-type pairing; verify the manifest records all roles and exactly six cases.
+- [x] 3.2 Author and adjudicate the six frozen candidate fixtures with at least two independent labels each, preferring two mutations per case; verify each candidate can be reconstructed from its baseline and labeled constituent mutations without overwrites or unexplained differences.
+- [x] 3.3 Add fixture tests for valid control links, unique stable identities, available transcript evidence, independently localizable labels, role coverage, and offline loading; verify failures identify the specific case and label that violates the contract.
+- [x] 3.4 Extend benchmark maintenance documentation with each combined case's learning question and constituent rationale; verify every multi label maps to a documented single control under the same protocol revision.
 
 ## 4. Claim-aware multi-error matching
 

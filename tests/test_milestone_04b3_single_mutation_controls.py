@@ -69,7 +69,7 @@ def test_all_revision_two_controls_load_offline_and_keep_labels_secret(
     samples = load_benchmark_samples()
     singles = [sample for sample in samples if sample.metadata["case_kind"] == "single_mutation"]
 
-    assert len(samples) == 12
+    assert len(samples) == 18
     assert len(singles) == 9
     for sample in samples:
         assert sample.target == ""

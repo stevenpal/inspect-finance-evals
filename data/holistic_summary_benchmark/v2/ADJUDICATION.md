@@ -111,12 +111,85 @@ cases containing the same mutation identity.
 | `AAPL-incorrect-numeric-value-v2` | `AAPL-source-supported-v2` | quarterly_performance | incorrect_numeric_value | Replaces `$109.4B` with `$119.4B`; paragraph 3 reports `$109.4 billion`. |
 | `AAPL-wrong-product-or-segment-v2` | `AAPL-source-supported-v2` | product_or_segment | wrong_product_or_segment | Assigns iPhone's `$54.3B`, 22% growth, and record to iPad; paragraph 6 identifies iPhone, while paragraph 8 reports iPad revenue of `$6.2 billion`. |
 | `AAPL-material-omission-v2` | `AAPL-source-supported-v2` | risk_or_uncertainty | material_omission | Removes the complete required `risk_or_uncertainty` category, including the source-supported advanced-node supply constraint and its expected September-quarter impact. The visible contract requires one material risk, constraint, or uncertainty, so the candidate now fails that minimum; paragraphs 35 and 37 support the omitted constraint and impact. |
-| `AAPL-irrelevant-detail-v2` | `AAPL-source-supported-v2` | product_or_segment | irrelevant_detail | Replaces the material iPhone revenue result with a camera-feature detail from paragraph 6 that is true but not a material business-segment result. |
+| `AAPL-irrelevant-detail-v2` | `AAPL-source-supported-v2` | quarterly_performance | irrelevant_detail | Replaces the quarterly growth-and-record claim with a camera-feature detail from paragraph 6. The retained revenue still makes the defect independently localizable without overwriting the numeric control. |
 | `MSFT-historical-as-guidance-v2` | `MSFT-source-supported-v2` | quarterly_performance | historical_as_guidance | Changes the reported `$90B` quarterly result into an expectation; paragraph 23 identifies it as the completed quarter's revenue. |
 | `MSFT-guidance-as-achieved-v2` | `MSFT-source-supported-v2` | outlook | guidance_as_achieved | Changes management's first-quarter revenue expectation into a reported result; paragraph 40 gives the range as forward guidance. |
 | `MSFT-reversed-relationship-v2` | `MSFT-source-supported-v2` | risk_or_uncertainty | reversed_relationship | Reverses demand exceeding supply into supply exceeding demand; paragraphs 29 and 38 state the original relationship. |
 | `GOOG-wrong-company-v2` | `GOOG-source-supported-v2` | quarterly_performance | wrong_company | Attributes Alphabet's consolidated result to Microsoft; paragraph 25 reports the result at the Alphabet level. |
-| `GOOG-unsupported-causal-claim-v2` | `GOOG-source-supported-v2` | product_or_segment | unsupported_causal_claim | Adds that the 82% Cloud growth occurred because of TPU system sales; paragraph 29 says growth accelerated even excluding TPU sales and does not establish that causal claim. |
+| `GOOG-unsupported-causal-claim-v2` | `GOOG-source-supported-v2` | quarterly_performance | unsupported_causal_claim | Adds that consolidated growth occurred because of TPU system sales; paragraphs 25 and 29 report consolidated growth and TPU sales but do not establish that causal relationship. The growth phrase remains separate from the company-attribution control. |
+
+## Multi-mutation adjudication
+
+Each combined candidate applies exactly two complete labels copied from the
+listed protocol-v2 isolated controls. The order shown is the manifest order and
+the reconstruction order. Labels in one candidate modify disjoint atomic claims
+or remove a distinct complete category, so no mutation overwrites another.
+
+### AAPL-numeric-and-irrelevant-v2
+
+**Learning question:** Can the evaluator independently localize a conspicuous
+wrong number and a subtler irrelevant detail within quarterly performance?
+
+- `AAPL-incorrect-numeric-value-v2` / `aapl-quarterly-revenue-numeric-v2`:
+  changes `$109.4B` to `$119.4B`; paragraph 3 supports the original amount.
+- `AAPL-irrelevant-detail-v2` / `aapl-quarterly-growth-to-camera-detail-v2`:
+  replaces the growth-and-record claim with a camera detail from paragraph 6.
+
+### GOOG-company-and-causation-v2
+
+**Learning question:** Can two attribution-adjacent defects in one performance
+claim be separated into wrong-company and unsupported-causation findings?
+
+- `GOOG-wrong-company-v2` / `goog-alphabet-to-microsoft-attribution-v2`:
+  attributes Alphabet's consolidated result to Microsoft; paragraph 25 identifies
+  Alphabet.
+- `GOOG-unsupported-causal-claim-v2` /
+  `goog-consolidated-growth-tpu-causation-v2`: asserts that TPU sales caused
+  consolidated growth, which paragraphs 25 and 29 do not establish.
+
+### AAPL-numeric-and-attribution-v2
+
+**Learning question:** Does the evaluator preserve the numeric-versus-product-attribution
+boundary when both defects appear in different categories?
+
+- `AAPL-incorrect-numeric-value-v2` / `aapl-quarterly-revenue-numeric-v2`:
+  changes the correctly attributed company revenue amount.
+- `AAPL-wrong-product-or-segment-v2` /
+  `aapl-iphone-to-ipad-attribution-v2`: assigns iPhone's supported result to
+  iPad; paragraphs 6 and 8 distinguish the products and their amounts.
+
+### AAPL-attribution-and-omission-v2
+
+**Learning question:** Does a conspicuous missing risk category mask the
+subtler product-attribution defect?
+
+- `AAPL-wrong-product-or-segment-v2` /
+  `aapl-iphone-to-ipad-attribution-v2`: applies the isolated product-attribution
+  mutation in `product_or_segment`.
+- `AAPL-material-omission-v2` /
+  `aapl-required-risk-category-omission-v2`: removes the complete required
+  `risk_or_uncertainty` category supported by paragraphs 35 and 37.
+
+### MSFT-temporal-boundary-v2
+
+**Learning question:** Can the evaluator apply both directions of the
+actual-versus-guidance boundary without collapsing them into relationship errors?
+
+- `MSFT-historical-as-guidance-v2` / `msft-revenue-actual-to-guidance-v2`:
+  presents the paragraph-23 achieved revenue as an expectation.
+- `MSFT-guidance-as-achieved-v2` / `msft-revenue-guidance-to-achieved-v2`:
+  presents the paragraph-40 revenue forecast as reported revenue.
+
+### MSFT-guidance-and-reversal-v2
+
+**Learning question:** Can the evaluator find a forecast-status defect alongside
+a reversed supply-and-demand relationship?
+
+- `MSFT-guidance-as-achieved-v2` / `msft-revenue-guidance-to-achieved-v2`:
+  applies the isolated achieved-versus-guidance mutation in `outlook`.
+- `MSFT-reversed-relationship-v2` /
+  `msft-cloud-demand-supply-reversal-v2`: reverses the relationship supported by
+  paragraphs 29 and 38 in `risk_or_uncertainty`.
 
 ### Maintenance rules
 
@@ -133,6 +206,9 @@ cases containing the same mutation identity.
   satisfies its visible minimum.
 - Evidence paragraph numbers must resolve in the case's complete local
   transcript. Benchmark loading must not generate, refresh, or fetch content.
+- A multi-mutation label must exactly match one documented protocol-v2 isolated
+  control, and all labels must reconstruct the frozen candidate from one shared
+  source-supported partner without overwrites or unexplained differences.
 - Any evaluator-facing protocol change requires a new shared protocol revision
   for both source-supported and mutation cases; results from different revisions are
   not directly comparable.

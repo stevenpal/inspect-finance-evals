@@ -50,6 +50,13 @@ HIDDEN_LABEL_FIELDS = {
     "expected_error_type",
     "evidence_paragraphs",
 }
+MULTI_MUTATION_ROLES = {
+    "same_category",
+    "cross_category",
+    "conspicuous_plus_subtle",
+    "taxonomy_overlap",
+    "same_category_different_type",
+}
 
 ERROR_TAXONOMY_DEFINITIONS = {
     "material_omission": (
@@ -163,6 +170,8 @@ def _load_manifest() -> dict[str, Any]:
         case["id"] for case in cases if case.get("kind") == "source_supported"
     }
     mutation_ids: set[str] = set()
+    controls_by_id: dict[str, dict[str, Any]] = {}
+    multi_cases: list[dict[str, Any]] = []
 
     for case in cases:
         case_id = case["id"]
@@ -171,8 +180,11 @@ def _load_manifest() -> dict[str, Any]:
             if labels is not None or "source_supported_partner" in case:
                 raise ValueError(f"{case_id}: source-supported cases must be unlabeled")
             continue
-        if case.get("kind") != "single_mutation":
+        if case.get("kind") == "multi_mutation":
+            multi_cases.append(case)
             continue
+        if case.get("kind") != "single_mutation":
+            raise ValueError(f"{case_id}: unknown benchmark case kind")
         if not isinstance(labels, list) or len(labels) != 1:
             raise ValueError(f"{case_id}: single-mutation case must have one hidden label")
         label = labels[0]
@@ -189,6 +201,7 @@ def _load_manifest() -> dict[str, Any]:
             raise ValueError(f"{case_id}: invalid source-supported partner")
         if label["control_case_id"] != case_id:
             raise ValueError(f"{case_id}: single mutation must link to itself as its control")
+        controls_by_id[case_id] = label
         category = label["affected_category"]
         if category not in CATEGORY_INSTRUCTIONS:
             raise ValueError(f"{case_id}: unknown affected category {category}")
@@ -233,6 +246,95 @@ def _load_manifest() -> dict[str, Any]:
                 raise ValueError(f"{case_id}: mutated claim is absent from candidate")
         if candidate != expected:
             raise ValueError(f"{case_id}: candidate contains changes outside its label")
+
+    if len(multi_cases) != 6:
+        raise ValueError("benchmark must declare exactly six multi-mutation cases")
+    declared_roles: set[str] = set()
+    same_category_count = 0
+    cross_category_count = 0
+    for case in multi_cases:
+        case_id = case["id"]
+        labels = case.get("hidden_labels")
+        if not isinstance(labels, list) or len(labels) < 2:
+            raise ValueError(f"{case_id}: multi-mutation case must have at least two labels")
+        if len({label.get("mutation_id") for label in labels}) != len(labels):
+            raise ValueError(f"{case_id}: multi-mutation identities must be unique")
+        roles = case.get("roles")
+        if (
+            not isinstance(roles, list)
+            or not roles
+            or len(roles) != len(set(roles))
+            or any(role not in MULTI_MUTATION_ROLES for role in roles)
+        ):
+            raise ValueError(f"{case_id}: invalid multi-mutation roles")
+        if not isinstance(case.get("learning_question"), str) or not case["learning_question"]:
+            raise ValueError(f"{case_id}: learning question must be non-empty")
+        declared_roles.update(roles)
+        categories = {label.get("affected_category") for label in labels}
+        if "same_category" in roles:
+            same_category_count += 1
+            if len(categories) != 1:
+                raise ValueError(f"{case_id}: same-category role does not match labels")
+        if "cross_category" in roles:
+            cross_category_count += 1
+            if len(categories) < 2:
+                raise ValueError(f"{case_id}: cross-category role does not match labels")
+        if "same_category_different_type" in roles:
+            if len(categories) != 1 or len(
+                {label.get("expected_error_type") for label in labels}
+            ) < 2:
+                raise ValueError(
+                    f"{case_id}: same-category/different-type role does not match labels"
+                )
+
+        partner_id = case.get("source_supported_partner")
+        if partner_id not in source_ids:
+            raise ValueError(f"{case_id}: invalid source-supported partner")
+        transcript_info = TRANSCRIPTS.get(case["ticker"])
+        if transcript_info is None or transcript_info["path"] != case["source_file"]:
+            raise ValueError(f"{case_id}: unexpected source identity")
+        paragraphs = parse_transcript_paragraphs(
+            (DATA_DIR / case["source_file"]).read_text(encoding="utf-8")
+        )
+        partner = cases_by_id[partner_id]
+        expected = json.loads(
+            (BENCHMARK_DIR / partner["summary_file"]).read_text(encoding="utf-8")
+        )
+        for label_index, label in enumerate(labels):
+            prefix = f"{case_id} label {label_index}"
+            if set(label) != HIDDEN_LABEL_FIELDS:
+                raise ValueError(f"{prefix}: hidden label fields do not match the contract")
+            if label["source_supported_partner"] != partner_id:
+                raise ValueError(f"{prefix}: invalid source-supported partner")
+            evidence = label["evidence_paragraphs"]
+            if not evidence or len(evidence) != len(set(evidence)):
+                raise ValueError(f"{prefix}: evidence must be non-empty and unique")
+            if any(paragraph not in paragraphs for paragraph in evidence):
+                raise ValueError(f"{prefix}: evidence paragraph is unavailable")
+            control = controls_by_id.get(label["control_case_id"])
+            if control is None or label != control:
+                raise ValueError(f"{prefix}: invalid isolated control link")
+            category = label["affected_category"]
+            source_claim = label["source_supported_claim"]
+            if category not in expected or source_claim not in expected[category]["text"]:
+                raise ValueError(f"{prefix}: mutation is not independently localizable")
+            mutated_claim = label["mutated_claim"]
+            if mutated_claim is None:
+                expected.pop(category)
+            else:
+                expected[category]["text"] = expected[category]["text"].replace(
+                    source_claim, mutated_claim
+                )
+        candidate = json.loads(
+            (BENCHMARK_DIR / case["summary_file"]).read_text(encoding="utf-8")
+        )
+        if candidate != expected:
+            raise ValueError(f"{case_id}: candidate contains unexplained differences")
+
+    if same_category_count < 2 or cross_category_count < 2:
+        raise ValueError("multi-mutation role coverage requires two same- and cross-category cases")
+    if declared_roles != MULTI_MUTATION_ROLES:
+        raise ValueError("multi-mutation role coverage is incomplete")
     return manifest
 
 
@@ -251,7 +353,7 @@ def _benchmark_sample(case: dict[str, Any]) -> Sample:
         "candidate_summary": candidate,
         "complete_transcript": transcript,
     }
-    if case["kind"] == "single_mutation":
+    if case["kind"] in {"single_mutation", "multi_mutation"}:
         metadata["source_supported_partner"] = case["source_supported_partner"]
         metadata["hidden_labels"] = case["hidden_labels"]
     return Sample(

@@ -1,10 +1,10 @@
 {
   "quarterly_performance": {
-    "text": "Alphabet reported consolidated revenue of $119.8B, up 24% year over year, and operating income of $40.8B, up 30%, with a 34% operating margin.",
+    "text": "Alphabet reported consolidated revenue of $119.8B, up 24% year over year because of TPU system sales, and operating income of $40.8B, up 30%, with a 34% operating margin.",
     "citations": [25, 26]
   },
   "product_or_segment": {
-    "text": "Google Cloud revenue rose 82% to $24.8B because of TPU system sales, while Cloud operating income more than tripled to $8.8B and its operating margin reached 35.6%.",
+    "text": "Google Cloud revenue rose 82% to $24.8B, while Cloud operating income more than tripled to $8.8B and its operating margin reached 35.6%.",
     "citations": [29]
   },
   "outlook": {
