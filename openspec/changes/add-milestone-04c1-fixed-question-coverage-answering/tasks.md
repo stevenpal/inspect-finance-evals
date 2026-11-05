@@ -1,34 +1,38 @@
 # Tasks
 
-## 1. Benchmark contract and frozen question banks
+## 1. Benchmark contract and fixed contexts
 
-- [ ] 1.1 Define the versioned question-bank, baseline-expectation, sparse-override, and 4B-reference data contracts; add pure validators and tests for stable IDs, 24-to-36-item bank sizes, enum values, category and stratum counts, evidence references, reference integrity, and digest failures.
-- [ ] 1.2 Author and manually review the AAPL material-question bank with reference answers, categories, strata, transcript evidence, and baseline-summary expected statuses; verify every item against the frozen transcript and run the bank validator tests.
-- [ ] 1.3 Author and manually review the MSFT material-question bank with reference answers, categories, strata, transcript evidence, and baseline-summary expected statuses; verify every item against the frozen transcript and run the bank validator tests.
-- [ ] 1.4 Author and manually review the GOOG material-question bank with reference answers, categories, strata, transcript evidence, and baseline-summary expected statuses; verify every item against the frozen transcript and run the bank validator tests.
-- [ ] 1.5 Review every 4B v2 single- and multi-mutation diff against its transcript bank, add only the necessary question-status overrides with mutation links, and verify tests cover inherited expectations, changed outcomes, multi-mutation composition, and invalid or missing links.
-- [ ] 1.6 Add an adjudication document recording the bank-construction method, human-review boundary, category and materiality distributions, debatable items, and versioning policy; verify every frozen bank and expectation artifact is represented.
+- [ ] 1.1 Replace the superseded open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate contracts with versioned closed-proposition, dual-gold-answer, and source/summary-reference contracts; verify pure validators cover stable IDs, answer enums, distributions, reference integrity, and digest failures.
+- [ ] 1.2 Lock one transcript and one manually reviewed source-supported structured summary for each AAPL, MSFT, and GOOG period; verify all six context digests and ticker-period links resolve offline.
+- [ ] 1.3 Update the adjudication guide with exact `yes`, `no`, and `idk` semantics, paired-context annotation instructions, control-question policy, human-review boundary, distributions, debatable items, and versioning rules; verify every frozen artifact is represented.
 
-## 2. Fixed-question evaluator contract
+## 2. Closed source-derived question banks
 
-- [ ] 2.1 Define the focused coverage-answer instructions, representative support/contradiction/absence examples, provider response schema, and fixed generation settings; verify contract tests enforce exactly the three response fields and locked status-dependent forms.
-- [ ] 2.2 Implement pure raw-response parsing and independent JSON, schema, absence-form, answer, and exact summary-evidence localization diagnostics; verify unit tests cover valid responses and every independently reportable failure without repair or data loss.
-- [ ] 2.3 Implement expected-status comparison and audit metadata while keeping hidden category, materiality, evidence, expectations, and mutation data out of prompts; verify correctness, disagreement, non-evaluable, and leakage tests.
+- [ ] 2.1 Rewrite and manually review the AAPL bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [ ] 2.2 Rewrite and manually review the MSFT bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [ ] 2.3 Rewrite and manually review the GOOG bank as atomic closed propositions with category, materiality, source evidence, `source_expected_answer`, and `summary_expected_answer`; verify every label against both locked contexts and run bank validation tests.
+- [ ] 2.4 Add reviewed contradicted propositions and unanswerable controls so all three expected answers are exercised without conflating `no` with absent evidence; verify tests reject an all-`yes` bank and report per-context label distributions.
 
-## 3. Inspect task and scorer
+## 3. Answerer contract and diagnostics
 
-- [ ] 3.1 Construct one Inspect sample per candidate-question pair by resolving digest-locked 4B v2 candidates and the matching transcript bank; verify exact case-kind counts, expected total pair count, deterministic ordering, and rejection of changed candidate identities.
-- [ ] 3.2 Implement the milestone 4C.1 task, single-question prompt, structured generation path, and component scorer; verify task-discovery and scorer tests preserve full visible inputs, raw and parsed outputs, identities, settings, expected-status provenance, and diagnostics.
-- [ ] 3.3 Add stratified aggregation for answering accuracy, status confusion, adjudicated and predicted supported-question coverage, materiality, category, case kind, expected status, mutation overrides, and isolated-control links; verify tests retain counts and denominators and expose no composite summary-quality score.
+- [ ] 3.1 Define fixed answering instructions, representative `yes`/`no`/`idk` boundary examples, the exact single-property provider schema, and fixed generation settings; verify contract tests accept only `{"answer":"yes|no|idk"}` with one concrete enum value and reject extra fields.
+- [ ] 3.2 Implement pure raw-response parsing and independent JSON, exact-schema, and enum diagnostics without repair or coercion; verify tests retain raw responses and cover valid answers plus every independently reportable malformed form.
+- [ ] 3.3 Implement context-specific expected-answer comparison and audit metadata while keeping both gold labels, evidence, category, materiality, and context identity hints out of prompts; verify correctness, disagreement, non-evaluable, and leakage tests.
 
-## 4. Verification and initial experiment
+## 4. Inspect task and calibration reporting
 
-- [ ] 4.1 Run the complete automated test suite and strict OpenSpec validation; verify both commands pass and the new task remains offline and reproducible.
-- [ ] 4.2 Run one complete sequential epoch over all fixed candidate-question pairs with the designated local evaluator and frozen settings; verify every expected pair receives a retained result or an explicit runtime-error record.
-- [ ] 4.3 Adjudicate every malformed response and expected-status disagreement, correct and re-freeze any confirmed benchmark defects, and document question-level plus stratified automatic and adjudicated findings without making end-to-end QAG or research-validity claims.
-- [ ] 4.4 Update milestone documentation and runnable command examples with the final bank version, evaluator configuration, pair count, artifact locations, and interpretation of answering accuracy versus candidate coverage; verify the documented command and reported settings match the retained run.
+- [ ] 4.1 Construct one deterministic Inspect sample per question, with isolated source and summary answering trials inside each sample; verify exact question count, two trials per question, stable ordering, no shared conversational state, and rejection of changed context identities.
+- [ ] 4.2 Implement the milestone 4C.1 task, one-context prompt path, structured generation, paired-trial execution, and component scorer; verify task-discovery and scorer tests preserve both prompts, raw and parsed outputs, identities, settings, gold provenance, runtime errors, and diagnostics.
+- [ ] 4.3 Add separate source- and summary-context accuracy, counts, denominators, confusion matrices, per-label recall, and ticker/category/materiality strata; verify tests expose answer collapse and emit no candidate-summary coverage, alignment, or composite quality score.
+- [ ] 4.4 Update milestone documentation and runnable command examples with the bank version, model configuration, question and trial counts, artifact locations, and bounded interpretation; verify documented commands and settings match the task.
+
+## 5. Verification and initial calibration experiment
+
+- [ ] 5.1 Run the complete automated test suite and strict OpenSpec validation; verify both pass and the task remains offline and reproducible.
+- [ ] 5.2 Run one complete sequential epoch for each designated local evaluator over every question and both trials; verify each expected trial has a retained result or explicit runtime-error record.
+- [ ] 5.3 Adjudicate every malformed response and gold-answer disagreement, correct and re-freeze confirmed benchmark defects, and document question-level plus stratified source/summary findings without making coverage, alignment, end-to-end QAG, or research-validity claims.
 
 ## Workflow follow-up
 
-- Archive the change after implementation, review, and the initial experiment are complete.
-- Use the validated fixed-question answerer as the held-constant component when proposing milestone 4C.2 coverage-question generation.
+- Archive the change after implementation, human review, and the initial calibration experiment are complete.
+- Use the measured answerer profile when designing 4C.2 through 4C.5 rather than assuming identical reliability across source and summary contexts.

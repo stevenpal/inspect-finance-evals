@@ -2,130 +2,122 @@
 
 ## Purpose
 
-Defines an auditable, contract-relative benchmark for testing whether a model can answer fixed material-fact questions from structured financial summaries without confounding the result with question generation.
+Defines an auditable benchmark for calibrating closed-question QAG answering separately over fixed source transcripts and fixed structured summaries before the answerer is used in generated or end-to-end QAG.
 
 ## ADDED Requirements
 
-### Requirement: Frozen material-question banks
-The system SHALL provide one frozen, manually reviewed bank of 24 to 36 material questions for each AAPL, MSFT, and GOOG transcript, targeting approximately 30. Each item SHALL have a stable identity, atomic question, reference answer, summary category, materiality stratum, and non-empty adjudicated transcript evidence.
+### Requirement: Frozen source-derived assessment banks
+The system SHALL provide one versioned, manually reviewed bank of closed-ended propositions for each AAPL, MSFT, and GOOG transcript. Each item SHALL have a stable identity, source-derived proposition, category, materiality stratum, non-empty source evidence, and separate hidden source-context and summary-context gold answers.
 
-#### Scenario: Question banks load offline
-- **WHEN** the milestone 4C.1 task is constructed or evaluated
-- **THEN** all question content and annotations load locally without generation, refresh, or network acquisition
+#### Scenario: Assessment banks load offline
+- **WHEN** milestone 4C.1 is constructed or evaluated
+- **THEN** all questions, contexts, annotations, and expectations load locally without generation, refresh, or network acquisition
 
-#### Scenario: Bank size is validated
-- **WHEN** a transcript question bank is validated
-- **THEN** its reviewed item count is reported and is between 24 and 36 inclusive
+#### Scenario: Dual-context expectations are inspected
+- **WHEN** a reviewed question is loaded
+- **THEN** its source and summary gold answers are independently available to scoring but absent from visible evaluator input
 
-### Requirement: Contract-relative materiality strata
-Every question SHALL be classified as `critical`, `important`, or `optional` relative to the four-category investor-summary contract. The bank SHALL represent consolidated performance, major product or segment results, outlook, and material risks or uncertainties without attempting exhaustive transcript-fact enumeration.
+### Requirement: Closed answer semantics
+Every gold and predicted answer SHALL be exactly `yes`, `no`, or `idk`. `yes` means the supplied context supports the proposition, `no` means the context contains enough information to contradict it, and `idk` means the context neither supports nor contradicts it.
 
-#### Scenario: Incidental transcript fact is available
-- **WHEN** a fact is true but immaterial to the concise investor-summary contract
-- **THEN** the benchmark is not required to include a question about that fact
+#### Scenario: Proposition is supported
+- **WHEN** the supplied context establishes the proposition
+- **THEN** the correct answer is `yes`
 
-#### Scenario: Materiality distribution is inspected
-- **WHEN** a question bank is loaded
-- **THEN** counts by materiality stratum and summary category are available for review
+#### Scenario: Proposition is contradicted
+- **WHEN** the supplied context establishes information incompatible with the proposition
+- **THEN** the correct answer is `no`
 
-### Requirement: Adjudicated baseline expectations and mutation overrides
-Each question SHALL have a reviewed expected status for its source-supported 4B summary. A mutation case SHALL inherit its partner's expectations and declare only adjudicated question-specific overrides caused by its labeled mutations.
+#### Scenario: Context is insufficient
+- **WHEN** the supplied context neither supports nor contradicts the proposition
+- **THEN** the correct answer is `idk`
 
-#### Scenario: Unaffected question is evaluated on a mutation
-- **WHEN** a mutation does not alter the candidate information relevant to a question
-- **THEN** that question inherits the source-supported partner's expected status
+### Requirement: Balanced diagnostic question design
+Each bank SHALL contain reviewed supported propositions, contradicted propositions, and deliberately unanswerable controls. It SHALL represent consolidated performance, material products or segments, outlook, and risks or uncertainties across `critical`, `important`, and `optional` strata.
 
-#### Scenario: Controlled edit changes a question outcome
-- **WHEN** a mutation removes or contradicts information needed for a bank question
-- **THEN** the mutation metadata identifies that question and its adjudicated expected status
+#### Scenario: Yes-answer bias is tested
+- **WHEN** a model answers every question `yes`
+- **THEN** contradicted and unanswerable controls produce observable failures
 
-### Requirement: Fixed-question isolated evaluator input
-For each evaluation sample, the evaluator SHALL receive one fixed question, its frozen source reference answer, and one complete structured candidate summary. It SHALL NOT receive the transcript, materiality label, expected status, mutation metadata, or adjudicated source evidence.
+#### Scenario: Distribution is reviewed
+- **WHEN** a bank is loaded
+- **THEN** counts by source gold answer, summary gold answer, category, and materiality are available
 
-#### Scenario: Coverage prompt is assembled
-- **WHEN** a question and candidate summary are paired
-- **THEN** the prompt contains only the visible evaluation instructions, question, reference answer, and complete candidate summary
+### Requirement: One sample with two context trials
+The system SHALL represent each question as one benchmark sample. That sample SHALL execute one independent source trial using the complete transcript and one independent summary trial using the matching locked summary, with no conversational state or output shared between trials.
 
-### Requirement: Structured coverage-answer response
-The evaluator SHALL return one schema-valid object containing exactly an answer, a `supported`, `contradicted`, or `not_present` status, and localized summary evidence. The response contract SHALL preserve absence separately from explicit conflict.
+#### Scenario: Question sample is executed
+- **WHEN** one question sample runs
+- **THEN** it produces one source-context response and one summary-context response for separate scoring
 
-#### Scenario: Summary supports the reference answer
-- **WHEN** the candidate contains information consistent with the reference answer
-- **THEN** the evaluator returns `supported` and evidence localized to candidate text
+#### Scenario: Trial context is isolated
+- **WHEN** either trial prompt is assembled
+- **THEN** it contains the common instructions, the fixed proposition, and exactly one context
 
-#### Scenario: Summary explicitly conflicts with the reference answer
-- **WHEN** the candidate states a conflicting answer
-- **THEN** the evaluator returns `contradicted` and evidence localized to candidate text
+### Requirement: Hidden gold and annotation boundary
+The evaluator SHALL NOT receive either gold answer, reference answers used during authoring, transcript evidence annotations, category, materiality, context identity hints, or downstream comparison results.
 
-#### Scenario: Summary does not answer the question
-- **WHEN** the candidate neither supplies nor contradicts the requested information
-- **THEN** the evaluator returns `not_present` with the locked absent-answer and absent-evidence form
+#### Scenario: Visible prompt is inspected
+- **WHEN** a source or summary trial prompt is retained
+- **THEN** it contains no hidden expectation or adjudication field
 
-### Requirement: Pure response and localization diagnostics
-The system SHALL report JSON validity, schema compliance, status validity, locked absence-form compliance, and exact candidate-evidence localization independently. A malformed component SHALL remain visible and SHALL NOT be silently repaired.
+### Requirement: Locked structured answer response
+Each trial SHALL request one JSON object containing exactly the property `answer`, whose value is the enum `yes`, `no`, or `idk`. No explanation, evidence, confidence, or additional property is part of the response contract.
 
-#### Scenario: Evidence is not candidate text
-- **WHEN** returned evidence is not an exact substring of the candidate summary
-- **THEN** localization fails independently of the evaluator's expected-status comparison
+#### Scenario: Valid answer is returned
+- **WHEN** the evaluator returns `{"answer":"yes"}`, `{"answer":"no"}`, or `{"answer":"idk"}`
+- **THEN** JSON, schema, and answer-enum validation pass
+
+#### Scenario: Extra output field is returned
+- **WHEN** the evaluator includes any property other than `answer`
+- **THEN** schema validation fails without silently removing the property
+
+### Requirement: Pure response diagnostics
+The system SHALL retain the raw response and independently report JSON validity, exact schema compliance, and answer-enum validity. It SHALL NOT repair malformed JSON, coerce labels, extract an answer from prose, or discard independently checkable failures.
 
 #### Scenario: Response is malformed
-- **WHEN** the evaluator response is invalid JSON or violates the locked response contract
-- **THEN** each independently checkable violation and the unmodified raw response are retained
+- **WHEN** a trial response is invalid JSON or violates the locked schema
+- **THEN** the unmodified raw response and all independently available diagnostics are retained
 
-### Requirement: Expected-status measurements
-For evaluable responses, the system SHALL compare the predicted status with the adjudicated expected status and report exact status correctness. It SHALL preserve the expected and predicted values and SHALL NOT infer semantic correctness from lexical answer equality alone.
+### Requirement: Context-specific answer correctness
+For each schema-valid trial, the system SHALL compare the predicted answer only with the adjudicated gold answer for that trial's context. It SHALL preserve expected and predicted values and SHALL treat malformed responses as non-evaluable rather than correct.
 
-#### Scenario: Expected and predicted statuses agree
-- **WHEN** a schema-valid response uses the adjudicated expected status
-- **THEN** status correctness passes and the compared values remain available
+#### Scenario: Source prediction is scored
+- **WHEN** a source trial returns a schema-valid answer
+- **THEN** it is compared with `source_expected_answer`
 
-#### Scenario: Expected and predicted statuses differ
-- **WHEN** a schema-valid response uses another status
-- **THEN** status correctness fails without discarding its answer, evidence, or diagnostics
+#### Scenario: Summary prediction is scored
+- **WHEN** a summary trial returns a schema-valid answer
+- **THEN** it is compared with `summary_expected_answer`
 
-### Requirement: Shared 4B protocol-v2 candidate set
-The fixed-question task SHALL evaluate the three source-supported, nine single-mutation, and six multi-mutation candidates from the unchanged 4B protocol-v2 benchmark. Candidate content and hidden mutation identities SHALL remain traceable to that frozen benchmark.
+### Requirement: Locked source and summary identities
+Each bank SHALL reference one digest-locked transcript and one digest-locked manually reviewed structured summary for the same company and period. Validation SHALL fail before interpretation when either referenced context changes.
 
-#### Scenario: Coverage dataset is constructed
-- **WHEN** milestone 4C.1 constructs its complete dataset
-- **THEN** each candidate is paired only with the fixed question bank for its source transcript
+#### Scenario: Context bytes change
+- **WHEN** a referenced transcript or summary no longer matches its locked identity
+- **THEN** benchmark validation fails before evaluator results are scored
 
-#### Scenario: Benchmark candidate bytes change
-- **WHEN** a referenced 4B candidate no longer matches its locked identity
-- **THEN** validation fails before evaluator results are interpreted
+### Requirement: Stratified calibration reporting
+The system SHALL report source- and summary-context accuracy separately, with counts, denominators, and confusion matrices. Results SHALL also remain stratifiable by model, ticker, expected answer, category, and materiality without emitting a candidate-summary coverage score.
 
-### Requirement: Stratified and diagnostic reporting
-The system SHALL report question-level results and aggregates by `critical`, `important`, and `optional` materiality; summary category; candidate kind; and expected status. It SHALL preserve counts and denominators and SHALL NOT emit one composite summary-quality score.
+#### Scenario: Calibration results are aggregated
+- **WHEN** one or more complete question samples are reported
+- **THEN** source and summary trial accuracy and confusion remain separately visible
 
-#### Scenario: Coverage results are aggregated
-- **WHEN** one or more complete candidate evaluations are reported
-- **THEN** critical, important, and optional status accuracy and observed supported-question rates remain separately visible
+#### Scenario: Model defaults to one answer
+- **WHEN** predictions collapse toward `yes`, `no`, or `idk`
+- **THEN** per-label recall and the confusion matrix expose that behavior
 
-#### Scenario: Critical question fails
-- **WHEN** a critical question is answered incorrectly
-- **THEN** the failure remains visible and cannot be averaged away by optional-question successes
+### Requirement: Complete calibration audit record
+For every question sample, the system SHALL retain both complete prompts, both raw responses, parsed responses when available, question and context identities, hidden gold-answer provenance, model settings, component diagnostics, and aggregate dimensions.
 
-### Requirement: Mutation-sensitive coverage diagnostics
-The system SHALL report outcomes for question overrides associated with controlled omissions and contradictions separately from inherited unchanged expectations. Multi-mutation cases SHALL retain links to the corresponding isolated controls where those links exist.
+#### Scenario: Reviewer investigates a disagreement
+- **WHEN** a reviewer inspects a retained 4C.1 record
+- **THEN** both trials can be reconstructed and automatic checks can be distinguished from human gold annotations
 
-#### Scenario: Material omission removes an expected answer
-- **WHEN** an omission override expects `not_present`
-- **THEN** its result is reported separately from unchanged questions in the same candidate
+### Requirement: Answerer-calibration scope boundary
+Milestone 4C.1 SHALL NOT generate questions, evaluate question-generation quality, score arbitrary candidate summaries, use 4B mutation candidates, or claim end-to-end QAG coverage or alignment validity.
 
-#### Scenario: Contradictory mutation changes an expected answer
-- **WHEN** a mutation override expects `contradicted`
-- **THEN** its result is attributable to that controlled error and question identity
-
-### Requirement: Complete coverage-evaluation audit record
-The system SHALL retain the full prompt, raw response, parsed response when available, question and candidate identities, reference answer, expected status provenance, model settings, component diagnostics, and aggregate dimensions for every sample.
-
-#### Scenario: Reviewer investigates a result
-- **WHEN** a reviewer inspects a retained milestone 4C.1 record
-- **THEN** the reviewer can reconstruct evaluator input, inspect unmodified output, resolve the question and candidate, and distinguish automatic checks from human adjudication
-
-### Requirement: Fixed-question scope boundary
-Milestone 4C.1 SHALL NOT generate questions, score generated-question selection, replace the human bank, or claim end-to-end QAG validity. It SHALL treat materiality and question selection as fixed benchmark inputs.
-
-#### Scenario: Fixed-question results are summarized
-- **WHEN** milestone 4C.1 findings are documented
-- **THEN** conclusions are limited to coverage-answering behavior under the reviewed fixed bank and frozen candidate set
+#### Scenario: Findings are documented
+- **WHEN** milestone 4C.1 results are summarized
+- **THEN** conclusions are limited to fixed-question answering behavior over the frozen source and summary contexts

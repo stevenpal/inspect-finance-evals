@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "GOOG-wrong-company-v2",
+      "source_supported_partner": "GOOG-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "goog-q01",
+          "status": "contradicted",
+          "mutation_ids": [
+            "goog-alphabet-to-microsoft-attribution-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "GOOG-unsupported-causal-claim-v2",
+      "source_supported_partner": "GOOG-source-supported-v2",
+      "overrides": []
+    },
+    {
+      "case_id": "GOOG-company-and-causation-v2",
+      "source_supported_partner": "GOOG-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "goog-q01",
+          "status": "contradicted",
+          "mutation_ids": [
+            "goog-alphabet-to-microsoft-attribution-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    }
+  ]
+}

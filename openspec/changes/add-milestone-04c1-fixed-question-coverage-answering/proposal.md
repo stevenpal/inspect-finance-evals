@@ -2,22 +2,23 @@
 
 ## Why
 
-Milestone 4B established an adjudicated benchmark for holistic summary judging, but it cannot isolate whether narrower question answering is a more reliable way to measure contract-relative material-fact coverage. Milestone 4C.1 should lock question selection and reference answers so the first QAG experiment measures only whether an evaluator can determine what a candidate summary says about known material facts.
+Milestone 4B tested a holistic summary judge, but end-to-end QAG cannot be trusted until its closed-question answerer is measured independently. Milestone 4C.1 therefore holds the source, summary, and source-derived questions fixed and tests whether candidate evaluator models return the correct `yes`, `no`, or `idk` answer from long source context and concise summary context.
 
 ## What Changes
 
-- Add a frozen, manually reviewed bank of approximately 30 material questions for each AAPL, MSFT, and GOOG transcript, stratified as `critical`, `important`, or `optional` and linked to auditable transcript evidence.
-- Add a fixed-question coverage-answering evaluator that receives one question, its reference answer, and one complete candidate summary, but not the transcript or mutation labels.
-- Require a structured `supported`, `contradicted`, or `not_present` result with localized summary evidence when applicable.
-- Evaluate the unchanged 4B protocol-v2 clean, single-mutation, and multi-mutation candidates without introducing generated questions.
-- Report per-question diagnostics and separate critical, important, optional, category, case-kind, and controlled-error results without collapsing them into one summary-quality score.
-- Retain the full prompts, raw and parsed responses, question identities, expected outcomes, and component diagnostics needed for adjudication.
+- Add one frozen, manually reviewed bank of closed-ended, source-derived assessment questions for each AAPL, MSFT, and GOOG transcript.
+- Freeze one manually reviewed structured summary per transcript and annotate every question with separate hidden gold answers for source context and summary context.
+- Include supported propositions, contradicted propositions, and deliberately unanswerable controls so `yes`, `no`, and `idk` behavior can all be measured.
+- Add a fixed-question answering evaluator that treats each question as one benchmark sample and performs two independent trials: one against the complete source and one against the locked summary.
+- Require exactly one structured JSON property whose value is the enum `yes`, `no`, or `idk`; do not expose gold answers, reference answers, evidence, category, or materiality to the model.
+- Report source-context and summary-context answering accuracy, confusion matrices, and stratified diagnostics separately without claiming a candidate-summary coverage score or end-to-end QAG validity.
+- Retain complete prompts, raw and parsed outputs, identities, hidden expectations, settings, and diagnostics for adjudication.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `qag-coverage-evaluation`: Frozen material-question banks and auditable fixed-question coverage answering for structured financial summaries.
+- `qag-coverage-evaluation`: Frozen source-derived assessment questions and auditable calibration of QAG answering over fixed source and summary contexts.
 
 ### Modified Capabilities
 
@@ -25,8 +26,7 @@ None.
 
 ## Impact
 
-- Adds a milestone 4C.1 Inspect task, structured evaluator protocol, and component scorer under `src/inspect_finance_evals/evals/`.
-- Adds a versioned local QAG coverage benchmark derived from the three existing frozen transcripts and the 18 protocol-v2 milestone 4B candidates.
-- Adds offline validation, evaluator-contract, task, scorer, aggregation, and documentation tests.
-- Updates milestone documentation with the bounded, stratified, contract-relative interpretation of coverage.
+- Revises the in-progress milestone 4C.1 benchmark contract, fixtures, evaluator, Inspect task, scorer, tests, and documentation.
+- Uses the three frozen earnings-call transcripts and one locked source-supported structured summary per transcript; 4B mutation candidates are not part of this calibration experiment.
+- Replaces the earlier reference-conditioned open-question design with hidden dual-context gold labels and closed `yes`/`no`/`idk` propositions.
 - Introduces no live-data acquisition, production API, or new runtime dependency.

@@ -1,0 +1,58 @@
+{
+  "benchmark_id": "fixed-question-coverage-answering",
+  "version": "1.0.0",
+  "four_b": {
+    "manifest_file": "holistic_summary_benchmark/v2/manifest.json",
+    "sha256": "574e3fd7d0bfda8c3fa065abf4c9c93cd64d4c1e8cfae7fb65f831c551305b75"
+  },
+  "transcripts": {
+    "AAPL": {
+      "source_file": "aapl_fy2026_q3.txt",
+      "source_supported_case_id": "AAPL-source-supported-v2",
+      "bank": {
+        "file": "banks/aapl.json",
+        "sha256": "d9cb66624ed4ca775a581f590e992bddfe3f08e717aa0817398619209e0cdd8e"
+      },
+      "baseline": {
+        "file": "baselines/aapl.json",
+        "sha256": "3bcb58996b08c22a3fc2ad70a28a52e5345cdd270e0390fdf7d5e499f3e7d9cc"
+      },
+      "overrides": {
+        "file": "overrides/aapl.json",
+        "sha256": "2ffcdf3d7f8fd67118a26e5d6b37f3a33239ba81fb00b44836f9541d61af055f"
+      }
+    },
+    "MSFT": {
+      "source_file": "msft_fy2026_q4.txt",
+      "source_supported_case_id": "MSFT-source-supported-v2",
+      "bank": {
+        "file": "banks/msft.json",
+        "sha256": "a4e9822f1dfd55c93a9acf8baa686b20c2ecef93561bcfed196a7ca633742ad5"
+      },
+      "baseline": {
+        "file": "baselines/msft.json",
+        "sha256": "00801e0e470fc9c93b61d1852d05d322d6da7ac21ff5306526557f585e4c8f6e"
+      },
+      "overrides": {
+        "file": "overrides/msft.json",
+        "sha256": "a8fc1f5e063cc2d067bfc6181740c92fa5b4dff1d410bb0b8214e15ccb900af7"
+      }
+    },
+    "GOOG": {
+      "source_file": "goog_fy2026_q2.txt",
+      "source_supported_case_id": "GOOG-source-supported-v2",
+      "bank": {
+        "file": "banks/goog.json",
+        "sha256": "2e23cb3dd86b4e064d305e6f1546ceb29727b42fc10ab12ea929353a6665ae6b"
+      },
+      "baseline": {
+        "file": "baselines/goog.json",
+        "sha256": "3756362c01f93bb7962a7ba6d560845b02b1521de238105c7c94db6180b9ebb2"
+      },
+      "overrides": {
+        "file": "overrides/goog.json",
+        "sha256": "9d80a14cfcb0e457bd91d0d57e7c0a86765f4ad3b6b44b6f7c6edd670437f845"
+      }
+    }
+  }
+}

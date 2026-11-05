@@ -21,7 +21,7 @@ Milestone 4
 +-- 4A.1 Structured evidence-linked transcript summaries
 +-- 4B Controlled-error summary benchmark
 +-- 4C Question-based evaluator validation
-+-- 4D Model-summary evaluation
++-- 4D Model-generated summaries with end-to-end QAG
 +-- 4E Multi-company news summarization
 +-- 4F Evaluator nondeterminism and judge experiments
 ```
@@ -362,27 +362,27 @@ baseline behavior rather than relying on one average benchmark score.
 
 ### Purpose and decomposition
 
-This stage evaluates QAG as a decomposed alternative or complement to the
-holistic judge. QAG is closer to deterministic evaluation because it converts
-one broad judgment into narrower comparisons with inspectable inputs and
-outputs, but it remains model-based. Question selection, materiality, reference
-answers, answering, comparison, and evidence selection can each fail.
-
-Coverage and alignment each contain a generation task and an answering task:
+This stage calibrates QAG components while holding one source transcript and
+one manually reviewed structured summary per company fixed. Question
+generation and question answering can fail independently, so the stages add
+one source of evaluator variability at a time:
 
 ```text
-Coverage:  source transcript --> questions and reference answers
-           candidate summary  --> answers to those questions --> compare
-
-Alignment: candidate summary  --> questions and asserted answers
-           source transcript  --> answers to those questions --> compare
+4C.1  Fixed source + fixed summary + fixed source-derived questions
+      -> calibrate coverage-question answering
+4C.2  Fixed source + fixed summary + source-derived question generation
+      -> inspect coverage-question selection
+4C.3  Fixed source + fixed summary + fixed summary-derived questions
+      -> calibrate alignment-question answering
+4C.4  Fixed source + fixed summary + summary-derived question generation
+      -> inspect alignment-question selection
+4C.5  Fixed source + fixed summary + generated questions and answers
+      -> run end-to-end coverage and alignment QAG
 ```
 
-These four model capabilities must first be evaluated separately with the
-other inputs locked down. Only after their behavior is understood should they
-be composed into an end-to-end generated-QAG pipeline. The 4B source-supported and
-mutated summaries remain fixed test inputs so holistic judging and QAG can be
-compared on the same underlying errors.
+Results from 4C.1 through 4C.4 determine how much confidence to place in the
+coverage and alignment scores produced by 4C.5. These are evaluator-calibration
+experiments, not evaluations of model-generated summaries.
 
 ### Pragmatic validation boundary
 
@@ -408,114 +408,92 @@ preserve. Material facts are stratified as `critical`, `important`, or
 `optional`, and results are reported separately by stratum instead of only as
 one fraction that treats all transcript details as equally valuable.
 
-### 4C.1: Fixed-question coverage answering
+### 4C.1: Fixed-source, fixed-summary, fixed source-derived questions
 
-Begin with a manually verified bank of approximately 30 material questions per
-transcript. This is a practical target rather than a claim that every transcript
-has exactly 30 material facts. Questions should represent atomic facts,
-distinguish critical, important, and optional materiality, and cover
-consolidated results, major performance drivers, outlook, and risks. Each
-question has a stable identity, frozen reference answer, and auditable source
-paragraphs. The bank should be small enough for complete review and broad
-enough to expose meaningful omissions in the four-category summary contract.
+Hold the transcript, manually reviewed structured summary, and source-derived
+question bank fixed. Questions are atomic closed propositions with separate
+human-annotated gold answers for the source and summary contexts. Each question
+is one benchmark sample with two independent trials: one receives the question
+and complete source; the other receives the same question and locked summary.
+Neither trial sees either gold label or the other context.
 
-At evaluation time, the model receives a fixed question, its frozen source
-reference answer, and the candidate summary. The transcript is withheld
-because the property under test is whether the summary contains the information
-needed to answer the question consistently with that reference. The model
-returns a constrained result such as:
+Answers use exact semantics: `yes` means the supplied context supports the
+proposition, `no` means it contains enough information to contradict it, and
+`idk` means it neither supports nor contradicts it. Include true propositions,
+false propositions, and deliberately unanswerable controls so a model that
+defaults to `yes` cannot appear reliable. The structured response is exactly:
 
 ```json
 {
-  "answer": "...",
-  "status": "supported | contradicted | not_present",
-  "summary_evidence": "..."
+  "answer": "yes"
 }
 ```
 
-`supported`, `contradicted`, and `not_present` remain separate because an
-omission differs from an explicit conflict. Compare the response with the
-frozen reference answer and controlled benchmark label. In particular, an
-omission mutation should normally produce `not_present`, a contradictory
-mutation should produce `contradicted`, and the source-supported baseline should
-produce `supported`.
+`answer` is one concrete enum value, with no explanation, evidence, confidence,
+or extra property. Compare each trial only with its matching hidden gold label.
+Report source- and summary-context accuracy and confusion matrices separately,
+including counts, denominators, expected-answer, ticker, category, and
+materiality breakdowns. This stage measures answerer reliability; it does not
+yet produce a candidate-summary coverage score.
 
-Report coverage separately for critical, important, and optional questions,
-including counts and denominators. Preserve per-question results and category
-breakdowns; do not let an optional-fact average conceal a missed critical fact.
-The initial milestone does not need to defend universal materiality weights or
-produce a single publication-grade composite score.
+### 4C.2: Fixed-source, fixed-summary, source-derived question generation
 
-### 4C.2: Coverage question generation
+Keep the same source and summary fixed, but ask candidate models to generate
+closed questions from the source. All valid source-derived propositions should
+have a source-context answer of `yes`; downstream summary answers may be `yes`,
+`no`, or `idk`.
 
-With coverage answering held fixed, give the model the source transcript and
-ask it to select a bounded bank of approximately 30 atomic questions with
-reference answers, materiality labels, and supporting source paragraphs. The
-task is content selection, not exhaustive fact enumeration. Evaluate whether
-each generated item is answerable, correct, evidence-backed, atomic, and
-investor-material; whether the complete set covers the required categories and
-human-authored material-fact inventory; and whether it contains redundant or
-easy but incidental questions.
+Question generation has many valid outputs, so exact-string scoring is not
+appropriate. Manually inspect answerability, atomicity, factual correctness,
+materiality, category breadth, redundancy, and whether generated questions
+cover the human-authored material-fact inventory. Initial scoring may remain
+entirely manual until a defensible semantic comparison method is established.
 
-Question generation cannot generally use exact-string matching because many
-different questions are valid. Use the fixed human question bank and material-
-fact inventory for semantic coverage analysis and a small human-adjudicated set
-for question quality. Generated questions do not replace the fixed bank until
-their selection behavior is understood.
+### 4C.3: Fixed-source, fixed-summary, fixed summary-derived questions
 
-Measure generated-bank selection through critical-, important-, and optional-
-fact recall, category balance, redundancy, unsupported-question rate, and the
-rate of incidental questions. An inventory-unmatched question is a review item,
-not automatically an error, because it may expose a legitimate material fact
-missing from the inventory. The 4B omission labels provide an additional
-case-level diagnostic: the generated bank should select a question capable of
-exposing each contract-relative material omission, or the downstream coverage
-answerer cannot detect it.
+Use the same paired-context answering experiment as 4C.1, but derive the fixed
+closed questions from claims in the locked summary. Each question remains one
+sample with separately adjudicated source and summary gold answers and two
+independent trials. Summary-derived propositions should ordinarily be `yes`
+against the summary; their source answers reveal whether the summary claim is
+supported, contradicted, or unanswerable from the source.
 
-### 4C.3: Fixed-question alignment answering
+Report source- and summary-context answering accuracy separately. This isolates
+alignment-question answering from the later problem of generating or
+decomposing summary claims.
 
-Lock down human-authored or controlled summary-derived questions, the answer
-asserted by the candidate summary, the source-supported answer, and adjudicated
-source evidence. The evaluator receives the fixed question and source
-transcript and answers from the source. Comparing that answer with the
-summary's asserted answer tests whether the summary claim is `supported`,
-`contradicted`, or `not_found` without also testing claim decomposition.
+### 4C.4: Fixed-source, fixed-summary, summary-derived question generation
 
-This stage should include the 4B numeric, entity, segment, temporal,
-relationship, and unsupported-causality mutations so alignment behavior can be
-measured by error class.
+Keep the source and summary fixed, but ask candidate models to generate closed
+questions from the summary. All valid summary-derived propositions should have
+a summary-context answer of `yes`; source answers may be `yes`, `no`, or `idk`.
 
-### 4C.4: Alignment question or claim generation
+Manually inspect whether generation captures the summary's material factual
+claims, preserves numbers, entities, relationships, and temporal status,
+produces atomic answerable propositions, and avoids duplicates or invented
+claims. As in 4C.2, scoring may remain manual while the project learns what a
+useful generated-question rubric requires.
 
-With source answering held fixed, give the model a candidate summary and ask it
-to decompose every material factual assertion into atomic questions or claims
-with the answer asserted by the summary. Evaluate whether all material claims
-are captured, each item is atomic and checkable, meaning is preserved, numeric
-values and entities remain attached correctly, historical and forward-looking
-status survives decomposition, and no duplicate or invented claims appear.
+### 4C.5: Fixed-source, fixed-summary, end-to-end QAG
 
-As with coverage generation, several decompositions may be valid. Compare the
-generated set with a human-authored atomic-claim inventory and adjudicate a
-small representative set rather than requiring one exact serialization.
-Use the 4B present-claim mutation labels as direct probes: decomposition should
-retain the mutated number, entity, segment, temporal status, relationship, or
-causal assertion rather than silently correcting or dropping the error before
-source answering can evaluate it.
+After 4C.1 through 4C.4 characterize answering and generation, compose both QAG
+paths while keeping the source and summary fixed.
 
-### 4C.5: End-to-end QAG and comparison with 4B
+For coverage, generate questions from the source; each should answer `yes`
+against the source. Answer every generated question independently against the
+source and summary. The comparison yields a coverage score, while the retained
+source answers reveal question or answering failures that would otherwise
+contaminate it.
 
-After the four component capabilities meet defined acceptance criteria, compose
-the generated coverage and alignment paths. Preserve every generated question,
-reference or asserted answer, evaluator answer, comparison result, evidence
-span, and model response so end-to-end failures can be attributed to question
-selection, reference-answer generation, answering, comparison, or evidence
-selection.
+For alignment, generate questions from the summary; each should answer `yes`
+against the summary. Answer every generated question independently against the
+summary and source. The comparison yields an alignment score, while the
+retained summary answers expose generation or answering failures.
 
-Compare holistic judging and QAG on the same clean, single-mutation, and
-multi-mutation cases. The expected outcome is a measured capability profile,
-not necessarily one universally superior evaluator. One approach may have
-better recall while another has better precision or may be more reliable for a
-particular error class.
+Preserve every generated question, both context-specific prompts and answers,
+model settings, and intermediate comparison. Interpret coverage and alignment
+in light of the reliability measured in 4C.1 through 4C.4 rather than treating
+either score as ground truth.
 
 ### Optional independent baseline
 
@@ -527,73 +505,68 @@ quality.
 
 ### What this isolates
 
-- Coverage answering before coverage-question generation variability
-- Alignment answering before summary-claim decomposition variability
-- Coverage separately from contradiction and hallucination
-- Omission separately from explicit factual conflict
-- The materiality of fixed questions versus the selection behavior of generated
-  questions
-- The evaluator's ability to return inspectable evidence for its decisions
-- Component failures separately from end-to-end QAG behavior
+- Source-context answering separately from summary-context answering
+- Fixed-question answering before question-generation variability
+- Coverage-question generation separately from alignment-question generation
+- `yes`, `no`, and `idk` confusion rather than a binary correct/incorrect view
+- Component failures separately from end-to-end coverage and alignment scores
 
-## 4D: Model-Summary Evaluation
+## 4D: Model-Generated Summaries with End-to-End QAG
 
 ### Entry criteria and transition
 
-Milestone 4D begins only after 4B and 4C establish which evaluator components
-are sufficiently reliable for each intended use. The transition must record:
-
-- Holistic-judge recall, precision, specificity, localization, evidence
-  accuracy, and repeatability by error class
-- The same results for fixed and generated QAG where comparable
-- Question- and claim-generation quality, including material-fact coverage and
-  redundancy
-- Known blind spots, ambiguous cases, and conditions requiring human review
-- Evaluator variance large enough that smaller model-score differences should
-  not be interpreted as meaningful
-
-No evaluator must be declared universally best. The validated 4D profile may
-combine deterministic telemetry, fixed material-fact coverage, selected QAG
-components, and a holistic judge only for error classes on which each has shown
-useful behavior.
+Milestone 4D begins only after 4C records answering accuracy, question-
+generation behavior, known blind spots, ambiguous cases, and conditions that
+still require human review. No QAG component is assumed universally reliable;
+4C's measured limitations must accompany every interpretation in 4D.
 
 ### What changes
 
-After the evaluator demonstrates useful behavior on controlled examples, this
-stage applies the validated metric profile to summaries generated by the local
-models. The initial comparisons continue to use:
+This stage removes the fixed-summary constraint. A candidate model generates a
+structured summary from the fixed source transcript. End-to-end QAG then:
+
+1. Generates closed questions from the source and answers them against the
+   summary to estimate coverage. Source-context answers are also retained as a
+   control.
+2. Generates closed questions from the generated summary and answers them
+   against the source to estimate alignment. Summary-context answers are also
+   retained as a control.
+
+The initial comparisons may continue to use:
 
 - `ollama/gemma4:e2b`
 - `ollama/qwen3.5:4b`
 
-Both models will summarize the same three frozen transcripts with the structured
-contract defined in 4A.1. The evaluation will preserve deterministic checks, fixed
-material-fact coverage, factual-alignment results, and evidence traces rather
-than collapsing them into one quality score.
+Both models summarize the same three frozen transcripts with the 4A.1
+structured contract. Preserve the generated summary, all generated questions,
+every source and summary answer, coverage and alignment calculations,
+deterministic telemetry, and complete model records. Do not collapse them into
+one opaque summary-quality score.
 
 ### Result interpretation
 
 The first model comparison should answer diagnostic questions such as:
 
-- Does a model cover critical facts while omitting optional details?
-- Are its numbers and company or segment attributions correct?
-- Does it distinguish historical results from management outlook?
-- Are unsupported claims concentrated in particular kinds of content?
-- Do deterministic failures agree with or expose gaps in model-based scores?
-- Which outputs require human review because evaluators disagree?
+- Which material source-derived questions receive `yes`, `no`, or `idk` from
+  the generated summary?
+- Which summary-derived propositions receive `yes`, `no`, or `idk` from the
+  source?
+- Do source and summary control answers indicate that the QAG answerer or
+  question generator failed before the summarizer is blamed?
+- Are observed model differences larger than the evaluator uncertainty measured
+  in 4C?
 
-The scorer's known weaknesses from 4B and 4C must accompany conclusions about
-the summarizers. A score difference smaller than the evaluator's observed
-variability should not be treated as a meaningful model difference. Disagreement
-between validated components should be retained as a review signal rather than
-silently resolved by averaging.
+The evaluator's known weaknesses from 4C must accompany conclusions about the
+summarizers. A score difference smaller than observed evaluator variability is
+not meaningful. Component disagreement remains a review signal rather than
+being silently resolved by averaging.
 
 ### What this isolates
 
-- Applying a tested evaluator to previously unseen model summaries
-- Comparing local models on a multidimensional quality profile
-- Separating summarizer failures from known evaluator limitations
-- Using evidence and per-question traces to explain aggregate differences
+- Summary-generation variability added after evaluator calibration
+- End-to-end coverage and alignment over previously unseen summaries
+- Summarizer failures separately from known QAG component limitations
+- Per-question traces that explain aggregate coverage and alignment differences
 
 ## 4E: Multi-Company News Summarization
 

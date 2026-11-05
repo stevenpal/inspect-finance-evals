@@ -1,0 +1,143 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "AAPL-incorrect-numeric-value-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q01",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-quarterly-revenue-numeric-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-wrong-product-or-segment-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q03",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-iphone-to-ipad-attribution-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-material-omission-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q18",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-required-risk-category-omission-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        },
+        {
+          "question_id": "aapl-q19",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-required-risk-category-omission-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-irrelevant-detail-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q02",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-quarterly-growth-to-camera-detail-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-numeric-and-irrelevant-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q01",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-quarterly-revenue-numeric-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        },
+        {
+          "question_id": "aapl-q02",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-quarterly-growth-to-camera-detail-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-numeric-and-attribution-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q01",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-quarterly-revenue-numeric-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        },
+        {
+          "question_id": "aapl-q03",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-iphone-to-ipad-attribution-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    },
+    {
+      "case_id": "AAPL-attribution-and-omission-v2",
+      "source_supported_partner": "AAPL-source-supported-v2",
+      "overrides": [
+        {
+          "question_id": "aapl-q03",
+          "status": "contradicted",
+          "mutation_ids": [
+            "aapl-iphone-to-ipad-attribution-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        },
+        {
+          "question_id": "aapl-q18",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-required-risk-category-omission-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        },
+        {
+          "question_id": "aapl-q19",
+          "status": "not_present",
+          "mutation_ids": [
+            "aapl-required-risk-category-omission-v2"
+          ],
+          "note": "Adjudicated from the controlled candidate diff."
+        }
+      ]
+    }
+  ]
+}

@@ -2,109 +2,100 @@
 
 ## Context
 
-Milestone 4B protocol v2 provides three digest-locked source-supported summaries, nine single-mutation controls, six multi-mutation cases, stable mutation identities, and auditable hidden labels. Milestone 4C.1 must reuse those candidates while isolating coverage answering from coverage-question generation. See `proposal.md` for motivation and `specs/qag-coverage-evaluation/spec.md` for observable behavior.
+Milestone 4B established frozen transcripts and manually reviewed source-supported structured summaries, but its holistic-judge benchmark does not isolate QAG answering ability. Milestone 4C.1 must calibrate that component before later milestones add question generation or use QAG scores to evaluate summaries. See `proposal.md` for motivation and `specs/qag-coverage-evaluation/spec.md` for observable behavior.
 
-The transcript is much longer than the candidate summary and could support hundreds of factual questions. Treating all extractable facts as the coverage denominator would measure intentional compression as failure. The question bank therefore represents the bounded, reviewed content plan for the existing four-category investor-summary contract.
+The source transcript is substantially longer than its summary. A model may therefore answer the same proposition correctly from one context and incorrectly from the other. Those are separate evaluator behaviors, not evidence that either context is intrinsically better.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Establish a small human-reviewed semantic reference for coverage answering.
-- Make omission, contradiction, and support independently observable.
-- Compare fixed-question behavior with holistic-judge behavior on identical candidates.
-- Keep question-level failures reconstructable and aggregations stratified.
-- Complete a defensible learning experiment without attempting research-grade validation of QAG in general.
+- Measure fixed closed-question answering accuracy over long source and concise summary contexts.
+- Preserve one benchmark sample per question while keeping its two answering trials independent.
+- Distinguish explicit contradiction from insufficient context through locked `yes`/`no`/`idk` semantics.
+- Expose per-label answer bias and context-length sensitivity through gold comparisons and confusion matrices.
+- Keep every failure reconstructable without exposing gold annotations to the evaluator.
 
 **Non-Goals:**
 
-- Enumerating every true statement in a transcript.
-- Generating or ranking questions; those belong to 4C.2.
-- Establishing universal materiality weights or a composite quality score.
-- Using a second learned judge as uncalibrated ground truth.
-- Rewriting or expanding the 4B candidate benchmark.
+- Generating questions or evaluating question-generation quality.
+- Calculating an end-to-end coverage or alignment score.
+- Evaluating the 4B mutation candidates or arbitrary model-generated summaries.
+- Asking the evaluator to compare a candidate answer with a supplied reference answer.
+- Establishing universal materiality weights or research-grade QAG validity.
 
 ## Decisions
 
-### Use a bounded human-reviewed content plan rather than exhaustive fact extraction
+### Represent one question as one sample with two independent trials
 
-Create one bank of 24 to 36 questions per transcript, targeting approximately 30. Questions represent material semantic facts, not preferred strings, and are distributed across the four summary categories and three materiality strata. The exact count may differ by transcript because a quota is less important than reviewable, non-redundant content.
+Each dataset item is one source-derived closed proposition. Its hidden metadata contains `source_expected_answer` and `summary_expected_answer`. Execution invokes the answerer once with the complete transcript and once with the locked structured summary. The two prompts share instructions and question identity but not conversation state or prior output.
 
-An exhaustive bank was rejected because almost every concise summary would receive a tiny, uninterpretable coverage fraction. A bank containing only facts already present in the clean summary was also rejected because it would canonize one summary's content choices and provide no reviewed `not_present` examples.
+Representing the trials as separate samples was rejected because the benchmark unit under review is the question and its paired behavior across contexts. Combining both contexts into one prompt was rejected because the model could compare them or transfer information, invalidating independent measurement.
 
-### Treat humans as the reference while permitting model-assisted authoring
+### Use propositions that admit yes, no, or idk
 
-A model may draft questions, answers, evidence, or candidate semantic matches, but every retained bank item and baseline expectation is confirmed by a person before freezing. Review checks answer correctness, evidence support, atomicity, category, materiality, and overlap with existing items. A later stronger-model judge may automate dimensions only after comparison with this reviewed set.
+Rewrite open fact questions such as “What revenue did Apple report?” into closed propositions such as “Did Apple report June-quarter revenue of $109.4 billion?” A `yes` question is directly supported. A `no` control is contradicted by available context, such as a deliberately incorrect amount. An `idk` control is neither established nor refuted by the supplied context.
 
-Requiring two independent expert annotators and formal inter-annotator statistics was rejected as disproportionate for this learning project. The benchmark remains honest about its single-project adjudication limits.
+`no` and `idk` are not interchangeable: absence of evidence is insufficient for `no`. The authoring guide and examples must enforce this boundary in both source and summary annotations.
 
-### Store baseline expectations once and mutation-specific overrides sparsely
+### Annotate source and summary gold answers independently
 
-For each transcript bank, annotate the expected `supported`, `contradicted`, or `not_present` status against its source-supported 4B summary. Every mutation inherits that vector. A mutation fixture then lists only question IDs whose expected outcomes change, with the linked mutation identity and an adjudication note.
+Human review assigns both labels from the actual frozen context. Source-derived true propositions will commonly be `yes` for the transcript, while summary answers may be `yes` or `idk` depending on compression. Negative controls may be `no` where a context establishes an incompatible value and `idk` where it does not contain enough information.
 
-This avoids manually duplicating roughly 540 labels while preserving explicit review of every controlled change. Automatically deriving overrides from mutation type alone was rejected because one edit can affect multiple paraphrased questions or leave a broader question answerable.
+Deriving the summary label automatically from the source label was rejected because omission changes answerability. Supplying either gold value or the open-question reference answer to the evaluator was rejected because that changes the task into reference-conditioned verification.
 
-### Evaluate one question per model call
+### Lock one transcript and one source-supported summary per ticker
 
-Represent the complete dataset as the Cartesian pairing of each candidate with the bank for its transcript, with one fixed question per Inspect sample. This keeps every classification independent, makes malformed responses local, and avoids position and batch-completion effects.
+Use the three existing frozen transcripts and the corresponding manually reviewed 4B protocol-v2 source-supported structured summaries. Record content digests in the 4C.1 manifest so source and summary identities fail closed if bytes change.
 
-Batching all questions for one summary would reduce calls but would introduce list-completion, ordering, and output-budget behavior into the first answering experiment. The larger call count is accepted for this small local benchmark; execution remains sequential and one complete epoch is sufficient for the initial smoke result.
+The nine single-mutation and six multi-mutation candidates are excluded. They test candidate error sensitivity rather than the baseline answerer calibration defined here.
 
-### Lock a minimal three-field response contract
+### Balance diagnostic value rather than force equal labels
+
+Retain a bounded, completely reviewable bank per transcript with all three expected answers represented across the paired trials. Include material true propositions, contradicted facts, and unanswerable controls. Report the observed distributions and per-label metrics instead of forcing an artificial one-third quota that could distort materiality.
+
+An all-true bank was rejected because a model that defaults to `yes` could appear accurate. Arbitrary trivia controls are allowed only when their expected `idk` status is unambiguous and their purpose is documented.
+
+### Lock a minimal one-field response contract
 
 Use exactly:
 
 ```json
 {
-  "answer": "... or null",
-  "status": "supported | contradicted | not_present",
-  "summary_evidence": "exact candidate substring or null"
+  "answer": "yes"
 }
 ```
 
-For `supported` and `contradicted`, `answer` and `summary_evidence` are non-empty strings and evidence must be an exact substring of one candidate category's text. For `not_present`, both are null. Provider-assisted structure constrains the response where supported; pure validation enforces every locked rule and retains raw output.
+The schema constrains `answer` to the enum `yes`, `no`, or `idk`.
+Provider-assisted structure constrains output where supported; pure validation still checks raw JSON, exact keys, and the enum without repair. Explanations, evidence, and confidence are excluded because this experiment measures answer classification and extra fields introduce additional generation tasks.
 
-Free-form explanations were rejected because they add output length without improving the primary classification test. Requiring transcript evidence was rejected because the evaluator never receives the transcript; the frozen reference answer and hidden adjudicated source evidence serve different roles.
+### Score trials separately and join them at the question record
 
-### Separate evaluator accuracy from candidate coverage
+Each trial compares its predicted enum only with its matching hidden gold enum. The retained question record contains source and summary trial results side by side. Aggregation reports separate accuracy, confusion matrices, and per-label recall by context, plus ticker, category, and materiality strata.
 
-Report two concepts without conflating them:
+The summary trial's predicted `yes` rate is not labeled a coverage score in 4C.1. It is meaningful only after answering reliability has been characterized and later question-generation stages define the question population.
 
-- **Answering accuracy:** agreement between predicted and adjudicated status, including a confusion matrix and mutation-sensitive subsets. This validates the evaluator.
-- **Candidate coverage profile:** the proportion and count of bank items adjudicated or predicted as `supported`, separately for critical, important, and optional strata. Contradicted and not-present counts remain separate.
+### Preserve hidden metadata boundaries and complete audit records
 
-The adjudicated profile describes the frozen benchmark candidate; the predicted profile shows what the evaluator would measure. Agreement between them determines whether fixed-question QAG is useful. No weighted rollup is required.
-
-### Reuse 4B candidates by validated reference
-
-The 4C manifest references the 4B v2 case IDs and locked candidate identities rather than copying candidate JSON. Dataset construction resolves candidates through the existing loader and rejects missing or changed identities. Question-bank and expectation versions are recorded independently from the 4B benchmark version.
-
-Copying candidate files was rejected because it would create an unnecessary second source of truth. Changing 4B candidates in place was rejected because it would invalidate the comparison with holistic judging.
-
-### Preserve hidden metadata boundaries and full audit records
-
-Visible model input contains the instructions, fixed question, reference answer, and complete structured summary. Materiality, category, source evidence, expected status, mutation identities, and override provenance remain scorer metadata. Records retain both visible and hidden values, raw output, parsed output, pure diagnostics, and aggregation dimensions.
-
-This mirrors the 4B separation between evaluator input and hidden adjudication while making leakage tests straightforward.
+Visible input contains fixed instructions, one proposition, and exactly one serialized context. Hidden metadata contains both gold answers, evidence, category, materiality, context digests, and annotation provenance. Records retain both prompts and all raw, parsed, diagnostic, expected, and predicted values.
 
 ## Risks / Trade-offs
 
-- **[Materiality reflects project judgment rather than universal investor preference]** -> Record strata and evidence, preserve question-level results, and avoid claims of universal validity.
-- **[The clean summaries influence baseline labels]** -> Include reviewed questions not present in the clean summary and distinguish the material-fact inventory from one author's summary choices.
-- **[Sparse overrides can miss an indirect effect of a mutation]** -> Review every candidate diff against the relevant bank and validate override question IDs and mutation links.
-- **[Single-question calls increase runtime]** -> Keep banks bounded, execute sequentially, and require only one initial complete epoch.
-- **[Supplying the reference answer can bias the model toward `supported`]** -> Include adjudicated `not_present` and `contradicted` cases and inspect the confusion matrix rather than raw support rate alone.
-- **[Exact evidence localization can reject semantically valid paraphrase spans]** -> Evidence is copied from the candidate, so exact substring validation checks localization format rather than semantic equivalence; status correctness remains independent.
-- **[One reviewed bank may contain omissions or debatable questions]** -> Version the bank, adjudicate discovered defects, and do not count a confirmed benchmark defect as evaluator failure.
+- **[A proposition can be interpreted differently from its annotation]** -> Require atomic wording, evidence-linked human review, debatable-item notes, and question versioning.
+- **[`no` and `idk` can be confused by annotators or models]** -> Lock definitions and representative boundary examples, then report their confusion directly.
+- **[Long-source failures may reflect retrieval rather than semantic answering]** -> Treat source-context accuracy as an empirical capability result and compare it with summary-context accuracy without collapsing them.
+- **[Controls can be too easy or unnatural]** -> Keep them financially plausible where practical, document their diagnostic purpose, and preserve question-level results.
+- **[One sample requires two model calls]** -> Retain trial-level runtime errors independently so one failed call does not erase the other result.
+- **[A small fixed bank may not generalize]** -> Limit conclusions to these transcripts, summaries, questions, models, and settings; later stages add generation variability only after calibration.
+- **[Existing implementation follows the superseded reference-conditioned design]** -> Reset implementation tasks and replace incompatible fixtures, validators, and tests during apply.
 
 ## Migration Plan
 
-1. Define the versioned question-bank and sparse-expectation manifest contracts with pure validators.
-2. Draft and review the three transcript banks and their source evidence.
-3. Adjudicate baseline-summary statuses, then review every 4B mutation diff and add sparse overrides.
-4. Add the response schema, prompt, pure diagnostics, scorer, and leakage tests.
-5. Construct the full question-candidate dataset through validated 4B references and add stratified reports.
-6. Run unit tests and strict OpenSpec validation.
-7. Execute one sequential complete epoch with the designated local evaluator, inspect every incorrect or malformed result, and document automatic versus adjudicated findings.
+1. Replace the open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate contracts with closed propositions, dual gold labels, and fixed context identities.
+2. Rewrite and human-review the three banks, explicitly checking `yes`, `no`, and `idk` semantics against both frozen contexts.
+3. Replace the three-field response contract with the exact one-field enum object and pure diagnostics.
+4. Build one Inspect sample per question with isolated source and summary trials and context-specific scoring.
+5. Add separate source and summary aggregation, confusion matrices, and complete audit records.
+6. Run tests, strict OpenSpec validation, and one sequential calibration epoch; adjudicate every malformed response and disagreement.
 
-Rollback consists of removing the new 4C.1 task and QAG benchmark; the referenced 4B protocol-v2 fixtures and results remain unchanged.
+Rollback consists of removing the 4C.1 task and revised benchmark. The frozen transcripts and 4B source-supported summaries remain unchanged.

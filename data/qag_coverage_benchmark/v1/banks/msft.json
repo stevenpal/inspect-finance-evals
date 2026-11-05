@@ -1,0 +1,248 @@
+{
+  "bank_id": "msft-fy2026-fixed-material-questions",
+  "version": "1.0.0",
+  "ticker": "MSFT",
+  "source_file": "msft_fy2026_q4.txt",
+  "questions": [
+    {
+      "id": "msft-q01",
+      "question": "What quarterly revenue did Microsoft report?",
+      "reference_answer": "$90 billion",
+      "category": "quarterly_performance",
+      "materiality": "critical",
+      "transcript_evidence": [
+        23
+      ]
+    },
+    {
+      "id": "msft-q02",
+      "question": "How fast did quarterly revenue grow?",
+      "reference_answer": "18% year over year",
+      "category": "quarterly_performance",
+      "materiality": "critical",
+      "transcript_evidence": [
+        23
+      ]
+    },
+    {
+      "id": "msft-q03",
+      "question": "How fast did operating income grow?",
+      "reference_answer": "18% year over year",
+      "category": "quarterly_performance",
+      "materiality": "critical",
+      "transcript_evidence": [
+        23
+      ]
+    },
+    {
+      "id": "msft-q04",
+      "question": "What was Intelligent Cloud revenue?",
+      "reference_answer": "$39.3 billion",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q05",
+      "question": "How fast did Intelligent Cloud revenue grow?",
+      "reference_answer": "32% year over year",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q06",
+      "question": "How fast did Azure and other cloud services revenue grow?",
+      "reference_answer": "43%",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q07",
+      "question": "What first-quarter revenue range did management expect?",
+      "reference_answer": "$89.85 billion to $90.95 billion",
+      "category": "outlook",
+      "materiality": "critical",
+      "transcript_evidence": [
+        40
+      ]
+    },
+    {
+      "id": "msft-q08",
+      "question": "What first-quarter revenue growth did that imply?",
+      "reference_answer": "16% to 17%",
+      "category": "outlook",
+      "materiality": "critical",
+      "transcript_evidence": [
+        40
+      ]
+    },
+    {
+      "id": "msft-q09",
+      "question": "What Azure constant-currency growth did management expect?",
+      "reference_answer": "About 45%",
+      "category": "outlook",
+      "materiality": "important",
+      "transcript_evidence": [
+        38
+      ]
+    },
+    {
+      "id": "msft-q10",
+      "question": "What supply-demand condition affected cloud?",
+      "reference_answer": "Demand exceeded available supply",
+      "category": "risk_or_uncertainty",
+      "materiality": "important",
+      "transcript_evidence": [
+        38
+      ]
+    },
+    {
+      "id": "msft-q11",
+      "question": "What factors can make Azure growth vary?",
+      "reference_answer": "Capacity, timing, and contract mix",
+      "category": "risk_or_uncertainty",
+      "materiality": "important",
+      "transcript_evidence": [
+        38
+      ]
+    },
+    {
+      "id": "msft-q12",
+      "question": "What was annual revenue?",
+      "reference_answer": "Over $331 billion",
+      "category": "quarterly_performance",
+      "materiality": "important",
+      "transcript_evidence": [
+        23
+      ]
+    },
+    {
+      "id": "msft-q13",
+      "question": "How fast did annual revenue grow?",
+      "reference_answer": "18%",
+      "category": "quarterly_performance",
+      "materiality": "important",
+      "transcript_evidence": [
+        23
+      ]
+    },
+    {
+      "id": "msft-q14",
+      "question": "What was quarterly Microsoft Cloud revenue?",
+      "reference_answer": "$51.5 billion",
+      "category": "product_or_segment",
+      "materiality": "important",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q15",
+      "question": "How fast did Microsoft Cloud revenue grow?",
+      "reference_answer": "26%",
+      "category": "product_or_segment",
+      "materiality": "important",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q16",
+      "question": "What was Productivity and Business Processes revenue?",
+      "reference_answer": "$33.1 billion",
+      "category": "product_or_segment",
+      "materiality": "important",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q17",
+      "question": "What was More Personal Computing revenue?",
+      "reference_answer": "$13.5 billion",
+      "category": "product_or_segment",
+      "materiality": "optional",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q18",
+      "question": "What quarterly operating margin did Microsoft report?",
+      "reference_answer": "45%",
+      "category": "quarterly_performance",
+      "materiality": "optional",
+      "transcript_evidence": [
+        25
+      ]
+    },
+    {
+      "id": "msft-q19",
+      "question": "What was quarterly capital expenditure?",
+      "reference_answer": "$41 billion",
+      "category": "quarterly_performance",
+      "materiality": "optional",
+      "transcript_evidence": [
+        25
+      ]
+    },
+    {
+      "id": "msft-q20",
+      "question": "What was Microsoft 365 Commercial cloud revenue growth?",
+      "reference_answer": "16%",
+      "category": "product_or_segment",
+      "materiality": "optional",
+      "transcript_evidence": [
+        29
+      ]
+    },
+    {
+      "id": "msft-q21",
+      "question": "How many paid M365 Copilot seats were reported?",
+      "reference_answer": "Over 30 million",
+      "category": "product_or_segment",
+      "materiality": "optional",
+      "transcript_evidence": [
+        68
+      ]
+    },
+    {
+      "id": "msft-q22",
+      "question": "What constrained Azure growth during the quarter?",
+      "reference_answer": "Available capacity",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        38
+      ]
+    },
+    {
+      "id": "msft-q23",
+      "question": "How quickly were efficiency gains monetized amid the imbalance?",
+      "reference_answer": "Quickly within the quarter",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        55
+      ]
+    },
+    {
+      "id": "msft-q24",
+      "question": "What assets could Microsoft slow if demand changed?",
+      "reference_answer": "Short-lived CPU and GPU assets",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        59
+      ]
+    }
+  ]
+}

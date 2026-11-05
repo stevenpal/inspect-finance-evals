@@ -1,0 +1,248 @@
+{
+  "bank_id": "aapl-fy2026-fixed-material-questions",
+  "version": "1.0.0",
+  "ticker": "AAPL",
+  "source_file": "aapl_fy2026_q3.txt",
+  "questions": [
+    {
+      "id": "aapl-q01",
+      "question": "What revenue did Apple report for the June quarter?",
+      "reference_answer": "$109.4 billion",
+      "category": "quarterly_performance",
+      "materiality": "critical",
+      "transcript_evidence": [
+        3
+      ]
+    },
+    {
+      "id": "aapl-q02",
+      "question": "What was Apple's year-over-year revenue growth?",
+      "reference_answer": "16%",
+      "category": "quarterly_performance",
+      "materiality": "critical",
+      "transcript_evidence": [
+        3
+      ]
+    },
+    {
+      "id": "aapl-q03",
+      "question": "What was iPhone revenue?",
+      "reference_answer": "$54.3 billion",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        6
+      ]
+    },
+    {
+      "id": "aapl-q04",
+      "question": "How fast did iPhone revenue grow?",
+      "reference_answer": "22% year over year",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        6
+      ]
+    },
+    {
+      "id": "aapl-q05",
+      "question": "What was Mac revenue?",
+      "reference_answer": "$10.4 billion",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        7
+      ]
+    },
+    {
+      "id": "aapl-q06",
+      "question": "How fast did Mac revenue grow?",
+      "reference_answer": "29% year over year",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        7
+      ]
+    },
+    {
+      "id": "aapl-q07",
+      "question": "What was iPad revenue?",
+      "reference_answer": "$6.2 billion",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        8
+      ]
+    },
+    {
+      "id": "aapl-q08",
+      "question": "What was wearables, home, and accessories revenue?",
+      "reference_answer": "$7.9 billion",
+      "category": "product_or_segment",
+      "materiality": "critical",
+      "transcript_evidence": [
+        9
+      ]
+    },
+    {
+      "id": "aapl-q09",
+      "question": "What was Services revenue?",
+      "reference_answer": "$30.7 billion",
+      "category": "product_or_segment",
+      "materiality": "important",
+      "transcript_evidence": [
+        12
+      ]
+    },
+    {
+      "id": "aapl-q10",
+      "question": "How fast did Services revenue grow?",
+      "reference_answer": "12% year over year",
+      "category": "product_or_segment",
+      "materiality": "important",
+      "transcript_evidence": [
+        12
+      ]
+    },
+    {
+      "id": "aapl-q11",
+      "question": "What was company gross margin?",
+      "reference_answer": "50.1%",
+      "category": "quarterly_performance",
+      "materiality": "important",
+      "transcript_evidence": [
+        18
+      ]
+    },
+    {
+      "id": "aapl-q12",
+      "question": "What was diluted EPS?",
+      "reference_answer": "$2.02",
+      "category": "quarterly_performance",
+      "materiality": "important",
+      "transcript_evidence": [
+        19
+      ]
+    },
+    {
+      "id": "aapl-q13",
+      "question": "What September-quarter revenue growth did management expect?",
+      "reference_answer": "9% to 11% year over year",
+      "category": "outlook",
+      "materiality": "important",
+      "transcript_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "aapl-q14",
+      "question": "What company gross-margin range did management expect?",
+      "reference_answer": "49% to 50%",
+      "category": "outlook",
+      "materiality": "important",
+      "transcript_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "aapl-q15",
+      "question": "What operating-expense range did management expect?",
+      "reference_answer": "$20.2 billion to $20.5 billion",
+      "category": "outlook",
+      "materiality": "important",
+      "transcript_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "aapl-q16",
+      "question": "What tax rate did management expect?",
+      "reference_answer": "16.5%",
+      "category": "outlook",
+      "materiality": "important",
+      "transcript_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "aapl-q17",
+      "question": "What was weighing on expected September-quarter growth?",
+      "reference_answer": "Foreign exchange and worsening supply constraints",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        35
+      ]
+    },
+    {
+      "id": "aapl-q18",
+      "question": "Which products were constrained by advanced-node availability?",
+      "reference_answer": "iPhone, Mac, and iPad",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        37
+      ]
+    },
+    {
+      "id": "aapl-q19",
+      "question": "How did management expect the supply-constraint impact to change?",
+      "reference_answer": "Increase significantly in the September quarter",
+      "category": "risk_or_uncertainty",
+      "materiality": "optional",
+      "transcript_evidence": [
+        37
+      ]
+    },
+    {
+      "id": "aapl-q20",
+      "question": "What was products revenue?",
+      "reference_answer": "$78.7 billion",
+      "category": "quarterly_performance",
+      "materiality": "optional",
+      "transcript_evidence": [
+        18
+      ]
+    },
+    {
+      "id": "aapl-q21",
+      "question": "What was net income?",
+      "reference_answer": "$29.8 billion",
+      "category": "quarterly_performance",
+      "materiality": "optional",
+      "transcript_evidence": [
+        19
+      ]
+    },
+    {
+      "id": "aapl-q22",
+      "question": "What was operating cash flow?",
+      "reference_answer": "$34.4 billion",
+      "category": "quarterly_performance",
+      "materiality": "optional",
+      "transcript_evidence": [
+        19
+      ]
+    },
+    {
+      "id": "aapl-q23",
+      "question": "How large was Apple's active-device installed base?",
+      "reference_answer": "Over 2.5 billion devices",
+      "category": "product_or_segment",
+      "materiality": "optional",
+      "transcript_evidence": [
+        18
+      ]
+    },
+    {
+      "id": "aapl-q24",
+      "question": "How many paid subscriptions had Services surpassed?",
+      "reference_answer": "1.5 billion",
+      "category": "product_or_segment",
+      "materiality": "optional",
+      "transcript_evidence": [
+        23
+      ]
+    }
+  ]
+}
