@@ -483,6 +483,43 @@ reliability, production fitness, or causal interaction effects. Retain raw
 responses and component diagnostics for human adjudication rather than
 collapsing them into a composite summary-quality score.
 
+Run the focused offline checks and confirm Inspect discovers exactly one 4B.3
+task containing 18 cases (three clean, nine single-mutation, then six
+multi-mutation):
+
+```console
+uv run pytest tests/test_milestone_04b3_inspect_task.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04b3_multi_mutation_evaluation.py
+```
+
+With Ollama running and `gemma4:e4b` installed, run the required smoke test as
+one sequential, temperature-zero epoch over the full unchanged dataset:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04b3_multi_mutation_evaluation.py@holistic_multi_mutation_evaluation --model ollama/gemma4:e4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04b3
+```
+
+Retain all sample logs and do not use `--no-log-samples`. Review the clean,
+single-mutation, and multi-mutation reports separately, including exact-set,
+per-type, localization, evidence, adjudication, and constituent-control
+comparisons. Only a mutation detected in isolation but missed in combination is
+flagged as a potential interaction or salience failure, and it still requires
+human adjudication. A mutation missed both alone and combined is not attributed
+to interaction.
+
+During development, an optional targeted sanity run may select two or three
+cases with Inspect's sample filtering options. It is not a milestone deliverable
+and must not replace the complete 18-case command above. `gemma4:e2b`, repeated
+epochs, and an intermediate full-dataset rerun are optional follow-ups, not
+acceptance requirements.
+
+Review the retained run with:
+
+```console
+uv run inspect log list --log-dir logs/milestone_04b3
+uv run inspect view --log-dir logs/milestone_04b3
+```
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

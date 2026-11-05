@@ -29,13 +29,13 @@
 
 ## 5. Shared 18-case task and interaction reporting
 
-- [ ] 5.1 Add the milestone 4B.3 task over exactly three clean, nine single-mutation, and six multi-mutation cases through one protocol-v2 prompt, schema, solver, scorer, and fixed generation configuration; verify dataset order, case counts, shared protocol identity, and hidden-label isolation.
-- [ ] 5.2 Extend aggregate reporting to separate clean, single, and multi behavior while retaining per-type detection, localization, evidence, exact-set, and adjudication outputs; verify no composite summary-quality score is introduced.
-- [ ] 5.3 Add constituent-control comparisons for all four detected-alone/detected-combined outcomes and label only detected-alone/missed-combined as a potential interaction pending adjudication; verify missed-alone/missed-combined is not attributed to interaction.
-- [ ] 5.4 Document the sequential `gemma4:e4b`, temperature-zero, one-epoch command and the optional targeted sanity-run procedure; verify the full command discovers exactly eighteen cases and the documentation makes e2b, repeated epochs, and an intermediate full rerun optional.
+- [x] 5.1 Add the milestone 4B.3 task over exactly three clean, nine single-mutation, and six multi-mutation cases through one protocol-v2 prompt, schema, solver, scorer, and fixed generation configuration; verify dataset order, case counts, shared protocol identity, and hidden-label isolation.
+- [x] 5.2 Extend aggregate reporting to separate clean, single, and multi behavior while retaining per-type detection, localization, evidence, exact-set, and adjudication outputs; verify no composite summary-quality score is introduced.
+- [x] 5.3 Add constituent-control comparisons for all four detected-alone/detected-combined outcomes and label only detected-alone/missed-combined as a potential interaction pending adjudication; verify missed-alone/missed-combined is not attributed to interaction.
+- [x] 5.4 Document the sequential `gemma4:e4b`, temperature-zero, one-epoch command and the optional targeted sanity-run procedure; verify the full command discovers exactly eighteen cases and the documentation makes e2b, repeated epochs, and an intermediate full rerun optional.
 
 ## 6. Integrated verification and smoke execution
 
-- [ ] 6.1 Run the complete automated test suite and strict OpenSpec validation, then inspect constructed samples and scorer metadata to verify revision-1 preservation, exactly eighteen revision-2 cases, shared evaluator invariants, and complete audit details.
-- [ ] 6.2 Execute one complete sequential epoch over all eighteen unchanged revision-2 cases with `gemma4:e4b`, retain the evaluation log, and verify every case completed with its prompt, raw response, parsed response when valid, hidden labels, assignments, and component diagnostics.
-- [ ] 6.3 Adjudicate every finding, unmatched label, taxonomy disagreement, localization mismatch, and evidence mismatch; publish a case-level smoke summary that separates rubric noise, isolated detection weakness, and potential multi-mutation interaction without claiming repeatability or reliable class rates.
+- [x] 6.1 Run the complete automated test suite and strict OpenSpec validation, then inspect constructed samples and scorer metadata to verify revision-1 preservation, exactly eighteen revision-2 cases, shared evaluator invariants, and complete audit details.
+- [x] 6.2 Execute one complete sequential epoch over all eighteen unchanged revision-2 cases with `gemma4:e4b`, retain the evaluation log, and verify every case completed with its prompt, raw response, parsed response when valid, hidden labels, assignments, and component diagnostics.
+- [x] 6.3 Adjudicate every finding, unmatched label, taxonomy disagreement, localization mismatch, and evidence mismatch; publish a case-level smoke summary that separates rubric noise, isolated detection weakness, and potential multi-mutation interaction without claiming repeatability or reliable class rates.

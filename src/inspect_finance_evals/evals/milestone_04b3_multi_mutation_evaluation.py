@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
+from inspect_ai.model import GenerateConfig
+from inspect_ai.scorer import Score, Target, scorer
+from inspect_ai.solver import TaskState, generate
 
 from inspect_finance_evals.evals.milestone_04b1_source_supported_baseline_evaluation import (
     CLEAN_RESPONSE_EXAMPLE,
@@ -17,6 +21,7 @@ from inspect_finance_evals.evals.milestone_04b1_source_supported_baseline_evalua
     GENERATION_SETTINGS,
     OMISSION_RESPONSE_EXAMPLE,
     PRESENT_CLAIM_RESPONSE_EXAMPLE,
+    evaluate_evaluator_response,
 )
 from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import (
     CATEGORY_INSTRUCTIONS,
@@ -614,8 +619,17 @@ def _benchmark_sample(case: dict[str, Any]) -> Sample:
         "evaluator_protocol": EVALUATOR_PROTOCOL,
         "case_id": case["id"],
         "case_kind": case["kind"],
+        "ticker": case["ticker"],
+        "source_file": case["source_file"],
+        "fiscal_period": case["fiscal_period"],
+        "report_date": case["report_date"],
         "candidate_summary": candidate,
         "complete_transcript": transcript,
+        "available_paragraph_numbers": list(parse_transcript_paragraphs(transcript)),
+        "prompt_builder": f"{_prompt.__module__}.{_prompt.__name__}",
+        "evaluator_instructions": EVALUATOR_INSTRUCTIONS,
+        "error_taxonomy": list(ERROR_TAXONOMY),
+        "scorer_path": f"{__name__}.holistic_multi_mutation_scorer",
     }
     if case["kind"] in {"single_mutation", "multi_mutation"}:
         metadata["source_supported_partner"] = case["source_supported_partner"]
@@ -631,4 +645,201 @@ def _benchmark_sample(case: dict[str, Any]) -> Sample:
 def load_benchmark_samples() -> list[Sample]:
     """Return declared revision-2 samples in manifest order."""
     return [_benchmark_sample(case) for case in _load_manifest()["cases"]]
+
+
+def _ratio_report(numerator: int, denominator: int, formula: str) -> dict[str, Any]:
+    value, details = _ratio(numerator, denominator, formula)
+    return details | {"value": value}
+
+
+def _case_reporting(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Pool detection components without creating a composite quality score."""
+    evaluable = [
+        record for record in records if record["component_values"]["schema_valid"] == 1.0
+    ]
+    matches = sum(
+        len(record["detection_diagnostics"]["matching"]["assignments"])
+        for record in evaluable
+    )
+    predictions = sum(len(record["parsed_response"]["errors"]) for record in evaluable)
+    known = sum(len(record["known_errors"]) for record in evaluable)
+    diagnostics = [
+        diagnostic
+        for record in evaluable
+        for diagnostic in (record.get("mutation_diagnostics") or [])
+    ]
+    precision = _ratio_report(matches, predictions, "matched_predictions / all_predictions")
+    recall = _ratio_report(matches, known, "matched_known_errors / all_known_errors")
+    if isinstance(precision["value"], float) and isinstance(recall["value"], float):
+        denominator = precision["value"] + recall["value"]
+        f1: float | str = 0.0 if denominator == 0 else 2 * precision["value"] * recall["value"] / denominator
+    else:
+        f1 = NOT_APPLICABLE
+    return {
+        "case_count": len(records),
+        "schema_evaluable_case_count": len(evaluable),
+        "provisional_known_error_precision": precision,
+        "strict_error_recall": recall,
+        "f1": {"value": f1},
+        "exact_error_set_match": _ratio_report(
+            sum(record["component_values"]["exact_error_set_match"] is True for record in evaluable),
+            len(evaluable),
+            "exact_set_match_cases / schema_evaluable_cases",
+        ),
+        "mutation_claim_localization": _ratio_report(
+            sum(item["claim_localization"]["mutation_claim_localization"]["value"] is True for item in diagnostics),
+            len(diagnostics),
+            "localized_matched_findings / matched_findings",
+        ),
+        "expected_evidence_hit": _ratio_report(
+            sum(item["evidence"]["expected_evidence_agreement"]["value"] is True for item in diagnostics),
+            len(diagnostics),
+            "matched_findings_with_expected_evidence / matched_findings",
+        ),
+        "pending_adjudication": [
+            finding for record in records for finding in (record.get("pending_adjudication") or [])
+        ],
+    }
+
+
+def constituent_control_comparisons(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compare every combined label with its isolated protocol-v2 control."""
+    by_case = {record["benchmark"]["case_id"]: record for record in records}
+    comparisons = []
+    for combined in (record for record in records if record["case_kind"] == "multi_mutation"):
+        combined_matches = {
+            assignment["known_error_index"]
+            for assignment in combined.get("detection_diagnostics", {}).get("matching", {}).get("assignments", [])
+        }
+        for label_index, label in enumerate(combined["known_errors"]):
+            control = by_case.get(label["control_case_id"])
+            alone_detected = bool(
+                control
+                and control.get("detection_diagnostics", {}).get("matching", {}).get("assignments")
+            )
+            combined_detected = label_index in combined_matches
+            outcome = (
+                ("detected_alone" if alone_detected else "missed_alone")
+                + "_"
+                + ("detected_combined" if combined_detected else "missed_combined")
+            )
+            comparisons.append({
+                "multi_case_id": combined["benchmark"]["case_id"],
+                "control_case_id": label["control_case_id"],
+                "mutation_id": label["mutation_id"],
+                "detected_alone": alone_detected,
+                "detected_combined": combined_detected,
+                "outcome": outcome,
+                "potential_interaction": alone_detected and not combined_detected,
+                "interpretation": (
+                    "potential_interaction_or_salience_failure_pending_adjudication"
+                    if alone_detected and not combined_detected
+                    else "no_interaction_attribution"
+                ),
+            })
+    return comparisons
+
+
+def aggregate_benchmark_reporting(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Keep clean, single, multi, per-type, and interaction views separate."""
+    clean = [record for record in records if record["case_kind"] == "source_supported"]
+    single = [record for record in records if record["case_kind"] == "single_mutation"]
+    multi = [record for record in records if record["case_kind"] == "multi_mutation"]
+    clean_evaluable = [record for record in clean if record["component_values"]["schema_valid"] == 1.0]
+    return {
+        "clean_behavior": {
+            "case_count": len(clean),
+            "schema_evaluable_case_count": len(clean_evaluable),
+            "clean_acceptance": _ratio_report(
+                sum(record["component_values"]["clean_acceptance"] == 1.0 for record in clean_evaluable),
+                len(clean_evaluable),
+                "accepted_clean_cases / schema_evaluable_clean_cases",
+            ),
+        },
+        "single_mutation_detection": _case_reporting(single),
+        "multi_mutation_detection": _case_reporting(multi),
+        "per_error_type": {
+            error_type: _case_reporting([
+                record for record in single + multi
+                if any(label["expected_error_type"] == error_type for label in record["known_errors"])
+            ])
+            for error_type in ERROR_TAXONOMY
+        },
+        "constituent_control_comparisons": constituent_control_comparisons(records),
+    }
+
+
+@scorer(metrics={})
+def holistic_multi_mutation_scorer():
+    """Score all 18 cases through one protocol-v2 path."""
+    async def score(state: TaskState, target: Target) -> Score:
+        del target
+        metadata = state.metadata
+        paragraphs = parse_transcript_paragraphs(metadata["complete_transcript"])
+        base = evaluate_evaluator_response(state.output.completion, metadata["candidate_summary"], paragraphs)
+        known_errors = metadata.get("hidden_labels", [])
+        if base.finding_signature is None:
+            detection_values = {
+                "matched_error_count": NOT_APPLICABLE,
+                "provisional_known_error_precision": NOT_APPLICABLE,
+                "strict_error_recall": NOT_APPLICABLE,
+                "f1": NOT_APPLICABLE,
+                "exact_error_set_match": NOT_APPLICABLE,
+            }
+            detection_details: dict[str, Any] = {"status": "not_evaluable"}
+            mutation_diagnostics = None
+            pending_adjudication = None
+        else:
+            findings = base.parsed_response["errors"]
+            matching = match_known_errors(known_errors, findings, metadata["candidate_summary"])
+            detection_values = matching.values
+            detection_details = matching.details
+            mutation_diagnostics = [
+                {
+                    "known_error_index": assignment["known_error_index"],
+                    "prediction_index": assignment["prediction_index"],
+                    "claim_localization": diagnose_claim_localization(
+                        known_errors[assignment["known_error_index"]], findings[assignment["prediction_index"]], metadata["candidate_summary"]
+                    ),
+                    "evidence": diagnose_evidence(
+                        known_errors[assignment["known_error_index"]], findings[assignment["prediction_index"]], paragraphs
+                    ),
+                }
+                for assignment in matching.details["matching"]["assignments"]
+            ]
+            pending_adjudication = findings
+        component_values = base.values | detection_values
+        return Score(value=component_values, answer=state.output.completion, metadata={
+            "complete_prompt": state.input,
+            "raw_response": base.raw_response,
+            "parsed_response": base.parsed_response,
+            "benchmark": {"id": metadata["benchmark_id"], "version": metadata["benchmark_version"], "case_id": metadata["case_id"], "protocol": metadata["evaluator_protocol"]},
+            "case_kind": metadata["case_kind"],
+            "source": {key: metadata[key] for key in ("ticker", "source_file", "fiscal_period", "report_date", "available_paragraph_numbers")},
+            "candidate_summary": metadata["candidate_summary"],
+            "known_errors": known_errors,
+            "evaluator": {"model": str(state.model), "settings": GENERATION_SETTINGS, "provider_reported_model": state.output.model},
+            "response_schema": EVALUATOR_RESPONSE_SCHEMA,
+            "component_values": component_values,
+            "clean_diagnostics": base.details,
+            "detection_diagnostics": detection_details,
+            "mutation_diagnostics": mutation_diagnostics,
+            "finding_signature": base.finding_signature,
+            "pending_adjudication": pending_adjudication,
+        })
+    return score
+
+
+@task
+def holistic_multi_mutation_evaluation() -> Task:
+    """Evaluate three clean, nine single, and six multi cases together."""
+    return Task(
+        dataset=load_benchmark_samples(),
+        solver=generate(),
+        scorer=holistic_multi_mutation_scorer(),
+        config=GenerateConfig(
+            temperature=GENERATION_SETTINGS["temperature"],
+            response_schema=EVALUATOR_RESPONSE_SCHEMA,
+        ),
+    )
 
