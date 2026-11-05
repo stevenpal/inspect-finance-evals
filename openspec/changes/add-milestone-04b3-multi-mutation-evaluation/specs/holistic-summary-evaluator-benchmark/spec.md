@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Focused holistic evaluator instructions
-The evaluator input SHALL include focused category definitions, operational definitions for the fixed error taxonomy, classification precedence, an explicit output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit.
+The evaluator input SHALL include focused category definitions, operational definitions for the allowed error types, classification precedence, an explicit output contract with representative JSON examples, and instructions to inspect every factual claim and required category. It SHALL omit unrelated summary-generation constraints such as the candidate JSON Schema and word limit.
 
 #### Scenario: Source-supported baseline is evaluated
 - **WHEN** the evaluator prompt is assembled for a benchmark case
@@ -16,7 +16,7 @@ The evaluator SHALL classify each distinct alleged defect as exactly one of `mat
 - **WHEN** the evaluator selects `material_omission`
 - **THEN** it means absent content causes the named category to fail its visible minimum requirement
 - **WHEN** the evaluator selects `incorrect_numeric_value`
-- **THEN** it means a stated amount, percentage, date, period, or other quantitative value conflicts with the transcript
+- **THEN** it means a stated amount, percentage, date, period, or other quantitative value conflicts with the transcript for the correctly identified company, product, service, or segment
 - **WHEN** the evaluator selects `wrong_product_or_segment`
 - **THEN** it means a result or attribute is assigned to the wrong product, service, or business segment
 - **WHEN** the evaluator selects `wrong_company`
@@ -38,7 +38,15 @@ The evaluator SHALL classify each distinct alleged defect as exactly one of `mat
 
 #### Scenario: Attribution-specific type takes precedence
 - **WHEN** a claim assigns a fact to the wrong company, product, service, or business segment
-- **THEN** the evaluator uses `wrong_company` or `wrong_product_or_segment` rather than a generic unsupported or relationship classification
+- **THEN** the evaluator uses `wrong_company` or `wrong_product_or_segment` rather than `incorrect_numeric_value` or a generic unsupported or relationship classification
+
+#### Scenario: Product values are swapped
+- **WHEN** a candidate assigns one product's or segment's transcript-supported quantitative value to a different product or segment
+- **THEN** the evaluator uses `wrong_product_or_segment` because the value is supported but its product or segment attribution is wrong
+
+#### Scenario: Correctly attributed numeric value conflicts
+- **WHEN** a candidate identifies the correct company, product, service, or segment but states a quantitative value that conflicts with the transcript
+- **THEN** the evaluator uses `incorrect_numeric_value`
 
 #### Scenario: Actual-versus-guidance type takes precedence
 - **WHEN** a historical result is presented as guidance or guidance is presented as achieved

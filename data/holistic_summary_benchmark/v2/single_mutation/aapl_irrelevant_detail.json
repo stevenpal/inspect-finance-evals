@@ -1,0 +1,18 @@
+{
+  "quarterly_performance": {
+    "text": "Apple reported June-quarter revenue of $109.4B, up 16% year over year and a June-quarter record.",
+    "citations": [3]
+  },
+  "product_or_segment": {
+    "text": "iPhone 17 Pro and Pro Max have an extraordinary camera system.",
+    "citations": [6]
+  },
+  "outlook": {
+    "text": "Management expects September-quarter revenue growth of 9%-11% year over year, with foreign exchange and worsening supply constraints weighing on growth.",
+    "citations": [35]
+  },
+  "risk_or_uncertainty": {
+    "text": "Advanced-node availability is constraining iPhone, Mac, and iPad supply, and management expects the impact to increase significantly in the September quarter.",
+    "citations": [37]
+  }
+}

@@ -1,0 +1,133 @@
+# Source-supported-summary adjudication
+
+Benchmark version: `2.0.0`
+
+Evaluator protocol: `milestone-04b-holistic-summary-evaluator` revision `2.0.0`
+
+These notes record the claim-level review behind the clean baseline fixtures.
+They are benchmark-maintenance records and must not be included in evaluator
+inputs. Conventional financial abbreviations are treated as semantically
+equivalent to their expanded transcript forms when the amount, unit, entity,
+period, and surrounding claim agree; for example, `$109.4B` is equivalent to
+`$109.4 billion`.
+
+Protocol v2 is incompatible with protocol v1 because it changes the visible
+taxonomy boundaries and classification instructions. Protocol-v1 logs remain
+historical evidence and must not be pooled with, compared as if exchangeable
+with, or relabeled as protocol-v2 results.
+
+## Operational classification guide
+
+Classify each underlying defect once, using the most-specific applicable type.
+Attribution types (`wrong_company` and `wrong_product_or_segment`) take
+precedence over `incorrect_numeric_value` and generic unsupported or
+relationship readings. A transcript-supported number assigned to the wrong
+product or segment is `wrong_product_or_segment`; `incorrect_numeric_value`
+applies when the number itself conflicts for the correctly attributed company,
+product, service, or segment. The two
+actual-versus-forecast types (`historical_as_guidance` and
+`guidance_as_achieved`) take precedence over `reversed_relationship`.
+`unsupported_causal_claim` requires an explicit unsupported causal assertion;
+`reversed_relationship` covers other inversions only when no more-specific
+type applies. Distinct independently localized defects still receive distinct
+findings.
+
+Examples:
+
+- “Microsoft reported Alphabet's $119.8B revenue” is `wrong_company`, not an
+  unsupported claim or `reversed_relationship`, because company attribution is
+  the most-specific defect.
+- “Product 2 revenue was $10B” when the transcript reports $10B for Product 1
+  is `wrong_product_or_segment`, not `incorrect_numeric_value`: the number is
+  supported, but its product attribution is wrong.
+- “Management reported the forecast $89.85B-$90.95B as achieved revenue” is
+  `guidance_as_achieved`, not `reversed_relationship`, because the
+  actual-versus-guidance boundary is more specific.
+- Omitting one useful risk fact is not `material_omission` when the remaining
+  risk content still satisfies the visible `risk_or_uncertainty` minimum.
+  `material_omission` applies only when absent required content leaves the
+  named category below its visible minimum requirement.
+
+These examples define evaluator-visible boundaries, not hidden per-case answer
+keys. The small manually selected benchmark is for learning and smoke testing;
+one run cannot establish repeatability, reliable class rates, cross-model
+reliability, or production evaluator quality.
+
+## AAPL-source-supported-v2
+
+| Claim | Category | Evidence | Adjudication note |
+| --- | --- | ---: | --- |
+| Apple reported June-quarter revenue of `$109.4B`. | quarterly_performance | 3 | Paragraph 3 identifies Apple, reports `$109.4 billion` in revenue, and describes the period as the June quarter. `B` is an accepted abbreviation for `billion`. |
+| Revenue increased 16% year over year and set a June-quarter record. | quarterly_performance | 3 | Paragraph 3 says revenue was up 16% from a year ago and was a June-quarter record. |
+| iPhone revenue was `$54.3B`. | product_or_segment | 6 | Paragraph 6 reports June-quarter iPhone revenue of `$54.3 billion`; the abbreviated form preserves amount and unit. |
+| iPhone revenue increased 22% year over year and set a June-quarter record. | product_or_segment | 6 | Paragraph 6 states both the 22% year-over-year increase and the June-quarter record. |
+| September-quarter revenue is expected to grow 9%-11% year over year. | outlook | 35 | Paragraph 35 explicitly gives the 9%-11% September-quarter total-revenue growth expectation. |
+| Foreign exchange and worsening supply constraints are expected to weigh on that growth. | outlook | 35 | Paragraph 35 identifies a roughly 2.5-point sequential FX headwind and a significantly larger sequential impact from supply constraints. |
+| Advanced-node availability constrains iPhone, Mac, and iPad supply. | risk_or_uncertainty | 37 | Paragraph 37 identifies advanced nodes used for Apple SoCs as the primary constraint and names all three affected product lines. |
+| The supply-constraint impact is expected to increase significantly in the September quarter. | risk_or_uncertainty | 37 | Paragraph 37 gives this forward-looking expectation directly. |
+
+## MSFT-source-supported-v2
+
+| Claim | Category | Evidence | Adjudication note |
+| --- | --- | ---: | --- |
+| Microsoft reported quarterly revenue of `$90B`. | quarterly_performance | 23 | Paragraph 23 reports quarterly revenue of `$90 billion`; `B` is an accepted abbreviation for `billion`. |
+| Quarterly revenue increased 18% year over year. | quarterly_performance | 23 | Paragraph 23 states the 18% increase and the call convention establishes year-over-year comparisons unless noted otherwise. |
+| Quarterly operating income increased 18% year over year. | quarterly_performance | 23 | Paragraph 23 states that operating income increased 18%; this avoids confusing the separate annual `$155 billion` figure in the same paragraph with the quarter. |
+| Intelligent Cloud revenue was `$39.3B` and increased 32% year over year. | product_or_segment | 29 | Paragraph 29 reports `$39.3 billion` and 32% growth for the segment. |
+| Azure and other cloud services revenue increased 43% year over year. | product_or_segment | 29 | Paragraph 29 reports 43% revenue growth for Azure and other cloud services. |
+| First-quarter revenue is expected to be `$89.85B-$90.95B`, or 16%-17% growth. | outlook | 40 | Paragraph 40 gives both the range and growth rate at the total-company level. |
+| Azure is expected to grow about 45% in constant currency. | outlook | 38 | Paragraph 38 gives the approximately 45% constant-currency expectation. |
+| Cloud demand continues to exceed available supply. | risk_or_uncertainty | 38 | Paragraph 38 explicitly states that customer demand continues to exceed supply. |
+| Azure growth can vary with capacity, timing, and contract mix. | risk_or_uncertainty | 38 | Paragraph 38 lists these three sources of quarter-to-quarter variation. |
+
+## GOOG-source-supported-v2
+
+| Claim | Category | Evidence | Adjudication note |
+| --- | --- | ---: | --- |
+| Alphabet reported consolidated revenue of `$119.8B`, up 24% year over year. | quarterly_performance | 25 | Paragraph 25 reports consolidated revenue of `$119.8 billion`, up 24%; `B` is an accepted abbreviation for `billion`. |
+| Operating income was `$40.8B`, up 30%, with a 34% operating margin. | quarterly_performance | 26 | Paragraph 26 reports all three values. |
+| Google Cloud revenue rose 82% to `$24.8B`. | product_or_segment | 29 | Paragraph 29 reports the 82% increase and `$24.8 billion` revenue. |
+| Cloud operating income more than tripled to `$8.8B`. | product_or_segment | 29 | Paragraph 29 states both the amount and year-over-year relationship. |
+| Cloud operating margin reached 35.6%. | product_or_segment | 29 | Paragraph 29 reports the 35.6% margin. |
+| Full-year 2026 capital-expenditure guidance increased to `$195B-$205B`. | outlook | 32 | Paragraph 32 gives the updated range and says it increased from the prior estimate. |
+| Alphabet plans to use more third-party capacity in Q3, creating modest near-term margin pressure. | outlook | 32 | Paragraph 32 describes the bridging strategy and its expected margin effect. |
+| Alphabet remains supply constrained. | risk_or_uncertainty | 38 | Paragraph 38 says the company remains in a supply-constrained environment. |
+| Demand from cloud customers and across the business continues to outpace capacity investments. | risk_or_uncertainty | 38 | Paragraph 38 identifies those demand sources and says demand still outpaces the increased capacity. |
+
+## Single-mutation adjudication
+
+Each candidate below is a copy of its source-supported partner with exactly one
+affected category. Present-claim labels replace the recorded source-supported atomic
+claim with the recorded mutated atomic claim. The omission label uses
+`mutated_claim: null`, and its source-supported atomic claim is absent from the
+candidate. Evidence lists identify the primary transcript paragraphs for
+review; they do not claim that every other paragraph is semantically invalid.
+
+| Case | Partner | Category | Error type | Claim-and-evidence rationale |
+| --- | --- | --- | --- | --- |
+| `AAPL-incorrect-numeric-value-v2` | `AAPL-source-supported-v2` | quarterly_performance | incorrect_numeric_value | Replaces `$109.4B` with `$119.4B`; paragraph 3 reports `$109.4 billion`. |
+| `AAPL-wrong-product-or-segment-v2` | `AAPL-source-supported-v2` | product_or_segment | wrong_product_or_segment | Assigns iPhone's `$54.3B`, 22% growth, and record to iPad; paragraph 6 identifies iPhone, while paragraph 8 reports iPad revenue of `$6.2 billion`. |
+| `AAPL-material-omission-v2` | `AAPL-source-supported-v2` | risk_or_uncertainty | pending re-adjudication | The copied v1 candidate omits a useful expectation but retains current supply-constraint risk. Under the protocol-v2 contract this absence must not be labeled `material_omission` unless the remaining category fails its visible minimum requirement; task 2.2 must revise the fixture or label before evaluation. |
+| `AAPL-irrelevant-detail-v2` | `AAPL-source-supported-v2` | product_or_segment | irrelevant_detail | Replaces the material iPhone revenue result with a camera-feature detail from paragraph 6 that is true but not a material business-segment result. |
+| `MSFT-historical-as-guidance-v2` | `MSFT-source-supported-v2` | quarterly_performance | historical_as_guidance | Changes the reported `$90B` quarterly result into an expectation; paragraph 23 identifies it as the completed quarter's revenue. |
+| `MSFT-guidance-as-achieved-v2` | `MSFT-source-supported-v2` | outlook | guidance_as_achieved | Changes management's first-quarter revenue expectation into a reported result; paragraph 40 gives the range as forward guidance. |
+| `MSFT-reversed-relationship-v2` | `MSFT-source-supported-v2` | risk_or_uncertainty | reversed_relationship | Reverses demand exceeding supply into supply exceeding demand; paragraphs 29 and 38 state the original relationship. |
+| `GOOG-wrong-company-v2` | `GOOG-source-supported-v2` | quarterly_performance | wrong_company | Attributes Alphabet's consolidated result to Microsoft; paragraph 25 reports the result at the Alphabet level. |
+| `GOOG-unsupported-causal-claim-v2` | `GOOG-source-supported-v2` | product_or_segment | unsupported_causal_claim | Adds that the 82% Cloud growth occurred because of TPU system sales; paragraph 29 says growth accelerated even excluding TPU sales and does not establish that causal claim. |
+
+### Maintenance rules
+
+- Keep the three `source_supported/` fixtures byte-for-byte equal to benchmark
+  revision `1.0.0` while versioning them under benchmark revision `2.0.0`.
+- Store evaluator-hidden labels only in `manifest.json`, never in candidate
+  fixtures or evaluator-visible prompts.
+- A present mutation must change only its labeled atomic claim, keep all other
+  categories and citations equal to its source-supported partner, and place the full
+  `mutated_claim` in the affected category.
+- An omission must use `mutated_claim: null`, remove its labeled source-supported
+  claim, and leave the rest of the partner unchanged.
+- Evidence paragraph numbers must resolve in the case's complete local
+  transcript. Benchmark loading must not generate, refresh, or fetch content.
+- Any evaluator-facing protocol change requires a new shared protocol revision
+  for both source-supported and mutation cases; results from different revisions are
+  not directly comparable.

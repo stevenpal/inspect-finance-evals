@@ -36,7 +36,7 @@ This permits the ambiguous omission case and any other label not entailed by the
 
 Keep the existing nine response values and schema shape. Expand the prompt with operational boundaries and a most-specific-type rule:
 
-1. Wrong company and wrong product/segment take precedence for attribution defects.
+1. Wrong company and wrong product/segment take precedence for attribution defects, including when a transcript-supported quantitative value is assigned to the wrong product or segment; incorrect numeric value applies when the value itself conflicts for the correctly attributed entity.
 2. Historical-as-guidance and guidance-as-achieved take precedence for actual-versus-forecast defects.
 3. Unsupported causal claim applies only to an explicit unsupported causal assertion.
 4. Reversed relationship covers other inverted relations when no more specific type applies.

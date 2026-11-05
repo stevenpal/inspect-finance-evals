@@ -2,10 +2,10 @@
 
 ## 1. Protocol-v2 rubric and version boundary
 
-- [ ] 1.1 Add focused evaluator-contract tests for the operational taxonomy, most-specific classification precedence, one classification per underlying defect, and contract-relative omission instructions; verify the tests fail against protocol v1 before implementing the new prompt.
-- [ ] 1.2 Introduce benchmark revision 2 and evaluator protocol revision 2 while preserving the three source-supported fixture files byte-for-byte and retaining revision-1 benchmark code and logs; verify version and digest tests distinguish the two revisions.
-- [ ] 1.3 Implement the repaired evaluator-facing rubric without changing the locked response fields or enum values; verify prompt snapshots contain all precedence and omission boundaries and expose no hidden labels.
-- [ ] 1.4 Update evaluator and adjudication documentation to explain the operational boundaries, protocol incompatibility, and learning-oriented limitations; verify documented examples select the most-specific type and do not treat optional useful facts as omissions.
+- [x] 1.1 Add focused evaluator-contract tests for the operational taxonomy, product/segment attribution precedence over numeric mismatch, other most-specific classification precedence, one classification per underlying defect, and contract-relative omission instructions; verify the tests fail against protocol v1 before implementing the new prompt.
+- [x] 1.2 Introduce benchmark revision 2 and evaluator protocol revision 2 while preserving the three source-supported fixture files byte-for-byte and retaining revision-1 benchmark code and logs; verify version and digest tests distinguish the two revisions.
+- [x] 1.3 Implement the repaired evaluator-facing rubric without changing the locked response fields or enum values; verify prompt snapshots use the allowed-error-types heading, contain the product/segment-versus-numeric boundary plus all other precedence and omission boundaries, and expose no hidden labels.
+- [x] 1.4 Update evaluator and adjudication documentation to explain the operational boundaries, protocol incompatibility, and learning-oriented limitations; verify documented examples select the most-specific type and do not treat optional useful facts as omissions.
 
 ## 2. Re-adjudicated single-mutation controls
 

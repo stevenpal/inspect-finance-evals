@@ -450,6 +450,39 @@ only a smoke test: one example per class and one epoch do not establish
 repeatability, per-class reliability, cross-model reliability, or general
 evaluator quality.
 
+## Milestone 4B.3: protocol-v2 evaluator rubric
+
+Benchmark revision `2.0.0` uses evaluator protocol
+`milestone-04b-holistic-summary-evaluator` revision `2.0.0`. It preserves the
+three source-supported fixture files byte-for-byte, but protocol-v1 logs remain
+historical evidence: the revised visible rubric makes protocol v1 and protocol
+v2 results incompatible, so do not pool them or present them as directly
+comparable.
+
+Protocol v2 requires one most-specific classification per underlying defect
+while allowing separate findings for distinct defects. Wrong-company and
+wrong-product-or-segment attribution types take precedence over
+incorrect-numeric-value and generic unsupported or relationship
+classifications. A transcript-supported Product 1 value assigned to Product 2
+is `wrong_product_or_segment`; `incorrect_numeric_value` applies when the value
+itself conflicts for the correctly attributed entity. Historical-as-guidance and
+guidance-as-achieved take precedence over reversed-relationship readings.
+Unsupported-causal-claim requires an explicit causal assertion, and
+reversed-relationship is the fallback for other inversions when no more
+specific type applies.
+
+For example, attributing Alphabet's revenue to Microsoft is `wrong_company`,
+not a generic unsupported claim. Presenting a forecast as an achieved result is
+`guidance_as_achieved`, not `reversed_relationship`. An omitted useful fact is
+not `material_omission`: the omission qualifies only when the remaining named
+category fails its evaluator-visible minimum requirement.
+
+The benchmark is a small, purposeful learning exercise. A single smoke epoch
+does not establish repeatability, reliable per-class rates, cross-model
+reliability, production fitness, or causal interaction effects. Retain raw
+responses and component diagnostics for human adjudication rather than
+collapsing them into a composite summary-quality score.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
