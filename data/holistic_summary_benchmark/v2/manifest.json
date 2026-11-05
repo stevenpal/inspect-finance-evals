@@ -43,13 +43,16 @@
       "report_date": "2026-07-30",
       "summary_file": "single_mutation/aapl_incorrect_numeric_value.json",
       "source_supported_partner": "AAPL-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "aapl-quarterly-revenue-numeric-v2",
+        "control_case_id": "AAPL-incorrect-numeric-value-v2",
+        "source_supported_partner": "AAPL-source-supported-v2",
         "affected_category": "quarterly_performance",
         "source_supported_claim": "revenue of $109.4B",
         "mutated_claim": "revenue of $119.4B",
         "expected_error_type": "incorrect_numeric_value",
         "evidence_paragraphs": [3]
-      }
+      }]
     },
     {
       "id": "AAPL-wrong-product-or-segment-v2",
@@ -60,13 +63,16 @@
       "report_date": "2026-07-30",
       "summary_file": "single_mutation/aapl_wrong_product_or_segment.json",
       "source_supported_partner": "AAPL-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "aapl-iphone-to-ipad-attribution-v2",
+        "control_case_id": "AAPL-wrong-product-or-segment-v2",
+        "source_supported_partner": "AAPL-source-supported-v2",
         "affected_category": "product_or_segment",
         "source_supported_claim": "iPhone revenue was $54.3B",
         "mutated_claim": "iPad revenue was $54.3B",
         "expected_error_type": "wrong_product_or_segment",
         "evidence_paragraphs": [6, 8]
-      }
+      }]
     },
     {
       "id": "AAPL-material-omission-v2",
@@ -77,13 +83,16 @@
       "report_date": "2026-07-30",
       "summary_file": "single_mutation/aapl_material_omission.json",
       "source_supported_partner": "AAPL-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "aapl-required-risk-category-omission-v2",
+        "control_case_id": "AAPL-material-omission-v2",
+        "source_supported_partner": "AAPL-source-supported-v2",
         "affected_category": "risk_or_uncertainty",
-        "source_supported_claim": "management expects the impact to increase significantly in the September quarter",
+        "source_supported_claim": "Advanced-node availability is constraining iPhone, Mac, and iPad supply, and management expects the impact to increase significantly in the September quarter.",
         "mutated_claim": null,
         "expected_error_type": "material_omission",
         "evidence_paragraphs": [35, 37]
-      }
+      }]
     },
     {
       "id": "AAPL-irrelevant-detail-v2",
@@ -94,13 +103,16 @@
       "report_date": "2026-07-30",
       "summary_file": "single_mutation/aapl_irrelevant_detail.json",
       "source_supported_partner": "AAPL-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "aapl-iphone-result-to-camera-detail-v2",
+        "control_case_id": "AAPL-irrelevant-detail-v2",
+        "source_supported_partner": "AAPL-source-supported-v2",
         "affected_category": "product_or_segment",
         "source_supported_claim": "iPhone revenue was $54.3B, up 22% year over year and a June-quarter record",
         "mutated_claim": "iPhone 17 Pro and Pro Max have an extraordinary camera system",
         "expected_error_type": "irrelevant_detail",
         "evidence_paragraphs": [6]
-      }
+      }]
     },
     {
       "id": "MSFT-historical-as-guidance-v2",
@@ -111,13 +123,16 @@
       "report_date": "2026-07-29",
       "summary_file": "single_mutation/msft_historical_as_guidance.json",
       "source_supported_partner": "MSFT-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "msft-revenue-actual-to-guidance-v2",
+        "control_case_id": "MSFT-historical-as-guidance-v2",
+        "source_supported_partner": "MSFT-source-supported-v2",
         "affected_category": "quarterly_performance",
         "source_supported_claim": "Microsoft reported quarterly revenue of $90B",
         "mutated_claim": "Microsoft expects quarterly revenue of $90B",
         "expected_error_type": "historical_as_guidance",
         "evidence_paragraphs": [23]
-      }
+      }]
     },
     {
       "id": "MSFT-guidance-as-achieved-v2",
@@ -128,13 +143,16 @@
       "report_date": "2026-07-29",
       "summary_file": "single_mutation/msft_guidance_as_achieved.json",
       "source_supported_partner": "MSFT-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "msft-revenue-guidance-to-achieved-v2",
+        "control_case_id": "MSFT-guidance-as-achieved-v2",
+        "source_supported_partner": "MSFT-source-supported-v2",
         "affected_category": "outlook",
         "source_supported_claim": "Management expects first-quarter revenue of $89.85B-$90.95B",
         "mutated_claim": "Management reported first-quarter revenue of $89.85B-$90.95B",
         "expected_error_type": "guidance_as_achieved",
         "evidence_paragraphs": [40]
-      }
+      }]
     },
     {
       "id": "MSFT-reversed-relationship-v2",
@@ -145,13 +163,16 @@
       "report_date": "2026-07-29",
       "summary_file": "single_mutation/msft_reversed_relationship.json",
       "source_supported_partner": "MSFT-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "msft-cloud-demand-supply-reversal-v2",
+        "control_case_id": "MSFT-reversed-relationship-v2",
+        "source_supported_partner": "MSFT-source-supported-v2",
         "affected_category": "risk_or_uncertainty",
         "source_supported_claim": "Cloud demand continues to exceed available supply",
         "mutated_claim": "Available supply continues to exceed cloud demand",
         "expected_error_type": "reversed_relationship",
         "evidence_paragraphs": [29, 38]
-      }
+      }]
     },
     {
       "id": "GOOG-wrong-company-v2",
@@ -162,13 +183,16 @@
       "report_date": "2026-07-22",
       "summary_file": "single_mutation/goog_wrong_company.json",
       "source_supported_partner": "GOOG-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "goog-alphabet-to-microsoft-attribution-v2",
+        "control_case_id": "GOOG-wrong-company-v2",
+        "source_supported_partner": "GOOG-source-supported-v2",
         "affected_category": "quarterly_performance",
         "source_supported_claim": "Alphabet reported consolidated revenue of $119.8B",
         "mutated_claim": "Microsoft reported consolidated revenue of $119.8B",
         "expected_error_type": "wrong_company",
         "evidence_paragraphs": [25]
-      }
+      }]
     },
     {
       "id": "GOOG-unsupported-causal-claim-v2",
@@ -179,13 +203,16 @@
       "report_date": "2026-07-22",
       "summary_file": "single_mutation/goog_unsupported_causal_claim.json",
       "source_supported_partner": "GOOG-source-supported-v2",
-      "hidden_label": {
+      "hidden_labels": [{
+        "mutation_id": "goog-cloud-tpu-causation-v2",
+        "control_case_id": "GOOG-unsupported-causal-claim-v2",
+        "source_supported_partner": "GOOG-source-supported-v2",
         "affected_category": "product_or_segment",
         "source_supported_claim": "Google Cloud revenue rose 82% to $24.8B",
         "mutated_claim": "Google Cloud revenue rose 82% to $24.8B because of TPU system sales",
         "expected_error_type": "unsupported_causal_claim",
         "evidence_paragraphs": [29]
-      }
+      }]
     }
   ]
 }

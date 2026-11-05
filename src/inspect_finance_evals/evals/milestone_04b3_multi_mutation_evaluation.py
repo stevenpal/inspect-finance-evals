@@ -1,8 +1,11 @@
 """Protocol-v2 holistic evaluator benchmark for milestone 4B.3."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from typing import Any
+
+from inspect_ai.dataset import Sample
 
 from inspect_finance_evals.evals.milestone_04b1_source_supported_baseline_evaluation import (
     CLEAN_RESPONSE_EXAMPLE,
@@ -18,6 +21,9 @@ from inspect_finance_evals.evals.milestone_04b1_source_supported_baseline_evalua
 from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import (
     CATEGORY_INSTRUCTIONS,
     CATEGORY_KEYS,
+    DATA_DIR,
+    TRANSCRIPTS,
+    parse_transcript_paragraphs,
 )
 
 
@@ -33,6 +39,16 @@ BENCHMARK_VERSION = "2.0.0"
 EVALUATOR_PROTOCOL = {
     "id": "milestone-04b-holistic-summary-evaluator",
     "revision": "2.0.0",
+}
+HIDDEN_LABEL_FIELDS = {
+    "mutation_id",
+    "control_case_id",
+    "source_supported_partner",
+    "affected_category",
+    "source_supported_claim",
+    "mutated_claim",
+    "expected_error_type",
+    "evidence_paragraphs",
 }
 
 ERROR_TAXONOMY_DEFINITIONS = {
@@ -125,4 +141,128 @@ One alleged material omission:
 
 ### Complete Paragraph-Numbered Transcript
 {transcript}"""
+
+
+def _load_manifest() -> dict[str, Any]:
+    """Load and validate the frozen revision-2 benchmark without network access."""
+    manifest = json.loads(BENCHMARK_MANIFEST_PATH.read_text(encoding="utf-8"))
+    if manifest.get("benchmark_id") != BENCHMARK_ID:
+        raise ValueError("unexpected holistic-summary benchmark id")
+    if manifest.get("benchmark_version") != BENCHMARK_VERSION:
+        raise ValueError("unexpected holistic-summary benchmark version")
+    if manifest.get("evaluator_protocol") != EVALUATOR_PROTOCOL:
+        raise ValueError("unexpected holistic-summary evaluator protocol")
+
+    cases = manifest.get("cases")
+    if not isinstance(cases, list):
+        raise ValueError("benchmark cases must be a list")
+    cases_by_id = {case["id"]: case for case in cases}
+    if len(cases_by_id) != len(cases):
+        raise ValueError("benchmark case ids must be unique")
+    source_ids = {
+        case["id"] for case in cases if case.get("kind") == "source_supported"
+    }
+    mutation_ids: set[str] = set()
+
+    for case in cases:
+        case_id = case["id"]
+        labels = case.get("hidden_labels")
+        if case.get("kind") == "source_supported":
+            if labels is not None or "source_supported_partner" in case:
+                raise ValueError(f"{case_id}: source-supported cases must be unlabeled")
+            continue
+        if case.get("kind") != "single_mutation":
+            continue
+        if not isinstance(labels, list) or len(labels) != 1:
+            raise ValueError(f"{case_id}: single-mutation case must have one hidden label")
+        label = labels[0]
+        if set(label) != HIDDEN_LABEL_FIELDS:
+            raise ValueError(f"{case_id}: hidden label fields do not match the contract")
+        mutation_id = label["mutation_id"]
+        if not isinstance(mutation_id, str) or not mutation_id:
+            raise ValueError(f"{case_id}: mutation identity must be non-empty")
+        if mutation_id in mutation_ids:
+            raise ValueError(f"{case_id}: duplicate mutation identity {mutation_id}")
+        mutation_ids.add(mutation_id)
+        partner_id = case.get("source_supported_partner")
+        if partner_id not in source_ids or label["source_supported_partner"] != partner_id:
+            raise ValueError(f"{case_id}: invalid source-supported partner")
+        if label["control_case_id"] != case_id:
+            raise ValueError(f"{case_id}: single mutation must link to itself as its control")
+        category = label["affected_category"]
+        if category not in CATEGORY_INSTRUCTIONS:
+            raise ValueError(f"{case_id}: unknown affected category {category}")
+        if label["expected_error_type"] not in ERROR_TAXONOMY:
+            raise ValueError(f"{case_id}: unknown expected error type")
+
+        transcript_info = TRANSCRIPTS.get(case["ticker"])
+        if transcript_info is None or transcript_info["path"] != case["source_file"]:
+            raise ValueError(f"{case_id}: unexpected source identity")
+        paragraphs = parse_transcript_paragraphs(
+            (DATA_DIR / case["source_file"]).read_text(encoding="utf-8")
+        )
+        evidence = label["evidence_paragraphs"]
+        if not evidence or len(evidence) != len(set(evidence)):
+            raise ValueError(f"{case_id}: evidence must be non-empty and unique")
+        if any(paragraph not in paragraphs for paragraph in evidence):
+            raise ValueError(f"{case_id}: evidence paragraph is unavailable")
+
+        partner = cases_by_id[partner_id]
+        baseline = json.loads(
+            (BENCHMARK_DIR / partner["summary_file"]).read_text(encoding="utf-8")
+        )
+        candidate = json.loads(
+            (BENCHMARK_DIR / case["summary_file"]).read_text(encoding="utf-8")
+        )
+        source_claim = label["source_supported_claim"]
+        if source_claim not in baseline[category]["text"]:
+            raise ValueError(f"{case_id}: source-supported claim is not in its category")
+        expected = deepcopy(baseline)
+        mutated_claim = label["mutated_claim"]
+        if mutated_claim is None:
+            if label["expected_error_type"] != "material_omission":
+                raise ValueError(f"{case_id}: null mutation must be material omission")
+            expected.pop(category)
+            if category in candidate:
+                raise ValueError(f"{case_id}: omitted required category is still present")
+        else:
+            expected[category]["text"] = baseline[category]["text"].replace(
+                source_claim, mutated_claim
+            )
+            if mutated_claim not in candidate.get(category, {}).get("text", ""):
+                raise ValueError(f"{case_id}: mutated claim is absent from candidate")
+        if candidate != expected:
+            raise ValueError(f"{case_id}: candidate contains changes outside its label")
+    return manifest
+
+
+def _benchmark_sample(case: dict[str, Any]) -> Sample:
+    """Construct one evaluator sample while keeping labels out of input and target."""
+    transcript = (DATA_DIR / case["source_file"]).read_text(encoding="utf-8")
+    candidate = json.loads(
+        (BENCHMARK_DIR / case["summary_file"]).read_text(encoding="utf-8")
+    )
+    metadata: dict[str, Any] = {
+        "benchmark_id": BENCHMARK_ID,
+        "benchmark_version": BENCHMARK_VERSION,
+        "evaluator_protocol": EVALUATOR_PROTOCOL,
+        "case_id": case["id"],
+        "case_kind": case["kind"],
+        "candidate_summary": candidate,
+        "complete_transcript": transcript,
+    }
+    if case["kind"] == "single_mutation":
+        metadata["source_supported_partner"] = case["source_supported_partner"]
+        metadata["hidden_labels"] = case["hidden_labels"]
+    return Sample(
+        id=case["id"],
+        input=_prompt(candidate, transcript),
+        target="",
+        metadata=metadata,
+    )
+
+
+def load_benchmark_samples() -> list[Sample]:
+    """Return declared revision-2 samples in manifest order."""
+    return [_benchmark_sample(case) for case in _load_manifest()["cases"]]
 

@@ -9,9 +9,9 @@
 
 ## 2. Re-adjudicated single-mutation controls
 
-- [ ] 2.1 Normalize revision-2 mutation metadata to ordered `hidden_labels` with stable mutation identities and control links while leaving source-supported cases unlabeled; verify loader and manifest tests enforce one label for every single-mutation case.
-- [ ] 2.2 Review all nine existing single mutations against the visible category contract and protocol-v2 rubric, revise any ambiguous fixture or label including the omission case, and record each adjudication rationale; verify every type still has exactly one natural isolated control and every fixture differs from its baseline only by the labeled mutation.
-- [ ] 2.3 Extend offline validation for mutation identities, source-supported partners, category requirements, claim presence or absence, evidence availability, and evaluator-input secrecy; verify all nine revision-2 controls load with network access disabled and no hidden field appears in prompts or targets.
+- [x] 2.1 Normalize revision-2 mutation metadata to ordered `hidden_labels` with stable mutation identities and control links while leaving source-supported cases unlabeled; verify loader and manifest tests enforce one label for every single-mutation case.
+- [x] 2.2 Review all nine existing single mutations against the visible category contract and protocol-v2 rubric, revise any ambiguous fixture or label including the omission case, and record each adjudication rationale; verify every type still has exactly one natural isolated control and every fixture differs from its baseline only by the labeled mutation.
+- [x] 2.3 Extend offline validation for mutation identities, source-supported partners, category requirements, claim presence or absence, evidence availability, and evaluator-input secrecy; verify all nine revision-2 controls load with network access disabled and no hidden field appears in prompts or targets.
 
 ## 3. Purposeful multi-mutation fixtures
 

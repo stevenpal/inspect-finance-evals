@@ -96,18 +96,21 @@ reliability, or production evaluator quality.
 
 ## Single-mutation adjudication
 
-Each candidate below is a copy of its source-supported partner with exactly one
-affected category. Present-claim labels replace the recorded source-supported atomic
-claim with the recorded mutated atomic claim. The omission label uses
-`mutated_claim: null`, and its source-supported atomic claim is absent from the
-candidate. Evidence lists identify the primary transcript paragraphs for
-review; they do not claim that every other paragraph is semantically invalid.
+Each candidate below is derived from its source-supported partner with exactly
+one stable, manifest-recorded mutation identity. Present-claim labels replace
+the recorded source-supported atomic claim with the recorded mutated atomic
+claim. The omission label uses `mutated_claim: null` and removes the required
+category whose source-supported content is the recorded atomic claim. Evidence
+lists identify the primary transcript paragraphs for review; they do not claim
+that every other paragraph is semantically invalid. Each single-mutation case
+is its own isolated control; its `control_case_id` is reused by future combined
+cases containing the same mutation identity.
 
 | Case | Partner | Category | Error type | Claim-and-evidence rationale |
 | --- | --- | --- | --- | --- |
 | `AAPL-incorrect-numeric-value-v2` | `AAPL-source-supported-v2` | quarterly_performance | incorrect_numeric_value | Replaces `$109.4B` with `$119.4B`; paragraph 3 reports `$109.4 billion`. |
 | `AAPL-wrong-product-or-segment-v2` | `AAPL-source-supported-v2` | product_or_segment | wrong_product_or_segment | Assigns iPhone's `$54.3B`, 22% growth, and record to iPad; paragraph 6 identifies iPhone, while paragraph 8 reports iPad revenue of `$6.2 billion`. |
-| `AAPL-material-omission-v2` | `AAPL-source-supported-v2` | risk_or_uncertainty | pending re-adjudication | The copied v1 candidate omits a useful expectation but retains current supply-constraint risk. Under the protocol-v2 contract this absence must not be labeled `material_omission` unless the remaining category fails its visible minimum requirement; task 2.2 must revise the fixture or label before evaluation. |
+| `AAPL-material-omission-v2` | `AAPL-source-supported-v2` | risk_or_uncertainty | material_omission | Removes the complete required `risk_or_uncertainty` category, including the source-supported advanced-node supply constraint and its expected September-quarter impact. The visible contract requires one material risk, constraint, or uncertainty, so the candidate now fails that minimum; paragraphs 35 and 37 support the omitted constraint and impact. |
 | `AAPL-irrelevant-detail-v2` | `AAPL-source-supported-v2` | product_or_segment | irrelevant_detail | Replaces the material iPhone revenue result with a camera-feature detail from paragraph 6 that is true but not a material business-segment result. |
 | `MSFT-historical-as-guidance-v2` | `MSFT-source-supported-v2` | quarterly_performance | historical_as_guidance | Changes the reported `$90B` quarterly result into an expectation; paragraph 23 identifies it as the completed quarter's revenue. |
 | `MSFT-guidance-as-achieved-v2` | `MSFT-source-supported-v2` | outlook | guidance_as_achieved | Changes management's first-quarter revenue expectation into a reported result; paragraph 40 gives the range as forward guidance. |
@@ -124,8 +127,10 @@ review; they do not claim that every other paragraph is semantically invalid.
 - A present mutation must change only its labeled atomic claim, keep all other
   categories and citations equal to its source-supported partner, and place the full
   `mutated_claim` in the affected category.
-- An omission must use `mutated_claim: null`, remove its labeled source-supported
-  claim, and leave the rest of the partner unchanged.
+- An omission must use `mutated_claim: null`, remove its labeled required
+  category, and leave the rest of the partner unchanged. This benchmark does
+  not label the loss of an optional fact as an omission when the category still
+  satisfies its visible minimum.
 - Evidence paragraph numbers must resolve in the case's complete local
   transcript. Benchmark loading must not generate, refresh, or fetch content.
 - Any evaluator-facing protocol change requires a new shared protocol revision
