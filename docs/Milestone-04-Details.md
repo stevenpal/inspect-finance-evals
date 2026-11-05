@@ -384,13 +384,40 @@ be composed into an end-to-end generated-QAG pipeline. The 4B source-supported a
 mutated summaries remain fixed test inputs so holistic judging and QAG can be
 compared on the same underlying errors.
 
+### Pragmatic validation boundary
+
+This milestone is a learning exercise, not an attempt to establish QAG as a
+generally valid research metric. Human review remains the final reference for
+question- and claim-generation quality, but it is applied to small frozen
+semantic inventories and representative disagreements rather than to every
+future generated item. A stronger model may draft inventories, propose
+semantic matches, flag duplicates, or act as a second annotator, but its
+judgments are automation only until checked against the human-reviewed set.
+
+The gold objects are material facts and atomic claims, not exact question
+strings. More than one question or decomposition may validly express the same
+semantic item. Automatic matching should handle clear cases while unmatched,
+multiply matched, or meaningfully ambiguous items remain available for human
+adjudication. Automatic and adjudicated results remain distinguishable.
+
+Coverage is contract-relative rather than exhaustive. An investor summary is
+expected to omit most facts in a long transcript, so the denominator is not
+every possible factual question. It is the reviewed set of facts that the
+four-category summary contract expects a concise investor-oriented summary to
+preserve. Material facts are stratified as `critical`, `important`, or
+`optional`, and results are reported separately by stratum instead of only as
+one fraction that treats all transcript details as equally valuable.
+
 ### 4C.1: Fixed-question coverage answering
 
-Begin with a manually verified question bank for each transcript. Questions
-should represent atomic facts, distinguish critical, important, and optional
-materiality, and cover consolidated results, major performance drivers,
-outlook, and risks. Each question has a frozen reference answer and auditable
-source paragraphs.
+Begin with a manually verified bank of approximately 30 material questions per
+transcript. This is a practical target rather than a claim that every transcript
+has exactly 30 material facts. Questions should represent atomic facts,
+distinguish critical, important, and optional materiality, and cover
+consolidated results, major performance drivers, outlook, and risks. Each
+question has a stable identity, frozen reference answer, and auditable source
+paragraphs. The bank should be small enough for complete review and broad
+enough to expose meaningful omissions in the four-category summary contract.
 
 At evaluation time, the model receives a fixed question, its frozen source
 reference answer, and the candidate summary. The transcript is withheld
@@ -413,21 +440,37 @@ omission mutation should normally produce `not_present`, a contradictory
 mutation should produce `contradicted`, and the source-supported baseline should
 produce `supported`.
 
+Report coverage separately for critical, important, and optional questions,
+including counts and denominators. Preserve per-question results and category
+breakdowns; do not let an optional-fact average conceal a missed critical fact.
+The initial milestone does not need to defend universal materiality weights or
+produce a single publication-grade composite score.
+
 ### 4C.2: Coverage question generation
 
 With coverage answering held fixed, give the model the source transcript and
-ask it to generate atomic questions, reference answers, materiality labels, and
-supporting source paragraphs. Evaluate whether each generated item is
-answerable, correct, evidence-backed, atomic, and investor-material; whether
-the complete set covers the required categories and human-authored
-material-fact inventory; and whether it contains redundant or easy but
-incidental questions.
+ask it to select a bounded bank of approximately 30 atomic questions with
+reference answers, materiality labels, and supporting source paragraphs. The
+task is content selection, not exhaustive fact enumeration. Evaluate whether
+each generated item is answerable, correct, evidence-backed, atomic, and
+investor-material; whether the complete set covers the required categories and
+human-authored material-fact inventory; and whether it contains redundant or
+easy but incidental questions.
 
 Question generation cannot generally use exact-string matching because many
 different questions are valid. Use the fixed human question bank and material-
 fact inventory for semantic coverage analysis and a small human-adjudicated set
 for question quality. Generated questions do not replace the fixed bank until
 their selection behavior is understood.
+
+Measure generated-bank selection through critical-, important-, and optional-
+fact recall, category balance, redundancy, unsupported-question rate, and the
+rate of incidental questions. An inventory-unmatched question is a review item,
+not automatically an error, because it may expose a legitimate material fact
+missing from the inventory. The 4B omission labels provide an additional
+case-level diagnostic: the generated bank should select a question capable of
+exposing each contract-relative material omission, or the downstream coverage
+answerer cannot detect it.
 
 ### 4C.3: Fixed-question alignment answering
 
@@ -454,6 +497,10 @@ status survives decomposition, and no duplicate or invented claims appear.
 As with coverage generation, several decompositions may be valid. Compare the
 generated set with a human-authored atomic-claim inventory and adjudicate a
 small representative set rather than requiring one exact serialization.
+Use the 4B present-claim mutation labels as direct probes: decomposition should
+retain the mutated number, entity, segment, temporal status, relationship, or
+causal assertion rather than silently correcting or dropping the error before
+source answering can evaluate it.
 
 ### 4C.5: End-to-end QAG and comparison with 4B
 
