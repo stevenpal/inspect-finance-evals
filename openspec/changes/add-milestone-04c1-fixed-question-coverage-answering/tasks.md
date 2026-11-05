@@ -2,9 +2,9 @@
 
 ## 1. Benchmark contract and fixed contexts
 
-- [ ] 1.1 Replace the superseded open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate contracts with versioned closed-proposition, dual-gold-answer, and source/summary-reference contracts; verify pure validators cover stable IDs, answer enums, distributions, reference integrity, and digest failures.
-- [ ] 1.2 Lock one transcript and one manually reviewed source-supported structured summary for each AAPL, MSFT, and GOOG period; verify all six context digests and ticker-period links resolve offline.
-- [ ] 1.3 Update the adjudication guide with exact `yes`, `no`, and `idk` semantics, paired-context annotation instructions, control-question policy, human-review boundary, distributions, debatable items, and versioning rules; verify every frozen artifact is represented.
+- [x] 1.1 Replace the superseded open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate contracts with versioned closed-proposition, dual-gold-answer, and source/summary-reference contracts; verify pure validators cover stable IDs, answer enums, distributions, reference integrity, and digest failures.
+- [x] 1.2 Lock one transcript and one manually reviewed source-supported structured summary for each AAPL, MSFT, and GOOG period; verify all six context digests and ticker-period links resolve offline.
+- [x] 1.3 Update the adjudication guide with exact `yes`, `no`, and `idk` semantics, paired-context annotation instructions, control-question policy, human-review boundary, distributions, debatable items, and versioning rules; verify every frozen artifact is represented.
 
 ## 2. Closed source-derived question banks
 

@@ -1,24 +1,20 @@
-"""Frozen question-bank contracts and validators for milestone 4C.1."""
+"""Frozen benchmark contracts and pure validators for milestone 4C.1."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import (
-    CATEGORY_KEYS,
-    DATA_DIR,
-    parse_transcript_paragraphs,
-)
+from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import CATEGORY_KEYS, DATA_DIR, parse_transcript_paragraphs
 
 QAG_DIR = Path(__file__).resolve().parents[3] / "data" / "qag_coverage_benchmark" / "v1"
 MANIFEST_PATH = QAG_DIR / "manifest.json"
-BANK_VERSION = "1.0.0"
+BENCHMARK_VERSION = "2.0.0"
 MATERIALITY_STRATA = {"critical", "important", "optional"}
-EXPECTED_STATUSES = {"supported", "contradicted", "not_present"}
-CASE_KINDS = {"source_supported", "single_mutation", "multi_mutation"}
+ANSWER_ENUM = {"yes", "no", "idk"}
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -38,100 +34,93 @@ def _require_keys(value: dict[str, Any], keys: set[str], label: str) -> None:
 
 
 def validate_bank(bank: dict[str, Any], transcript_text: str) -> dict[str, Any]:
-    """Validate one versioned, evidence-linked fixed question bank."""
-    _require_keys(bank, {"bank_id", "version", "ticker", "source_file", "questions"}, "bank")
-    if bank["version"] != BANK_VERSION:
+    """Validate one versioned, evidence-linked, dual-gold question bank."""
+    _require_keys(bank, {"bank_id", "version", "ticker", "fiscal_period", "questions"}, "bank")
+    if bank["version"] != BENCHMARK_VERSION:
         raise ValueError("bank: unsupported version")
     questions = bank["questions"]
     if not isinstance(questions, list) or not 24 <= len(questions) <= 36:
         raise ValueError("bank: question count must be between 24 and 36")
     paragraphs = parse_transcript_paragraphs(transcript_text)
     ids: set[str] = set()
-    categories = {key: 0 for key in CATEGORY_KEYS}
-    strata = {key: 0 for key in sorted(MATERIALITY_STRATA)}
+    categories: Counter[str] = Counter()
+    strata: Counter[str] = Counter()
+    source_answers: Counter[str] = Counter()
+    summary_answers: Counter[str] = Counter()
+    item_keys = {"id", "proposition", "category", "materiality", "source_evidence", "source_expected_answer", "summary_expected_answer", "annotation_note"}
     for index, item in enumerate(questions):
         label = f"question {index}"
-        _require_keys(item, {"id", "question", "reference_answer", "category", "materiality", "transcript_evidence"}, label)
+        _require_keys(item, item_keys, label)
         expected_id = f"{bank['ticker'].lower()}-q{index + 1:02d}"
         if item["id"] != expected_id or item["id"] in ids:
             raise ValueError(f"{label}: unstable or duplicate id")
         ids.add(item["id"])
-        if not all(isinstance(item[key], str) and item[key].strip() for key in ("question", "reference_answer")):
-            raise ValueError(f"{label}: question and answer must be non-empty strings")
-        if item["category"] not in categories:
+        if not isinstance(item["proposition"], str) or not item["proposition"].strip():
+            raise ValueError(f"{label}: proposition must be a non-empty string")
+        if item["category"] not in CATEGORY_KEYS:
             raise ValueError(f"{label}: invalid category")
         if item["materiality"] not in MATERIALITY_STRATA:
             raise ValueError(f"{label}: invalid materiality")
-        evidence = item["transcript_evidence"]
+        for context in ("source", "summary"):
+            answer = item[f"{context}_expected_answer"]
+            if answer not in ANSWER_ENUM:
+                raise ValueError(f"{label}: invalid {context} expected answer")
+        evidence = item["source_evidence"]
         if not isinstance(evidence, list) or not evidence or any(number not in paragraphs for number in evidence):
             raise ValueError(f"{label}: evidence reference is unavailable")
+        if not isinstance(item["annotation_note"], str):
+            raise ValueError(f"{label}: annotation note must be a string")
         categories[item["category"]] += 1
         strata[item["materiality"]] += 1
-    if any(count == 0 for count in categories.values()) or any(count == 0 for count in strata.values()):
+        source_answers[item["source_expected_answer"]] += 1
+        summary_answers[item["summary_expected_answer"]] += 1
+    if any(categories[key] == 0 for key in CATEGORY_KEYS) or any(strata[key] == 0 for key in MATERIALITY_STRATA):
         raise ValueError("bank: every category and materiality stratum must be represented")
-    return {"question_count": len(questions), "category_counts": categories, "materiality_counts": strata}
+    return {
+        "question_count": len(questions),
+        "category_counts": {key: categories[key] for key in CATEGORY_KEYS},
+        "materiality_counts": {key: strata[key] for key in sorted(MATERIALITY_STRATA)},
+        "source_answer_counts": {key: source_answers[key] for key in sorted(ANSWER_ENUM)},
+        "summary_answer_counts": {key: summary_answers[key] for key in sorted(ANSWER_ENUM)},
+    }
 
 
-def validate_baseline(expectations: dict[str, Any], question_ids: set[str], partner_id: str) -> None:
-    _require_keys(expectations, {"version", "source_supported_case_id", "statuses"}, "baseline")
-    if expectations["version"] != BANK_VERSION or expectations["source_supported_case_id"] != partner_id:
-        raise ValueError("baseline: version or source-supported reference mismatch")
-    statuses = expectations["statuses"]
-    if set(statuses) != question_ids:
-        raise ValueError("baseline: question references do not exactly match bank")
-    if any(status not in EXPECTED_STATUSES for status in statuses.values()):
-        raise ValueError("baseline: invalid expected status")
-
-
-def validate_overrides(overrides: dict[str, Any], question_ids: set[str], cases: dict[str, dict[str, Any]]) -> None:
-    _require_keys(overrides, {"version", "cases"}, "overrides")
-    if overrides["version"] != BANK_VERSION:
-        raise ValueError("overrides: unsupported version")
-    seen: set[str] = set()
-    for entry in overrides["cases"]:
-        _require_keys(entry, {"case_id", "source_supported_partner", "overrides"}, "override case")
-        case = cases.get(entry["case_id"])
-        if case is None or case["kind"] == "source_supported":
-            raise ValueError(f"{entry['case_id']}: invalid candidate link")
-        if case["source_supported_partner"] != entry["source_supported_partner"]:
-            raise ValueError(f"{entry['case_id']}: invalid source-supported link")
-        mutation_ids = {label["mutation_id"] for label in case["hidden_labels"]}
-        for override in entry["overrides"]:
-            _require_keys(override, {"question_id", "status", "mutation_ids", "note"}, "override")
-            if override["question_id"] not in question_ids or override["status"] not in EXPECTED_STATUSES:
-                raise ValueError(f"{entry['case_id']}: invalid question or status")
-            if not override["mutation_ids"] or not set(override["mutation_ids"]) <= mutation_ids:
-                raise ValueError(f"{entry['case_id']}: invalid or missing mutation link")
-        seen.add(entry["case_id"])
-    expected = {case_id for case_id, case in cases.items() if case["kind"] != "source_supported"}
-    if seen != expected:
-        raise ValueError("overrides: every mutation case must be represented")
+def validate_context_reference(reference: dict[str, Any], ticker: str, fiscal_period: str) -> None:
+    """Validate the manifest identity fields for one local source or summary."""
+    _require_keys(reference, {"file", "sha256", "ticker", "fiscal_period"}, "context reference")
+    if reference["ticker"] != ticker or reference["fiscal_period"] != fiscal_period:
+        raise ValueError(f"{ticker}: context ticker-period link mismatch")
+    digest = reference["sha256"]
+    if not isinstance(digest, str) or len(digest) != 64:
+        raise ValueError(f"{ticker}: invalid context digest")
 
 
 def load_and_validate_benchmark() -> dict[str, Any]:
-    """Load all local artifacts, validating digests and cross-file references."""
+    """Load all local artifacts, validating identities and cross-file references."""
     manifest = _read_json(MANIFEST_PATH)
-    _require_keys(manifest, {"benchmark_id", "version", "four_b", "transcripts"}, "manifest")
-    if manifest["version"] != BANK_VERSION:
+    _require_keys(manifest, {"benchmark_id", "version", "contexts"}, "manifest")
+    if manifest["version"] != BENCHMARK_VERSION:
         raise ValueError("manifest: unsupported version")
-    four_b_path = QAG_DIR.parents[1] / manifest["four_b"]["manifest_file"]
-    if sha256_file(four_b_path) != manifest["four_b"]["sha256"]:
-        raise ValueError("4B manifest digest mismatch")
-    four_b = _read_json(four_b_path)
-    cases = {case["id"]: case for case in four_b["cases"]}
-    result = {"manifest": manifest, "transcripts": {}}
-    for ticker, entry in manifest["transcripts"].items():
-        artifacts = {}
-        for kind in ("bank", "baseline", "overrides"):
-            path = QAG_DIR / entry[kind]["file"]
+    contexts = manifest["contexts"]
+    if set(contexts) != {"AAPL", "MSFT", "GOOG"}:
+        raise ValueError("manifest: contexts must be exactly AAPL, MSFT, and GOOG")
+    result: dict[str, Any] = {"manifest": manifest, "contexts": {}}
+    for ticker, entry in contexts.items():
+        _require_keys(entry, {"fiscal_period", "bank", "source", "summary"}, f"{ticker} context")
+        fiscal_period = entry["fiscal_period"]
+        for kind in ("bank", "source", "summary"):
+            validate_context_reference(entry[kind], ticker, fiscal_period)
+            root = QAG_DIR if kind != "source" else DATA_DIR
+            path = root / entry[kind]["file"]
+            if not path.is_file():
+                raise ValueError(f"{ticker} {kind} reference is unavailable")
             if sha256_file(path) != entry[kind]["sha256"]:
                 raise ValueError(f"{ticker} {kind} digest mismatch")
-            artifacts[kind] = _read_json(path)
-        transcript = (DATA_DIR / entry["source_file"]).read_text(encoding="utf-8")
-        distribution = validate_bank(artifacts["bank"], transcript)
-        ids = {question["id"] for question in artifacts["bank"]["questions"]}
-        validate_baseline(artifacts["baseline"], ids, entry["source_supported_case_id"])
-        ticker_cases = {case_id: case for case_id, case in cases.items() if case["ticker"] == ticker}
-        validate_overrides(artifacts["overrides"], ids, ticker_cases)
-        result["transcripts"][ticker] = artifacts | {"distribution": distribution}
+        bank = _read_json(QAG_DIR / entry["bank"]["file"])
+        if bank["ticker"] != ticker or bank["fiscal_period"] != fiscal_period:
+            raise ValueError(f"{ticker}: bank ticker-period link mismatch")
+        transcript = (DATA_DIR / entry["source"]["file"]).read_text(encoding="utf-8")
+        summary = _read_json(QAG_DIR / entry["summary"]["file"])
+        distribution = validate_bank(bank, transcript)
+        result["contexts"][ticker] = {"bank": bank, "source_path": DATA_DIR / entry["source"]["file"], "summary": summary, "summary_path": QAG_DIR / entry["summary"]["file"], "distribution": distribution}
     return result

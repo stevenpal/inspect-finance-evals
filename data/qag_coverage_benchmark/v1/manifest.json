@@ -1,57 +1,68 @@
 {
-  "benchmark_id": "fixed-question-coverage-answering",
-  "version": "1.0.0",
-  "four_b": {
-    "manifest_file": "holistic_summary_benchmark/v2/manifest.json",
-    "sha256": "574e3fd7d0bfda8c3fa065abf4c9c93cd64d4c1e8cfae7fb65f831c551305b75"
-  },
-  "transcripts": {
+  "benchmark_id": "milestone-04c1-fixed-question-answering",
+  "version": "2.0.0",
+  "contexts": {
     "AAPL": {
-      "source_file": "aapl_fy2026_q3.txt",
-      "source_supported_case_id": "AAPL-source-supported-v2",
+      "fiscal_period": "FY2026 Q3",
       "bank": {
         "file": "banks/aapl.json",
-        "sha256": "d9cb66624ed4ca775a581f590e992bddfe3f08e717aa0817398619209e0cdd8e"
+        "sha256": "d61a335c18107887e43a0f6920116004bb55934816501d1ff479cae7a3c3f20d",
+        "ticker": "AAPL",
+        "fiscal_period": "FY2026 Q3"
       },
-      "baseline": {
-        "file": "baselines/aapl.json",
-        "sha256": "3bcb58996b08c22a3fc2ad70a28a52e5345cdd270e0390fdf7d5e499f3e7d9cc"
+      "source": {
+        "file": "aapl_fy2026_q3.txt",
+        "sha256": "85085a34cb9632aa9477948ad7aa15fe729141f2285483e06ae49e1ecda5475c",
+        "ticker": "AAPL",
+        "fiscal_period": "FY2026 Q3"
       },
-      "overrides": {
-        "file": "overrides/aapl.json",
-        "sha256": "2ffcdf3d7f8fd67118a26e5d6b37f3a33239ba81fb00b44836f9541d61af055f"
+      "summary": {
+        "file": "summaries/aapl_fy2026_q3.json",
+        "sha256": "2d934d441d70c4182b112f65fa9cc10512a79509a6642f3db95ee87d3996f557",
+        "ticker": "AAPL",
+        "fiscal_period": "FY2026 Q3"
       }
     },
     "MSFT": {
-      "source_file": "msft_fy2026_q4.txt",
-      "source_supported_case_id": "MSFT-source-supported-v2",
+      "fiscal_period": "FY2026 Q4",
       "bank": {
         "file": "banks/msft.json",
-        "sha256": "a4e9822f1dfd55c93a9acf8baa686b20c2ecef93561bcfed196a7ca633742ad5"
+        "sha256": "8615765748da7de398e7cc77974efe154ad43f81a176f8855b5730376f7ae9c3",
+        "ticker": "MSFT",
+        "fiscal_period": "FY2026 Q4"
       },
-      "baseline": {
-        "file": "baselines/msft.json",
-        "sha256": "00801e0e470fc9c93b61d1852d05d322d6da7ac21ff5306526557f585e4c8f6e"
+      "source": {
+        "file": "msft_fy2026_q4.txt",
+        "sha256": "53b0f89796eef37fe93c7169d3e808513bfd9e10733d3c9067bad7b88a0c095c",
+        "ticker": "MSFT",
+        "fiscal_period": "FY2026 Q4"
       },
-      "overrides": {
-        "file": "overrides/msft.json",
-        "sha256": "a8fc1f5e063cc2d067bfc6181740c92fa5b4dff1d410bb0b8214e15ccb900af7"
+      "summary": {
+        "file": "summaries/msft_fy2026_q4.json",
+        "sha256": "5d3a1301865bd0fda2a6ef9b9ae5e4a6fc89a6ded0eceeee9b6bb3e93dbdbd3e",
+        "ticker": "MSFT",
+        "fiscal_period": "FY2026 Q4"
       }
     },
     "GOOG": {
-      "source_file": "goog_fy2026_q2.txt",
-      "source_supported_case_id": "GOOG-source-supported-v2",
+      "fiscal_period": "FY2026 Q2",
       "bank": {
         "file": "banks/goog.json",
-        "sha256": "2e23cb3dd86b4e064d305e6f1546ceb29727b42fc10ab12ea929353a6665ae6b"
+        "sha256": "a92f85c2e37ee82b98b646a72da09caebc4454faad0e484b0b8269f5a7d123b7",
+        "ticker": "GOOG",
+        "fiscal_period": "FY2026 Q2"
       },
-      "baseline": {
-        "file": "baselines/goog.json",
-        "sha256": "3756362c01f93bb7962a7ba6d560845b02b1521de238105c7c94db6180b9ebb2"
+      "source": {
+        "file": "goog_fy2026_q2.txt",
+        "sha256": "6aec8933de6251218e29f7ea5dd2f49b176bbd1ac11014dd4a6ad0d84c34c933",
+        "ticker": "GOOG",
+        "fiscal_period": "FY2026 Q2"
       },
-      "overrides": {
-        "file": "overrides/goog.json",
-        "sha256": "9d80a14cfcb0e457bd91d0d57e7c0a86765f4ad3b6b44b6f7c6edd670437f845"
+      "summary": {
+        "file": "summaries/goog_fy2026_q2.json",
+        "sha256": "f9d3084521b0be3256d708c31a6142fb8388d4808e69e44f94e4961127554a1b",
+        "ticker": "GOOG",
+        "fiscal_period": "FY2026 Q2"
       }
     }
   }
