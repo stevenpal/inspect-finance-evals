@@ -22,10 +22,10 @@
 
 ## 4. Claim-aware multi-error matching
 
-- [ ] 4.1 Add matcher tests for maximum-cardinality one-to-one assignment, same-category/same-type collisions, present-claim containment ranking, omission evidence ranking, duplicate predictions, unmatched items, and deterministic ties; verify these tests expose revision 1's stable-first-match limitation.
-- [ ] 4.2 Implement transparent claim-aware assignment using category-and-type eligibility, localization and evidence identity signals, and stable index tie-breaks; verify every result retains eligible edges, compared values, selected assignments, tie-break details, and unmatched errors and findings.
-- [ ] 4.3 Preserve claim localization and evidence agreement as independent diagnostics rather than semantic truth gates; verify a strict assignment can coexist with a failed component diagnostic and remains fully auditable.
-- [ ] 4.4 Extend precision, recall, F1, exact-set, final adjudicated precision, and malformed-response tests to multiple known errors; verify zero denominators and non-evaluable responses remain explicit and no match is fabricated.
+- [x] 4.1 Add matcher tests for maximum-cardinality one-to-one assignment, same-category/same-type collisions, present-claim containment ranking, omission evidence ranking, duplicate predictions, unmatched items, and deterministic ties; verify these tests expose revision 1's stable-first-match limitation.
+- [x] 4.2 Implement transparent claim-aware assignment using category-and-type eligibility, localization and evidence identity signals, and stable index tie-breaks; verify every result retains eligible edges, compared values, selected assignments, tie-break details, and unmatched errors and findings.
+- [x] 4.3 Preserve claim localization and evidence agreement as independent diagnostics rather than semantic truth gates; verify a strict assignment can coexist with a failed component diagnostic and remains fully auditable.
+- [x] 4.4 Extend precision, recall, F1, exact-set, final adjudicated precision, and malformed-response tests to multiple known errors; verify zero denominators and non-evaluable responses remain explicit and no match is fabricated.
 
 ## 5. Shared 18-case task and interaction reporting
 

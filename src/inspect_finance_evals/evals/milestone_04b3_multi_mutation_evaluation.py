@@ -25,6 +25,15 @@ from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries 
     TRANSCRIPTS,
     parse_transcript_paragraphs,
 )
+from inspect_finance_evals.evals.milestone_04b2_single_mutation_evaluation import (
+    NOT_APPLICABLE,
+    FindingAdjudication,
+    KnownErrorDiagnosticResult,
+    _ratio,
+    diagnose_claim_localization,
+    diagnose_evidence,
+    diagnose_final_precision,
+)
 
 
 BENCHMARK_DIR = (
@@ -57,6 +66,261 @@ MULTI_MUTATION_ROLES = {
     "taxonomy_overlap",
     "same_category_different_type",
 }
+
+
+def _candidate_category_text(
+    candidate_summary: dict[str, dict[str, Any]], category: Any
+) -> Any:
+    category_value = candidate_summary.get(category, {})
+    return category_value.get("text") if isinstance(category_value, dict) else None
+
+
+def _eligible_edge(
+    known_index: int,
+    prediction_index: int,
+    known_error: dict[str, Any],
+    finding: dict[str, Any],
+    candidate_summary: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Build one auditable category-and-type eligible assignment edge."""
+    expected = {
+        "category": known_error.get("affected_category"),
+        "error_type": known_error.get("expected_error_type"),
+    }
+    predicted = {
+        "category": finding.get("category"),
+        "error_type": finding.get("error_type"),
+    }
+    if expected != predicted:
+        return None
+
+    claim_text = finding.get("claim_text")
+    mutated_claim = known_error.get("mutated_claim")
+    candidate_text = _candidate_category_text(candidate_summary, finding.get("category"))
+    exact_substring = (
+        isinstance(claim_text, str)
+        and isinstance(candidate_text, str)
+        and claim_text in candidate_text
+    )
+    claim_containment = (
+        isinstance(claim_text, str)
+        and isinstance(mutated_claim, str)
+        and (claim_text in mutated_claim or mutated_claim in claim_text)
+    )
+    locked_null = (
+        known_error.get("expected_error_type") == "material_omission"
+        and claim_text is None
+    )
+    expected_evidence = list(known_error.get("evidence_paragraphs", []))
+    predicted_evidence = list(finding.get("evidence_paragraphs", []))
+    evidence_overlap = sorted(set(expected_evidence).intersection(predicted_evidence))
+    is_omission = known_error.get("expected_error_type") == "material_omission"
+    rank = (
+        int(exact_substring) if not is_omission else int(locked_null),
+        int(claim_containment) if not is_omission else len(evidence_overlap),
+        len(evidence_overlap) if not is_omission else 0,
+    )
+    return {
+        "known_error_index": known_index,
+        "prediction_index": prediction_index,
+        "eligibility_rule": "category_and_error_type_equality",
+        "expected": expected,
+        "predicted": predicted,
+        "compared_values": {
+            "candidate_category_text": candidate_text,
+            "predicted_claim_text": claim_text,
+            "labeled_mutated_claim": mutated_claim,
+            "labeled_source_supported_claim": known_error.get("source_supported_claim"),
+            "expected_evidence": expected_evidence,
+            "predicted_evidence": predicted_evidence,
+        },
+        "identity_signals": {
+            "exact_candidate_substring": exact_substring,
+            "bidirectional_claim_containment": claim_containment,
+            "locked_null_claim_form": locked_null,
+            "evidence_overlap": evidence_overlap,
+            "evidence_overlap_count": len(evidence_overlap),
+        },
+        "rank": list(rank),
+    }
+
+
+def _best_assignment(
+    edge_by_known: dict[int, list[dict[str, Any]]], known_count: int
+) -> tuple[list[dict[str, Any]], tuple[int, int, int, int]]:
+    """Exhaustively optimize the small benchmark matching graph."""
+    best_edges: list[dict[str, Any]] = []
+    best_objective = (-1, -1, -1, -1)
+    best_pairs: tuple[tuple[int, int], ...] | None = None
+
+    def visit(known_index: int, used: set[int], selected: list[dict[str, Any]]) -> None:
+        nonlocal best_edges, best_objective, best_pairs
+        if known_index == known_count:
+            objective = (
+                len(selected),
+                sum(edge["rank"][0] for edge in selected),
+                sum(edge["rank"][1] for edge in selected),
+                sum(edge["rank"][2] for edge in selected),
+            )
+            pairs = tuple(
+                (edge["known_error_index"], edge["prediction_index"])
+                for edge in selected
+            )
+            if objective > best_objective or (
+                objective == best_objective
+                and (best_pairs is None or pairs < best_pairs)
+            ):
+                best_objective = objective
+                best_pairs = pairs
+                best_edges = list(selected)
+            return
+        visit(known_index + 1, used, selected)
+        for edge in edge_by_known.get(known_index, []):
+            prediction_index = edge["prediction_index"]
+            if prediction_index in used:
+                continue
+            visit(
+                known_index + 1,
+                used | {prediction_index},
+                selected + [edge],
+            )
+
+    visit(0, set(), [])
+    return best_edges, best_objective
+
+
+def match_known_errors(
+    known_errors: list[dict[str, Any]],
+    findings: list[dict[str, Any]] | None,
+    candidate_summary: dict[str, dict[str, Any]],
+) -> KnownErrorDiagnosticResult:
+    """Match errors by maximum cardinality and transparent claim identity signals."""
+    if findings is None:
+        values: dict[str, float | str | bool] = {
+            "matched_error_count": NOT_APPLICABLE,
+            "provisional_known_error_precision": NOT_APPLICABLE,
+            "strict_error_recall": NOT_APPLICABLE,
+            "f1": NOT_APPLICABLE,
+            "exact_error_set_match": NOT_APPLICABLE,
+        }
+        return KnownErrorDiagnosticResult(
+            values=values,
+            details={
+                "matching": {
+                    "status": "not_evaluable",
+                    "eligible_edges": [],
+                    "assignments": [],
+                    "unmatched_known_error_indexes": list(range(len(known_errors))),
+                    "unmatched_prediction_indexes": [],
+                    "unmatched_known_errors": list(known_errors),
+                    "unmatched_predictions": [],
+                }
+            },
+        )
+
+    eligible_edges = [
+        edge
+        for known_index, known_error in enumerate(known_errors)
+        for prediction_index, finding in enumerate(findings)
+        if (
+            edge := _eligible_edge(
+                known_index,
+                prediction_index,
+                known_error,
+                finding,
+                candidate_summary,
+            )
+        )
+        is not None
+    ]
+    edge_by_known = {
+        known_index: sorted(
+            [edge for edge in eligible_edges if edge["known_error_index"] == known_index],
+            key=lambda edge: edge["prediction_index"],
+        )
+        for known_index in range(len(known_errors))
+    }
+    selected, objective = _best_assignment(edge_by_known, len(known_errors))
+    selected = sorted(selected, key=lambda edge: edge["known_error_index"])
+    assignments = [
+        edge
+        | {
+            "rule": "maximum_cardinality_claim_aware_assignment",
+            "matched": True,
+            "tie_break": {
+                "known_error_index": edge["known_error_index"],
+                "prediction_index": edge["prediction_index"],
+                "rule": "lowest_stable_index_pair_after_identity_rank",
+            },
+        }
+        for edge in selected
+    ]
+    matched_known = {edge["known_error_index"] for edge in selected}
+    matched_predictions = {edge["prediction_index"] for edge in selected}
+    unmatched_known = [index for index in range(len(known_errors)) if index not in matched_known]
+    unmatched_predictions = [index for index in range(len(findings)) if index not in matched_predictions]
+    matched_count = len(selected)
+    precision, precision_details = _ratio(
+        matched_count, len(findings), "matched_predictions / all_predictions"
+    )
+    recall, recall_details = _ratio(
+        matched_count, len(known_errors), "matched_known_errors / all_known_errors"
+    )
+    if isinstance(precision, float) and isinstance(recall, float):
+        f1: float | str = (
+            0.0
+            if precision + recall == 0
+            else 2 * precision * recall / (precision + recall)
+        )
+        f1_status = "measured"
+    else:
+        f1 = NOT_APPLICABLE
+        f1_status = NOT_APPLICABLE
+    exact = not unmatched_known and not unmatched_predictions
+    values = {
+        "matched_error_count": float(matched_count),
+        "provisional_known_error_precision": precision,
+        "strict_error_recall": recall,
+        "f1": f1,
+        "exact_error_set_match": exact,
+    }
+    details = {
+        "matching": {
+            "status": "evaluable",
+            "rule": "maximum_cardinality_claim_aware_one_to_one",
+            "eligible_edges": eligible_edges,
+            "optimization": {
+                "priority": [
+                    "maximum_cardinality",
+                    "identity_signal_rank",
+                    "stable_index_tie_break",
+                ],
+                "cardinality": objective[0],
+                "summed_identity_rank": list(objective[1:]),
+            },
+            "assignments": assignments,
+            "unmatched_known_error_indexes": unmatched_known,
+            "unmatched_prediction_indexes": unmatched_predictions,
+            "unmatched_known_errors": [known_errors[index] for index in unmatched_known],
+            "unmatched_predictions": [findings[index] for index in unmatched_predictions],
+        },
+        "provisional_known_error_precision": precision_details,
+        "strict_error_recall": recall_details,
+        "f1": {
+            "status": f1_status,
+            "formula": "2 * precision * recall / (precision + recall)",
+            "precision": precision,
+            "recall": recall,
+            "value": f1,
+        },
+        "exact_error_set_match": {
+            "formula": "no_unmatched_known_errors and no_unmatched_predictions",
+            "unmatched_known_error_count": len(unmatched_known),
+            "unmatched_prediction_count": len(unmatched_predictions),
+            "value": exact,
+        },
+    }
+    return KnownErrorDiagnosticResult(values=values, details=details)
 
 ERROR_TAXONOMY_DEFINITIONS = {
     "material_omission": (
