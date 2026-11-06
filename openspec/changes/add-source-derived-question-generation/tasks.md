@@ -17,5 +17,5 @@
 
 ## 4. Integrated Validation and Learning Run
 
-- [ ] 4.1 Run the focused 4C.2 tests, the existing 4C.1 regression suite, and the project test suite; verify all pass and the frozen 4C.1 manifest, banks, summaries, and digests remain unchanged.
-- [ ] 4.2 Run one sequential three-sample 4C.2 epoch for each selected candidate model, retain the Inspect logs, complete the manual review record, and document model configuration, structural failures, item- and set-level observations, inventory misses, and the limitation that one deterministic run does not measure stability.
+- [x] 4.1 Run the focused 4C.2 tests, the existing 4C.1 regression suite, and the project test suite; verify all pass and the frozen 4C.1 manifest, banks, summaries, and digests remain unchanged.
+- [x] 4.2 Run one sequential three-sample 4C.2 epoch for each selected candidate model, retain the Inspect logs, complete the manual review record, and document model configuration, structural failures, item- and set-level observations, inventory misses, and the limitation that one deterministic run does not measure stability.
