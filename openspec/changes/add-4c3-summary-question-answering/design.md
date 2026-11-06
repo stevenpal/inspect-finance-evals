@@ -26,9 +26,9 @@ The three structured summaries each contain four category entries but differ in 
 
 ### Use a separate alignment benchmark manifest and banks
 
-Create a versioned 4C.3 alignment benchmark directory with its own manifest, three 12-item banks, adjudication guide, and run documentation. Its manifest references the existing canonical transcript and locked-summary files by path, ticker, fiscal period, and SHA-256 digest rather than copying or modifying them.
+Create a versioned 4C.3 alignment benchmark directory with its own manifest, three 12-item banks, byte-identical copies of the three locked summaries, adjudication guide, and run documentation. Its manifest references the existing canonical transcripts and the benchmark-local locked-summary copies by path, ticker, fiscal period, and SHA-256 digest.
 
-This keeps 4C.1 immutable and gives 4C.3 independent versioning. Adding 4C.3 records to the 4C.1 manifest was rejected because it would change the identity of an already published frozen benchmark; duplicating summaries was rejected because it creates two nominally canonical copies.
+This keeps 4C.1 immutable, makes the derived 4C.3 benchmark data self-contained, and gives 4C.3 independent versioning. Adding 4C.3 records to the 4C.1 manifest was rejected because it would change the identity of an already published frozen benchmark. The summaries are deliberately copied byte-for-byte so a 4C.3 release remains reproducible even if another benchmark's directory layout changes; their digests prevent unnoticed divergence from the adjudicated bytes.
 
 ### Represent item purpose with one closed proposition-kind enum
 

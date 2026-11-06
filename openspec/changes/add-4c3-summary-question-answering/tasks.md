@@ -7,10 +7,10 @@
 
 ## 2. Frozen 4C.3 Benchmark
 
-- [ ] 2.1 Create the versioned alignment-benchmark manifest and directory structure referencing the canonical AAPL, MSFT, and GOOG transcripts and locked summaries by ticker, fiscal period, path, and SHA-256 digest; verify offline loading fails on any missing file, digest change, or identity mismatch and leaves the 4C.1 manifest unchanged.
-- [ ] 2.2 Author and manually review eight atomic, summary-supported positive propositions for each ticker, covering all four categories with independently adjudicated source and summary labels; verify each bank contains exactly eight positive items with summary gold `yes`, non-empty valid source evidence, all categories, and documented annotation notes.
-- [ ] 2.3 Author and manually review two contradiction controls, one source-supported summary-omission control, and one both-context-unanswerable control per ticker; verify each 12-item bank has proposition-kind counts `8/2/1/1`, summary answer counts `8 yes/2 no/2 idk`, and all three source answers represented.
-- [ ] 2.4 Add the 4C.3 adjudication and freeze guide documenting byte-local labels, atomicity, control construction, positive-inventory filtering, stable IDs, versioning, and unresolved-item exclusion; verify it names all frozen artifacts and control semantics and the offline bank-validation tests pass.
+- [x] 2.1 Create the versioned alignment-benchmark manifest and directory structure referencing the canonical AAPL, MSFT, and GOOG transcripts and locked summaries by ticker, fiscal period, path, and SHA-256 digest; verify offline loading fails on any missing file, digest change, or identity mismatch and leaves the 4C.1 manifest unchanged.
+- [x] 2.2 Author and manually review eight atomic, summary-supported positive propositions for each ticker, covering all four categories with independently adjudicated source and summary labels; verify each bank contains exactly eight positive items with summary gold `yes`, non-empty valid source evidence, all categories, and documented annotation notes.
+- [x] 2.3 Author and manually review two contradiction controls, one source-supported summary-omission control, and one both-context-unanswerable control per ticker; verify each 12-item bank has proposition-kind counts `8/2/1/1`, summary answer counts `8 yes/2 no/2 idk`, and all three source answers represented.
+- [x] 2.4 Add the 4C.3 adjudication and freeze guide documenting byte-local labels, atomicity, control construction, positive-inventory filtering, stable IDs, versioning, and unresolved-item exclusion; verify it names all frozen artifacts and control semantics and the offline bank-validation tests pass.
 
 ## 3. Milestone 4C.3 Evaluation
 

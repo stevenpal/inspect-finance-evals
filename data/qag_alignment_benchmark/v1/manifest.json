@@ -1,0 +1,24 @@
+{
+  "benchmark_id": "milestone-04c3-summary-question-answering",
+  "version": "1.0.0",
+  "contexts": {
+    "AAPL": {
+      "fiscal_period": "FY2026 Q3",
+      "bank": {"file":"banks/aapl.json","sha256":"731071ca72924f14a7623bc9a58c7bff955d669d3744436c72af73541f6c3c02","ticker":"AAPL","fiscal_period":"FY2026 Q3"},
+      "source": {"file":"../../earnings_call_transcripts/aapl_fy2026_q3.txt","sha256":"85085a34cb9632aa9477948ad7aa15fe729141f2285483e06ae49e1ecda5475c","ticker":"AAPL","fiscal_period":"FY2026 Q3"},
+      "summary": {"file":"summaries/aapl_fy2026_q3.json","sha256":"2d934d441d70c4182b112f65fa9cc10512a79509a6642f3db95ee87d3996f557","ticker":"AAPL","fiscal_period":"FY2026 Q3"}
+    },
+    "MSFT": {
+      "fiscal_period": "FY2026 Q4",
+      "bank": {"file":"banks/msft.json","sha256":"c046652e0e19098b89b3ea417a4ac6df639367c481ee54b4a8ee725be8517433","ticker":"MSFT","fiscal_period":"FY2026 Q4"},
+      "source": {"file":"../../earnings_call_transcripts/msft_fy2026_q4.txt","sha256":"53b0f89796eef37fe93c7169d3e808513bfd9e10733d3c9067bad7b88a0c095c","ticker":"MSFT","fiscal_period":"FY2026 Q4"},
+      "summary": {"file":"summaries/msft_fy2026_q4.json","sha256":"5d3a1301865bd0fda2a6ef9b9ae5e4a6fc89a6ded0eceeee9b6bb3e93dbdbd3e","ticker":"MSFT","fiscal_period":"FY2026 Q4"}
+    },
+    "GOOG": {
+      "fiscal_period": "FY2026 Q2",
+      "bank": {"file":"banks/goog.json","sha256":"9f6b63156854e59eb4399e54cac94378d8f0b488636c54cc758b11bedc6b19f0","ticker":"GOOG","fiscal_period":"FY2026 Q2"},
+      "source": {"file":"../../earnings_call_transcripts/goog_fy2026_q2.txt","sha256":"6aec8933de6251218e29f7ea5dd2f49b176bbd1ac11014dd4a6ad0d84c34c933","ticker":"GOOG","fiscal_period":"FY2026 Q2"},
+      "summary": {"file":"summaries/goog_fy2026_q2.json","sha256":"f9d3084521b0be3256d708c31a6142fb8388d4808e69e44f94e4961127554a1b","ticker":"GOOG","fiscal_period":"FY2026 Q2"}
+    }
+  }
+}
