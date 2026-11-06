@@ -21,10 +21,10 @@
 
 ## 4. Inspect task and calibration reporting
 
-- [ ] 4.1 Construct one deterministic Inspect sample per question, with isolated source and summary answering trials inside each sample; verify exact question count, two trials per question, stable ordering, no shared conversational state, and rejection of changed context identities.
-- [ ] 4.2 Implement the milestone 4C.1 task, one-context prompt path, structured generation, paired-trial execution, and component scorer; verify task-discovery and scorer tests preserve both prompts, raw and parsed outputs, identities, settings, gold provenance, runtime errors, and diagnostics.
-- [ ] 4.3 Add separate source- and summary-context accuracy, counts, denominators, confusion matrices, per-label recall, and ticker/category/materiality strata; verify tests expose answer collapse and emit no candidate-summary coverage, alignment, or composite quality score.
-- [ ] 4.4 Update milestone documentation and runnable command examples with the bank version, model configuration, question and trial counts, artifact locations, and bounded interpretation; verify documented commands and settings match the task.
+- [x] 4.1 Construct one deterministic Inspect sample per question, with isolated source and summary answering trials inside each sample; verify exact question count, two trials per question, stable ordering, no shared conversational state, and rejection of changed context identities.
+- [x] 4.2 Implement the milestone 4C.1 task, one-context prompt path, structured generation, paired-trial execution, and component scorer; verify task-discovery and scorer tests preserve both prompts, raw and parsed outputs, identities, settings, gold provenance, runtime errors, and diagnostics.
+- [x] 4.3 Add separate source- and summary-context accuracy, counts, denominators, confusion matrices, per-label recall, and ticker/category/materiality strata; verify tests expose answer collapse and emit no candidate-summary coverage, alignment, or composite quality score.
+- [x] 4.4 Update milestone documentation and runnable command examples with the bank version, model configuration, question and trial counts, artifact locations, and bounded interpretation; verify documented commands and settings match the task.
 
 ## 5. Verification and initial calibration experiment
 

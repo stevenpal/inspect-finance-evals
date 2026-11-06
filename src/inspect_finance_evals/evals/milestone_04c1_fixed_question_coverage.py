@@ -9,6 +9,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from inspect_ai import Task, task
+from inspect_ai.dataset import Sample
+from inspect_ai.model import GenerateConfig, ModelOutput, get_model
+from inspect_ai.scorer import Score, Target, scorer
+from inspect_ai.solver import Generate, TaskState, solver
+
 from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import CATEGORY_KEYS, DATA_DIR, parse_transcript_paragraphs
 
 QAG_DIR = Path(__file__).resolve().parents[3] / "data" / "qag_coverage_benchmark" / "v1"
@@ -40,6 +46,8 @@ GENERATION_SETTINGS = {
     "temperature": 0,
     "response_schema": ANSWER_RESPONSE_SCHEMA["name"],
 }
+BENCHMARK_ID = "milestone-04c1-fixed-question-answering"
+TRIAL_KINDS = ("source", "summary")
 
 
 @dataclass(frozen=True)
@@ -244,3 +252,206 @@ def load_and_validate_benchmark() -> dict[str, Any]:
         distribution = validate_bank(bank, transcript)
         result["contexts"][ticker] = {"bank": bank, "source_path": DATA_DIR / entry["source"]["file"], "summary": summary, "summary_path": QAG_DIR / entry["summary"]["file"], "distribution": distribution}
     return result
+
+
+def load_benchmark_samples() -> list[Sample]:
+    """Build one stable sample per question, in manifest and bank order."""
+    benchmark = load_and_validate_benchmark()
+    samples: list[Sample] = []
+    for ticker, context in benchmark["contexts"].items():
+        source_text = context["source_path"].read_text(encoding="utf-8")
+        summary_text = json.dumps(context["summary"], indent=2)
+        manifest_context = benchmark["manifest"]["contexts"][ticker]
+        for question in context["bank"]["questions"]:
+            samples.append(Sample(
+                id=question["id"],
+                input=question["proposition"],
+                target="",
+                metadata={
+                    "benchmark_id": BENCHMARK_ID,
+                    "benchmark_version": BENCHMARK_VERSION,
+                    "bank_id": context["bank"]["bank_id"],
+                    "question": question,
+                    "ticker": ticker,
+                    "fiscal_period": manifest_context["fiscal_period"],
+                    "contexts": {"source": source_text, "summary": summary_text},
+                    "context_identities": {
+                        kind: dict(manifest_context[kind]) for kind in TRIAL_KINDS
+                    },
+                    "prompt_builder": f"{build_answer_prompt.__module__}.{build_answer_prompt.__name__}",
+                    "scorer_path": f"{__name__}.fixed_question_answering_scorer",
+                    "generation_settings": dict(GENERATION_SETTINGS),
+                },
+            ))
+    return samples
+
+
+def _validate_sample_context_identities(metadata: dict[str, Any]) -> None:
+    """Fail closed if a sample's retained identities differ from the manifest."""
+    manifest_context = load_and_validate_benchmark()["manifest"]["contexts"][metadata["ticker"]]
+    for kind in TRIAL_KINDS:
+        if metadata["context_identities"][kind] != manifest_context[kind]:
+            raise ValueError(f"{metadata['question']['id']}: {kind} context identity changed")
+
+
+@solver
+def paired_context_answering() -> Any:
+    """Run two independent, one-context generations and retain either output or error."""
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        del generate  # Direct calls guarantee a fresh message list for each trial.
+        _validate_sample_context_identities(state.metadata)
+        model = get_model()
+        trials: dict[str, dict[str, Any]] = {}
+        for kind in TRIAL_KINDS:
+            prompt = build_answer_prompt(
+                state.metadata["question"]["proposition"],
+                state.metadata["contexts"][kind],
+            )
+            try:
+                output = await model.generate(
+                    prompt,
+                    config=GenerateConfig(
+                        temperature=GENERATION_SETTINGS["temperature"],
+                        response_schema=ANSWER_RESPONSE_SCHEMA,
+                    ),
+                )
+                trials[kind] = {
+                    "prompt": prompt,
+                    "raw_response": output.completion,
+                    "provider_reported_model": output.model,
+                    "runtime_error": output.error,
+                }
+            except Exception as exc:  # Preserve one failed call without erasing its pair.
+                trials[kind] = {
+                    "prompt": prompt,
+                    "raw_response": "",
+                    "provider_reported_model": None,
+                    "runtime_error": f"{type(exc).__name__}: {exc}",
+                }
+        state.metadata["trial_execution"] = trials
+        state.output = ModelOutput(
+            model=str(state.model),
+            completion=json.dumps(trials, separators=(",", ":")),
+        )
+        return state
+    return solve
+
+
+def _trial_execution(state: TaskState) -> dict[str, dict[str, Any]]:
+    trials = state.metadata.get("trial_execution")
+    if trials is None:
+        trials = json.loads(state.output.completion)
+    if not isinstance(trials, dict) or set(trials) != set(TRIAL_KINDS):
+        raise ValueError("paired trial output must contain exactly source and summary")
+    return trials
+
+
+@scorer(metrics={})
+def fixed_question_answering_scorer() -> Any:
+    """Score each context independently and retain a complete paired audit record."""
+    async def score(state: TaskState, target: Target) -> Score:
+        del target
+        _validate_sample_context_identities(state.metadata)
+        executions = _trial_execution(state)
+        trial_records: dict[str, dict[str, Any]] = {}
+        values: dict[str, float] = {}
+        for kind in TRIAL_KINDS:
+            execution = executions[kind]
+            result = evaluate_context_answer(
+                execution.get("raw_response", ""), state.metadata["question"], kind
+            )
+            runtime_error = execution.get("runtime_error")
+            result["complete_prompt"] = execution["prompt"]
+            result["runtime_error"] = runtime_error
+            result["provider_reported_model"] = execution.get("provider_reported_model")
+            trial_records[kind] = result
+            values[f"{kind}_correct"] = 1.0 if result["correct"] is True else 0.0
+            values[f"{kind}_evaluable"] = 1.0 if result["evaluable"] and not runtime_error else 0.0
+        metadata = {
+            "benchmark": {
+                "id": state.metadata["benchmark_id"],
+                "version": state.metadata["benchmark_version"],
+                "bank_id": state.metadata["bank_id"],
+                "question_id": state.metadata["question"]["id"],
+            },
+            "question": state.metadata["question"],
+            "context_identities": state.metadata["context_identities"],
+            "evaluator": {"model": str(state.model), "settings": GENERATION_SETTINGS},
+            "response_schema": ANSWER_RESPONSE_SCHEMA,
+            "trials": trial_records,
+            "component_values": values,
+        }
+        return Score(value=values, answer=state.output.completion, metadata=metadata)
+    return score
+
+
+def _ratio_report(numerator: int, denominator: int) -> dict[str, Any]:
+    return {
+        "numerator": numerator,
+        "denominator": denominator,
+        "value": numerator / denominator if denominator else None,
+    }
+
+
+def aggregate_calibration_reporting(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Report context calibration separately, including all requested strata."""
+    def report(selected: list[dict[str, Any]], kind: str) -> dict[str, Any]:
+        trials = [record["trials"][kind] for record in selected]
+        evaluable = [trial for trial in trials if trial["evaluable"] and not trial.get("runtime_error")]
+        matrix = {
+            expected: {predicted: 0 for predicted in sorted(ANSWER_ENUM)}
+            for expected in sorted(ANSWER_ENUM)
+        }
+        for trial in evaluable:
+            matrix[trial["expected_answer"]][trial["predicted_answer"]] += 1
+        recall = {
+            label: _ratio_report(matrix[label][label], sum(matrix[label].values()))
+            for label in sorted(ANSWER_ENUM)
+        }
+        return {
+            "question_count": len(selected),
+            "trial_count": len(trials),
+            "evaluable_count": len(evaluable),
+            "non_evaluable_count": len(trials) - len(evaluable),
+            "accuracy": _ratio_report(sum(t["correct"] is True for t in evaluable), len(evaluable)),
+            "confusion_matrix": matrix,
+            "per_label_recall": recall,
+        }
+
+    def dimensions(record: dict[str, Any]) -> dict[str, str]:
+        question = record["question"]
+        return {
+            "ticker": record["trials"]["source"]["aggregate_dimensions"]["ticker"],
+            "category": question["category"],
+            "materiality": question["materiality"],
+        }
+
+    result: dict[str, Any] = {
+        "source": report(records, "source"),
+        "summary": report(records, "summary"),
+        "strata": {},
+    }
+    for dimension in ("ticker", "category", "materiality"):
+        values = sorted({dimensions(record)[dimension] for record in records})
+        result["strata"][dimension] = {
+            value: {
+                kind: report([r for r in records if dimensions(r)[dimension] == value], kind)
+                for kind in TRIAL_KINDS
+            }
+            for value in values
+        }
+    return result
+
+
+@task
+def fixed_question_coverage_answering() -> Task:
+    """Calibrate fixed-question answering over paired source and summary contexts."""
+    return Task(
+        dataset=load_benchmark_samples(),
+        solver=paired_context_answering(),
+        scorer=fixed_question_answering_scorer(),
+        config=GenerateConfig(
+            temperature=GENERATION_SETTINGS["temperature"],
+            response_schema=ANSWER_RESPONSE_SCHEMA,
+        ),
+    )

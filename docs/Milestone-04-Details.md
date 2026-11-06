@@ -436,6 +436,18 @@ including counts, denominators, expected-answer, ticker, category, and
 materiality breakdowns. This stage measures answerer reliability; it does not
 yet produce a candidate-summary coverage score.
 
+The runnable implementation is
+`src/inspect_finance_evals/evals/milestone_04c1_fixed_question_coverage.py@fixed_question_coverage_answering`.
+It uses frozen bank version `2.0.0`: 72 questions (24 per ticker), with two
+isolated trials per question and 144 calls per complete epoch. Its manifest,
+banks, locked structured summaries, and adjudication guide live in
+`data/qag_coverage_benchmark/v1/`; the manifest references digest-locked source
+transcripts in `data/earnings_call_transcripts/`. Generation uses temperature
+zero and the strict `milestone_04c1_answer` schema. Run it sequentially with
+`--max-samples 1 --max-connections 1`, retain all sample logs, and limit
+interpretation to answering calibration over these frozen artifacts and the
+recorded model configuration.
+
 ### 4C.2: Fixed-source, fixed-summary, source-derived question generation
 
 Keep the same source and summary fixed, but ask candidate models to generate

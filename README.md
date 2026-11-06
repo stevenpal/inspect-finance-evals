@@ -520,6 +520,39 @@ uv run inspect log list --log-dir logs/milestone_04b3
 uv run inspect view --log-dir logs/milestone_04b3
 ```
 
+## Milestone 4C.1: fixed-question coverage answering
+
+The frozen `2.0.0` bank contains 72 reviewed questions (24 each for AAPL,
+MSFT, and GOOG). Each sample makes two independent calls, so one complete epoch
+contains 144 trials. The manifest, question banks, locked summaries, and
+adjudication guide are under `data/qag_coverage_benchmark/v1/`; source
+transcripts are under `data/earnings_call_transcripts/` and are digest-locked
+by the manifest.
+
+Run the focused contract, dataset, task, scorer, and reporting tests, then
+confirm Inspect discovers the task:
+
+```console
+uv run pytest tests/test_milestone_04c1_answerer_contract.py tests/test_milestone_04c1_question_banks.py tests/test_milestone_04c1_inspect_task.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04c1_fixed_question_coverage.py
+```
+
+Run a complete sequential epoch with the locked one-field response schema and
+temperature zero:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c1_fixed_question_coverage.py@fixed_question_coverage_answering --model ollama/gemma4:e4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c1
+```
+
+Use `--limit 1` or `--sample-id aapl-q01` for a one-question smoke test.
+
+Retain sample logs. Report source- and summary-context accuracy, denominators,
+confusion matrices, per-label recall, and ticker/category/materiality strata
+separately. These results characterize answering behavior only for the frozen
+transcripts, summaries, questions, model, and settings. They are not a
+candidate-summary coverage or alignment score and do not validate end-to-end
+QAG.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
