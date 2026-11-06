@@ -2,13 +2,13 @@
 
 ## 1. Generation Contract and Diagnostics
 
-- [ ] 1.1 Add the 4C.2 response schema, category and materiality definitions, fictional positive examples, bad-versus-good atomicity example, and source-only prompt builder in a new evaluation module; verify focused contract tests assert exact fields, enums, 16–24 items, explicit attribution guidance, and absence of real benchmark facts from examples.
-- [ ] 1.2 Implement pure response parsing and independent JSON, top-level shape, item shape, count, enum, and evidence-reference diagnostics with no repair or coercion; verify parameterized tests cover malformed JSON, extra fields, invalid values, duplicate and unavailable paragraphs, partial diagnostics, and valid responses.
+- [x] 1.1 Add the 4C.2 response schema, category and materiality definitions, fictional positive examples, bad-versus-good atomicity example, and source-only prompt builder in a new evaluation module; verify focused contract tests assert exact fields, enums, 16–24 items, explicit attribution guidance, and absence of real benchmark facts from examples.
+- [x] 1.2 Implement pure response parsing and independent JSON, top-level shape, item shape, count, enum, and evidence-reference diagnostics with no repair or coercion; verify parameterized tests cover malformed JSON, extra fields, invalid values, duplicate and unavailable paragraphs, partial diagnostics, and valid responses.
 
 ## 2. Locked Dataset and Inspect Task
 
-- [ ] 2.1 Build one stable sample per AAPL, MSFT, and GOOG context by reusing the validated 4C.1 manifest and filtering the hidden comparison inventory to source-`yes` propositions; verify dataset tests cover stable order, locked source identities, complete numbered transcripts, control exclusion, and prompt non-leakage of summaries, banks, gold labels, and annotations.
-- [ ] 2.2 Implement the single-call generation solver, diagnostic-only scorer, and discoverable Inspect task with temperature zero, a sufficient output allowance, and strict response schema; verify task tests retain the complete prompt, raw and parsed responses, runtime errors, model settings, ticker-period identity, component diagnostics, and no semantic coverage score.
+- [x] 2.1 Build one stable sample per AAPL, MSFT, and GOOG context by reusing the validated 4C.1 manifest and filtering the hidden comparison inventory to source-`yes` propositions; verify dataset tests cover stable order, locked source identities, complete numbered transcripts, control exclusion, and prompt non-leakage of summaries, banks, gold labels, and annotations.
+- [x] 2.2 Implement the single-call generation solver, diagnostic-only scorer, and discoverable Inspect task with temperature zero, a sufficient output allowance, and strict response schema; verify task tests retain the complete prompt, raw and parsed responses, runtime errors, model settings, ticker-period identity, component diagnostics, and no semantic coverage score.
 
 ## 3. Manual Review Support
 
