@@ -39,7 +39,7 @@ Use one model call per ticker with temperature zero and a strict provider-assist
 - `materiality`: `critical`, `important`, or `optional`
 - `source_evidence`: a non-empty unique integer array
 
-No model-generated IDs are requested. Stable sample identity belongs to the run; generated item indices can be used for review without implying that generations are durable frozen bank entries. Configure an output allowance large enough for approximately 20 items rather than inheriting the earlier 512-token failure boundary.
+No model-generated IDs are requested. Stable sample identity belongs to the run; generated item indices can be used for review without implying that generations are durable frozen bank entries. Do not configure a task-level output-token cap; let the selected model and provider determine their supported output limit so reasoning-heavy models can finish the strict response.
 
 Alternative considered: one call per category. Four calls would make quota compliance easier but introduce cross-call duplication, prevent global prioritization, and confound question selection with multiple independent generations.
 
@@ -71,7 +71,7 @@ The first run uses one generation per ticker per candidate model. Repeated-run s
 
 ## Risks / Trade-offs
 
-- [A single 16–24-item response may approach provider output limits] -> Use an explicit generous output allowance, retain truncation/runtime failures, and keep propositions concise.
+- [A single 16–24-item response may approach a model or provider output limit] -> Do not impose a task-level cap, retain truncation/runtime failures, and keep propositions concise.
 - [Soft category targets may yield uneven inventories] -> Preserve the natural distribution, report category counts structurally, and review whether imbalance reflects the transcript or poor selection.
 - [Materiality labels are subjective] -> Anchor them to the concise investor-summary purpose and treat agreement as a manual diagnostic rather than gold-scored correctness.
 - [Examples may over-shape generated wording] -> Use fictional facts, vary sentence forms, and evaluate semantic selection rather than stylistic similarity.

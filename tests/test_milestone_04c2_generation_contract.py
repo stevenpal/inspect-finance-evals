@@ -71,10 +71,9 @@ def test_examples_are_fictional_span_categories_and_teach_atomicity() -> None:
     )
 
 
-def test_generation_settings_use_strict_schema_and_sufficient_output_allowance() -> None:
+def test_generation_settings_use_strict_schema_without_task_output_cap() -> None:
     assert qag.GENERATION_SETTINGS == {
         "temperature": 0,
-        "max_tokens": 4096,
         "response_schema": qag.QUESTION_GENERATION_RESPONSE_SCHEMA["name"],
     }
     assert qag.QUESTION_GENERATION_RESPONSE_SCHEMA["strict"] is True

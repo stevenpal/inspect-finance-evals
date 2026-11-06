@@ -130,7 +130,7 @@ def test_task_is_discoverable_and_preserves_audit_data_without_semantic_score() 
         "/source_question_generation_scorer"
     )
     assert eval_task.config.temperature == 0
-    assert eval_task.config.max_tokens == qag.MAX_OUTPUT_TOKENS
+    assert eval_task.config.max_tokens is None
     assert (
         eval_task.config.response_schema.name
         == qag.QUESTION_GENERATION_RESPONSE_SCHEMA["name"]
@@ -176,7 +176,7 @@ def test_solver_makes_one_source_only_structured_call(monkeypatch) -> None:
     prompt, config = calls[0]
     assert sample.metadata["complete_transcript"] in prompt
     assert config.temperature == 0
-    assert config.max_tokens == qag.MAX_OUTPUT_TOKENS
+    assert config.max_tokens is None
     assert config.response_schema.name == qag.QUESTION_GENERATION_RESPONSE_SCHEMA["name"]
     assert solved.metadata["generation_execution"]["runtime_error"] is None
 

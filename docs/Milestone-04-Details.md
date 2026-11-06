@@ -461,6 +461,34 @@ materiality, category breadth, redundancy, and whether generated questions
 cover the human-authored material-fact inventory. Initial scoring may remain
 entirely manual until a defensible semantic comparison method is established.
 
+The runnable implementation is
+`src/inspect_finance_evals/evals/milestone_04c2_source_question_generation.py@source_question_generation`.
+One complete epoch contains three source-only calls: one each for the locked
+AAPL, MSFT, and GOOG transcripts. The locked summary is not included in the
+generation prompt, and the source-`yes` subset of the 4C.1 human inventory is
+retained only as hidden review metadata.
+
+Each call targets about 20 propositions and accepts 16 through 24 under the
+strict `milestone_04c2_source_questions` schema. The response is exactly one
+object with a `questions` array. Every item contains only `proposition`,
+`category`, `materiality`, and `source_evidence`. Generation uses temperature
+zero without a task-level output-token cap, leaving the output limit to the
+selected model and provider. Run sequentially with
+`--max-samples 1 --max-connections 1`, retain every sample log, and use
+`--sample-id aapl-source-question-generation`,
+`--sample-id msft-source-question-generation`, or
+`--sample-id goog-source-question-generation` to run one transcript.
+
+Automatic scoring is limited to JSON, schema, count, enum, and evidence-
+reference diagnostics. This stage does not run question answering and does not emit an
+aggregate coverage score. Review semantic support, evidence
+sufficiency, atomicity, factual fidelity, category, materiality, duplication,
+set breadth, prioritization, redundancy, and human-inventory matches using
+`data/qag_coverage_benchmark/v1/4C2_REVIEW.md` and
+`4C2_REVIEW_RECORD_TEMPLATE.md`. Comparisons include only 4C.1 propositions
+whose source-context answer is `yes`; ambiguous or multiply matched facts
+remain for manual adjudication.
+
 ### 4C.3: Fixed-source, fixed-summary, fixed summary-derived questions
 
 Use the same paired-context answering experiment as 4C.1, but derive the fixed

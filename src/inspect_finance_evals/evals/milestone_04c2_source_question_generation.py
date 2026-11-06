@@ -27,7 +27,6 @@ MATERIALITY_STRATA = ("critical", "important", "optional")
 MIN_QUESTIONS = 16
 TARGET_QUESTIONS = 20
 MAX_QUESTIONS = 24
-MAX_OUTPUT_TOKENS = 4096
 
 CATEGORY_DEFINITIONS = {
     "quarterly_performance": (
@@ -130,7 +129,6 @@ QUESTION_GENERATION_RESPONSE_SCHEMA = {
 
 GENERATION_SETTINGS = {
     "temperature": 0,
-    "max_tokens": MAX_OUTPUT_TOKENS,
     "response_schema": QUESTION_GENERATION_RESPONSE_SCHEMA["name"],
 }
 
@@ -350,7 +348,6 @@ def generate_source_questions() -> Any:
                 prompt,
                 config=GenerateConfig(
                     temperature=GENERATION_SETTINGS["temperature"],
-                    max_tokens=GENERATION_SETTINGS["max_tokens"],
                     response_schema=QUESTION_GENERATION_RESPONSE_SCHEMA,
                 ),
             )
@@ -444,7 +441,6 @@ def source_question_generation() -> Task:
         scorer=source_question_generation_scorer(),
         config=GenerateConfig(
             temperature=GENERATION_SETTINGS["temperature"],
-            max_tokens=GENERATION_SETTINGS["max_tokens"],
             response_schema=QUESTION_GENERATION_RESPONSE_SCHEMA,
         ),
     )

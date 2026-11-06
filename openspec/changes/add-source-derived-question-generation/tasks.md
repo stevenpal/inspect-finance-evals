@@ -8,12 +8,12 @@
 ## 2. Locked Dataset and Inspect Task
 
 - [x] 2.1 Build one stable sample per AAPL, MSFT, and GOOG context by reusing the validated 4C.1 manifest and filtering the hidden comparison inventory to source-`yes` propositions; verify dataset tests cover stable order, locked source identities, complete numbered transcripts, control exclusion, and prompt non-leakage of summaries, banks, gold labels, and annotations.
-- [x] 2.2 Implement the single-call generation solver, diagnostic-only scorer, and discoverable Inspect task with temperature zero, a sufficient output allowance, and strict response schema; verify task tests retain the complete prompt, raw and parsed responses, runtime errors, model settings, ticker-period identity, component diagnostics, and no semantic coverage score.
+- [x] 2.2 Implement the single-call generation solver, diagnostic-only scorer, and discoverable Inspect task with temperature zero, no task-level output-token cap, and a strict response schema; verify task tests retain the complete prompt, raw and parsed responses, runtime errors, model settings, ticker-period identity, component diagnostics, and no semantic coverage score.
 
 ## 3. Manual Review Support
 
-- [ ] 3.1 Add a 4C.2 review guide and review-record template beside the QAG benchmark documentation covering item support, evidence sufficiency, atomicity, fidelity, category, materiality, duplication, set breadth, prioritization, redundancy, and semantic inventory matches; verify documentation tests require source-`yes` comparison only and explicit treatment of ambiguous mappings without automatic adjudication.
-- [ ] 3.2 Update the milestone details with the runnable 4C.2 task, three-call epoch shape, strict output contract, sequential-run guidance, and interpretation boundary; verify documentation tests confirm that generation remains source-only and separate from question answering and aggregate coverage scoring.
+- [x] 3.1 Add a 4C.2 review guide and review-record template beside the QAG benchmark documentation covering item support, evidence sufficiency, atomicity, fidelity, category, materiality, duplication, set breadth, prioritization, redundancy, and semantic inventory matches; verify documentation tests require source-`yes` comparison only and explicit treatment of ambiguous mappings without automatic adjudication.
+- [x] 3.2 Update the milestone details with the runnable 4C.2 task, three-call epoch shape, strict output contract, sequential-run guidance, and interpretation boundary; verify documentation tests confirm that generation remains source-only and separate from question answering and aggregate coverage scoring.
 
 ## 4. Integrated Validation and Learning Run
 
