@@ -79,6 +79,12 @@ The summary trial's predicted `yes` rate is not labeled a coverage score in 4C.1
 
 Visible input contains fixed instructions, one proposition, and exactly one serialized context. Hidden metadata contains both gold answers, evidence, category, materiality, context digests, and annotation provenance. Records retain both prompts and all raw, parsed, diagnostic, expected, and predicted values.
 
+### Use gemma4:e2b for the required local calibration epoch
+
+Designate `ollama/gemma4:e2b` as the local evaluator required for milestone acceptance. A complete sequential epoch over the 72-question bank produces 144 independent trials and is sufficient to exercise the retained-record, adjudication, and reporting workflow without imposing the substantially longer local runtime of `gemma4:e4b`.
+
+Larger local models may be run as optional comparisons, but they are not required for milestone 4C.1 acceptance. This choice limits the findings to the designated e2b model and does not change the model-agnostic benchmark or response contract.
+
 ## Risks / Trade-offs
 
 - **[A proposition can be interpreted differently from its annotation]** -> Require atomic wording, evidence-linked human review, debatable-item notes, and question versioning.

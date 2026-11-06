@@ -19,7 +19,7 @@ from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries 
 
 QAG_DIR = Path(__file__).resolve().parents[3] / "data" / "qag_coverage_benchmark" / "v1"
 MANIFEST_PATH = QAG_DIR / "manifest.json"
-BENCHMARK_VERSION = "2.0.0"
+BENCHMARK_VERSION = "2.0.1"
 MATERIALITY_STRATA = {"critical", "important", "optional"}
 ANSWER_ENUM = {"yes", "no", "idk"}
 ANSWERING_INSTRUCTIONS = """Decide whether the supplied context supports the proposition.

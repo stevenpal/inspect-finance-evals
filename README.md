@@ -522,7 +522,7 @@ uv run inspect view --log-dir logs/milestone_04b3
 
 ## Milestone 4C.1: fixed-question coverage answering
 
-The frozen `2.0.0` bank contains 72 reviewed questions (24 each for AAPL,
+The frozen `2.0.1` bank contains 72 reviewed questions (24 each for AAPL,
 MSFT, and GOOG). Each sample makes two independent calls, so one complete epoch
 contains 144 trials. The manifest, question banks, locked summaries, and
 adjudication guide are under `data/qag_coverage_benchmark/v1/`; source
@@ -541,10 +541,12 @@ Run a complete sequential epoch with the locked one-field response schema and
 temperature zero:
 
 ```console
-uv run inspect eval src/inspect_finance_evals/evals/milestone_04c1_fixed_question_coverage.py@fixed_question_coverage_answering --model ollama/gemma4:e4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c1
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c1_fixed_question_coverage.py@fixed_question_coverage_answering --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c1
 ```
 
 Use `--limit 1` or `--sample-id aapl-q01` for a one-question smoke test.
+Larger-model runs are optional comparisons and are not required for milestone
+acceptance.
 
 Retain sample logs. Report source- and summary-context accuracy, denominators,
 confusion matrices, per-label recall, and ticker/category/materiality strata

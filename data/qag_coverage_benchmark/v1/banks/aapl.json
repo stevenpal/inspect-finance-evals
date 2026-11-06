@@ -1,6 +1,6 @@
 {
   "bank_id": "aapl-fy2026-fixed-material-questions",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "ticker": "AAPL",
   "fiscal_period": "FY2026 Q3",
   "questions": [
@@ -109,8 +109,8 @@
         12
       ],
       "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "summary_expected_answer": "idk",
+      "annotation_note": "The transcript states the Services figures, but the locked summary omits them; the summary label was corrected to idk during post-run adjudication."
     },
     {
       "id": "aapl-q10",
@@ -121,8 +121,8 @@
         12
       ],
       "source_expected_answer": "yes",
-      "summary_expected_answer": "yes",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "summary_expected_answer": "idk",
+      "annotation_note": "The transcript states the Services growth rate, but the locked summary omits it; the summary label was corrected to idk during post-run adjudication."
     },
     {
       "id": "aapl-q11",
@@ -168,9 +168,9 @@
       "source_evidence": [
         35
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "no",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "Contradicted-value control: the transcript gives a different gross-margin range; the source label was corrected to no during post-run adjudication."
     },
     {
       "id": "aapl-q15",
@@ -178,11 +178,11 @@
       "category": "outlook",
       "materiality": "important",
       "source_evidence": [
-        35
+        28
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "no",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "Contradicted-value control: transcript paragraph 28 gives a different operating-expense range; the evidence reference and source label were corrected during post-run adjudication."
     },
     {
       "id": "aapl-q16",

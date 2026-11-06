@@ -1,12 +1,12 @@
 {
   "benchmark_id": "milestone-04c1-fixed-question-answering",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "contexts": {
     "AAPL": {
       "fiscal_period": "FY2026 Q3",
       "bank": {
         "file": "banks/aapl.json",
-        "sha256": "c3fdd7a65491d5b42ae1c5bfc54c62b411d6818b595a559ffbcbaf42e41d8e82",
+        "sha256": "eccb1f1dbd272ae1d6ec9aac19e136e395d7102b52c429ec698e598148fb735f",
         "ticker": "AAPL",
         "fiscal_period": "FY2026 Q3"
       },
@@ -27,7 +27,7 @@
       "fiscal_period": "FY2026 Q4",
       "bank": {
         "file": "banks/msft.json",
-        "sha256": "acbd7723b060cbe163d5670256fc562e50aa962469cae2d0068ceb29ac05f754",
+        "sha256": "729cc5dd4dc003ce96fb9d4b6c87e176a4fc51936e51e5e31eb34f684d6d0736",
         "ticker": "MSFT",
         "fiscal_period": "FY2026 Q4"
       },
@@ -48,7 +48,7 @@
       "fiscal_period": "FY2026 Q2",
       "bank": {
         "file": "banks/goog.json",
-        "sha256": "c825819ac57dfb01d8fb9755fa0c06d6711ba35d0ec12b3f4af0b6d7df8ce39f",
+        "sha256": "8b9f2c7a3c1e82502964c3ee7504accd274516d26fbac30c6ff1009fe178d493",
         "ticker": "GOOG",
         "fiscal_period": "FY2026 Q2"
       },

@@ -1,6 +1,6 @@
 {
   "bank_id": "msft-fy2026-fixed-material-questions",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "ticker": "MSFT",
   "fiscal_period": "FY2026 Q4",
   "questions": [
@@ -168,9 +168,9 @@
       "source_evidence": [
         29
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "no",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "Contradicted-value control: the transcript reports a different Microsoft Cloud revenue value; the source label was corrected to no during post-run adjudication."
     },
     {
       "id": "msft-q15",
@@ -192,9 +192,9 @@
       "source_evidence": [
         29
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "no",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "Contradicted-value control: the transcript reports a different Productivity and Business Processes revenue value; the source label was corrected to no during post-run adjudication."
     },
     {
       "id": "msft-q17",
@@ -204,9 +204,9 @@
       "source_evidence": [
         29
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "no",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "Contradicted-value control: the transcript reports a different More Personal Computing revenue value; the source label was corrected to no during post-run adjudication."
     },
     {
       "id": "msft-q18",

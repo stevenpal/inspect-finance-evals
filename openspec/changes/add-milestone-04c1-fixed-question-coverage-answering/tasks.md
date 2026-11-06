@@ -28,9 +28,9 @@
 
 ## 5. Verification and initial calibration experiment
 
-- [ ] 5.1 Run the complete automated test suite and strict OpenSpec validation; verify both pass and the task remains offline and reproducible.
-- [ ] 5.2 Run one complete sequential epoch for each designated local evaluator over every question and both trials; verify each expected trial has a retained result or explicit runtime-error record.
-- [ ] 5.3 Adjudicate every malformed response and gold-answer disagreement, correct and re-freeze confirmed benchmark defects, and document question-level plus stratified source/summary findings without making coverage, alignment, end-to-end QAG, or research-validity claims.
+- [x] 5.1 Run the complete automated test suite and strict OpenSpec validation; verify both pass and the task remains offline and reproducible.
+- [x] 5.2 Run one complete sequential epoch with the designated `ollama/gemma4:e2b` local evaluator over every question and both trials; verify each expected trial has a retained result or explicit runtime-error record. Larger-model runs are optional comparisons and are not required for milestone acceptance.
+- [x] 5.3 Adjudicate every malformed response and gold-answer disagreement, correct and re-freeze confirmed benchmark defects, and document question-level plus stratified source/summary findings without making coverage, alignment, end-to-end QAG, or research-validity claims.
 
 ## Workflow follow-up
 

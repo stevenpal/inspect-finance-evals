@@ -1,6 +1,6 @@
 # Milestone 4C.1 adjudication guide
 
-This directory is the frozen, offline input to the fixed-question answering calibration. Version `2.0.0` replaces the earlier open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate design. Gold fields are annotation data and must never be included in evaluator prompts.
+This directory is the frozen, offline input to the fixed-question answering calibration. Version `2.0.1` incorporates gold-label corrections from post-run adjudication; version `2.0.0` replaced the earlier open-question, reference-answer, baseline-vector, mutation-override, and 4B-candidate design. Gold fields are annotation data and must never be included in evaluator prompts.
 
 ## Answer semantics
 

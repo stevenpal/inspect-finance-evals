@@ -1,6 +1,6 @@
 {
   "bank_id": "goog-fy2026-fixed-material-questions",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "ticker": "GOOG",
   "fiscal_period": "FY2026 Q2",
   "questions": [
@@ -240,9 +240,9 @@
       "source_evidence": [
         26
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "idk",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "The locked transcript does not establish diluted EPS; the source label was corrected to idk during post-run adjudication."
     },
     {
       "id": "goog-q21",
@@ -252,9 +252,9 @@
       "source_evidence": [
         26
       ],
-      "source_expected_answer": "yes",
+      "source_expected_answer": "idk",
       "summary_expected_answer": "idk",
-      "annotation_note": "Manually reviewed against the locked transcript and summary."
+      "annotation_note": "The locked transcript does not establish net income; the source label was corrected to idk during post-run adjudication."
     },
     {
       "id": "goog-q22",
