@@ -5,37 +5,36 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
-from inspect_ai.model import GenerateConfig, ModelOutput, get_model
+from inspect_ai.model import GenerateConfig, get_model
 from inspect_ai.scorer import Score, Target, scorer
 from inspect_ai.solver import Generate, TaskState, solver
 
 from inspect_finance_evals.evals.milestone_04a1_structured_transcript_summaries import CATEGORY_KEYS, DATA_DIR, parse_transcript_paragraphs
+from inspect_finance_evals.evals.milestone_04c_qag_answering import (
+    ANSWER_BOUNDARY_EXAMPLES,
+    ANSWER_ENUM,
+    ANSWERING_INSTRUCTIONS,
+    ANSWER_RESPONSE_JSON_SCHEMA,
+    TRIAL_KINDS,
+    AnswerDiagnosticResult,
+    build_answer_prompt,
+    diagnose_answer_response,
+    evaluate_context_answer,
+    evaluate_paired_trial_execution,
+    parse_answer_response,
+    read_trial_execution,
+    run_paired_context_trials,
+)
 
 QAG_DIR = Path(__file__).resolve().parents[3] / "data" / "qag_coverage_benchmark" / "v1"
 MANIFEST_PATH = QAG_DIR / "manifest.json"
 BENCHMARK_VERSION = "2.0.1"
 MATERIALITY_STRATA = {"critical", "important", "optional"}
-ANSWER_ENUM = {"yes", "no", "idk"}
-ANSWERING_INSTRUCTIONS = """Decide whether the supplied context supports the proposition.
-Return yes when the context supports it, no when the context contains enough information to contradict it, and idk when the context neither supports nor contradicts it.
-Use only the supplied context. Return exactly one JSON object with the property answer and no explanation or additional properties."""
-ANSWER_BOUNDARY_EXAMPLES = (
-    {"context": "Revenue was $10 billion.", "proposition": "Revenue was $10 billion.", "answer": "yes"},
-    {"context": "Revenue was $10 billion.", "proposition": "Revenue was $12 billion.", "answer": "no"},
-    {"context": "Revenue was $10 billion.", "proposition": "Operating margin was 20%.", "answer": "idk"},
-)
-ANSWER_RESPONSE_JSON_SCHEMA = {
-    "type": "object",
-    "properties": {"answer": {"type": "string", "enum": ["yes", "no", "idk"]}},
-    "required": ["answer"],
-    "additionalProperties": False,
-}
 ANSWER_RESPONSE_SCHEMA = {
     "name": "milestone_04c1_answer",
     "description": "One closed-proposition answer from the supplied context.",
@@ -47,100 +46,6 @@ GENERATION_SETTINGS = {
     "response_schema": ANSWER_RESPONSE_SCHEMA["name"],
 }
 BENCHMARK_ID = "milestone-04c1-fixed-question-answering"
-TRIAL_KINDS = ("source", "summary")
-
-
-@dataclass(frozen=True)
-class AnswerDiagnosticResult:
-    raw_response: str
-    parsed_response: Any | None
-    predicted_answer: str | None
-    values: dict[str, bool | None]
-    details: dict[str, dict[str, Any]]
-
-
-def build_answer_prompt(proposition: str, context: str) -> str:
-    """Build a one-context prompt without benchmark annotation metadata."""
-    examples = "\n\n".join(
-        f"Example {index}:\nContext: {example['context']}\nProposition: {example['proposition']}\nResponse: {json.dumps({'answer': example['answer']}, separators=(',', ':'))}"
-        for index, example in enumerate(ANSWER_BOUNDARY_EXAMPLES, start=1)
-    )
-    return (
-        f"{ANSWERING_INSTRUCTIONS}\n\n"
-        f"{examples}\n\n"
-        f"## PROPOSITION\n{proposition}\n\n"
-        f"## CONTEXT\n{context}"
-    )
-
-
-def parse_answer_response(raw_response: str) -> Any | None:
-    """Parse JSON only; never extract, repair, or coerce an answer."""
-    try:
-        return json.loads(raw_response)
-    except (json.JSONDecodeError, TypeError):
-        return None
-
-
-def diagnose_answer_response(raw_response: str) -> AnswerDiagnosticResult:
-    """Report independently checkable JSON, exact-schema, and enum diagnostics."""
-    parsed = parse_answer_response(raw_response)
-    json_valid = parsed is not None
-    exact_schema = isinstance(parsed, dict) and set(parsed) == {"answer"}
-    enum_valid = isinstance(parsed, dict) and parsed.get("answer") in ANSWER_ENUM
-    predicted = parsed["answer"] if exact_schema and enum_valid else None
-    details = {
-        "json_valid": {"status": "passed" if json_valid else "failed"},
-        "exact_schema": {
-            "status": "passed" if exact_schema else "failed",
-            "expected_properties": ["answer"],
-            "actual_properties": sorted(parsed) if isinstance(parsed, dict) else None,
-        },
-        "enum_valid": {
-            "status": "passed" if enum_valid else "failed",
-            "allowed_values": sorted(ANSWER_ENUM),
-            "actual_value": parsed.get("answer") if isinstance(parsed, dict) else None,
-        },
-    }
-    return AnswerDiagnosticResult(
-        raw_response=raw_response,
-        parsed_response=parsed,
-        predicted_answer=predicted,
-        values={"json_valid": json_valid, "exact_schema": exact_schema, "enum_valid": enum_valid},
-        details=details,
-    )
-
-
-def evaluate_context_answer(raw_response: str, question: dict[str, Any], context_kind: str) -> dict[str, Any]:
-    """Compare a valid prediction only with the gold label for its supplied context."""
-    if context_kind not in {"source", "summary"}:
-        raise ValueError("context kind must be source or summary")
-    expected = question[f"{context_kind}_expected_answer"]
-    diagnostics = diagnose_answer_response(raw_response)
-    evaluable = diagnostics.predicted_answer is not None
-    return {
-        "question_id": question["id"],
-        "context_kind": context_kind,
-        "expected_answer": expected,
-        "predicted_answer": diagnostics.predicted_answer,
-        "evaluable": evaluable,
-        "correct": diagnostics.predicted_answer == expected if evaluable else None,
-        "gold_provenance": "human_reviewed_context_specific_annotation",
-        "hidden_annotation": {
-            "source_expected_answer": question["source_expected_answer"],
-            "summary_expected_answer": question["summary_expected_answer"],
-            "source_evidence": list(question["source_evidence"]),
-            "category": question["category"],
-            "materiality": question["materiality"],
-        },
-        "aggregate_dimensions": {
-            "ticker": question["id"].split("-", 1)[0].upper(),
-            "category": question["category"],
-            "materiality": question["materiality"],
-        },
-        "raw_response": diagnostics.raw_response,
-        "parsed_response": diagnostics.parsed_response,
-        "diagnostics": {"values": diagnostics.values, "details": diagnostics.details},
-    }
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -300,50 +205,18 @@ def paired_context_answering() -> Any:
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         del generate  # Direct calls guarantee a fresh message list for each trial.
         _validate_sample_context_identities(state.metadata)
-        model = get_model()
-        trials: dict[str, dict[str, Any]] = {}
-        for kind in TRIAL_KINDS:
-            prompt = build_answer_prompt(
-                state.metadata["question"]["proposition"],
-                state.metadata["contexts"][kind],
-            )
-            try:
-                output = await model.generate(
-                    prompt,
-                    config=GenerateConfig(
-                        temperature=GENERATION_SETTINGS["temperature"],
-                        response_schema=ANSWER_RESPONSE_SCHEMA,
-                    ),
-                )
-                trials[kind] = {
-                    "prompt": prompt,
-                    "raw_response": output.completion,
-                    "provider_reported_model": output.model,
-                    "runtime_error": output.error,
-                }
-            except Exception as exc:  # Preserve one failed call without erasing its pair.
-                trials[kind] = {
-                    "prompt": prompt,
-                    "raw_response": "",
-                    "provider_reported_model": None,
-                    "runtime_error": f"{type(exc).__name__}: {exc}",
-                }
-        state.metadata["trial_execution"] = trials
-        state.output = ModelOutput(
-            model=str(state.model),
-            completion=json.dumps(trials, separators=(",", ":")),
+        return await run_paired_context_trials(
+            state,
+            model=get_model(),
+            response_schema=ANSWER_RESPONSE_SCHEMA,
+            temperature=GENERATION_SETTINGS["temperature"],
+            prompt_builder=build_answer_prompt,
         )
-        return state
     return solve
 
 
 def _trial_execution(state: TaskState) -> dict[str, dict[str, Any]]:
-    trials = state.metadata.get("trial_execution")
-    if trials is None:
-        trials = json.loads(state.output.completion)
-    if not isinstance(trials, dict) or set(trials) != set(TRIAL_KINDS):
-        raise ValueError("paired trial output must contain exactly source and summary")
-    return trials
+    return read_trial_execution(state)
 
 
 @scorer(metrics={})
@@ -353,20 +226,11 @@ def fixed_question_answering_scorer() -> Any:
         del target
         _validate_sample_context_identities(state.metadata)
         executions = _trial_execution(state)
-        trial_records: dict[str, dict[str, Any]] = {}
-        values: dict[str, float] = {}
-        for kind in TRIAL_KINDS:
-            execution = executions[kind]
-            result = evaluate_context_answer(
-                execution.get("raw_response", ""), state.metadata["question"], kind
-            )
-            runtime_error = execution.get("runtime_error")
-            result["complete_prompt"] = execution["prompt"]
-            result["runtime_error"] = runtime_error
-            result["provider_reported_model"] = execution.get("provider_reported_model")
-            trial_records[kind] = result
-            values[f"{kind}_correct"] = 1.0 if result["correct"] is True else 0.0
-            values[f"{kind}_evaluable"] = 1.0 if result["evaluable"] and not runtime_error else 0.0
+        trial_records, values = evaluate_paired_trial_execution(
+            executions,
+            state.metadata["question"],
+            answer_evaluator=evaluate_context_answer,
+        )
         metadata = {
             "benchmark": {
                 "id": state.metadata["benchmark_id"],

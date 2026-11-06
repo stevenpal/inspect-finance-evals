@@ -2,8 +2,8 @@
 
 ## 1. Shared Answering Contract
 
-- [ ] 1.1 Extract the context-agnostic prompt, strict response schema, parsing, and answer-diagnostic primitives into a shared QAG answering component while preserving the 4C.1 public task contract; verify the existing 4C.1 answerer-contract and Inspect-task tests pass unchanged.
-- [ ] 1.2 Share the paired isolated-trial and context-specific scoring mechanics without sharing milestone-specific benchmark policy; verify tests demonstrate fresh source and summary calls, hidden-gold isolation, retained one-sided runtime failures, and unchanged 4C.1 audit metadata.
+- [x] 1.1 Extract the context-agnostic prompt, strict response schema, parsing, and answer-diagnostic primitives into a shared QAG answering component while preserving the 4C.1 public task contract; verify the existing 4C.1 answerer-contract and Inspect-task tests pass unchanged.
+- [x] 1.2 Share the paired isolated-trial and context-specific scoring mechanics without sharing milestone-specific benchmark policy; verify tests demonstrate fresh source and summary calls, hidden-gold isolation, retained one-sided runtime failures, and unchanged 4C.1 audit metadata.
 
 ## 2. Frozen 4C.3 Benchmark
 
