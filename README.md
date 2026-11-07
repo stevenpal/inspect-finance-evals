@@ -555,6 +555,54 @@ transcripts, summaries, questions, model, and settings. They are not a
 candidate-summary coverage or alignment score and do not validate end-to-end
 QAG.
 
+## Milestone 4C.3: summary-derived question answering
+
+The self-contained `1.0.0` alignment benchmark under
+`data/qag_alignment_benchmark/v1/` contains 36 reviewed samples: 12 each for
+AAPL, MSFT, and GOOG. Each sample makes two fresh calls, source first and
+summary second, so one complete epoch contains 72 model calls. Every ticker bank
+contains eight positive summary claims, two contradiction controls, one
+source-supported summary-omission control, and one both-context-unanswerable
+control (`8/2/1/1`). Summary gold is therefore eight `yes`, two `no`, and two
+`idk` per ticker, while all three source labels are represented.
+
+Run the focused tests and confirm Inspect discovers the registered task:
+
+```console
+uv run pytest tests/test_milestone_04c3_alignment_banks.py tests/test_milestone_04c3_inspect_task.py tests/test_milestone_04c_qag_answering.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04c3_summary_question_answering.py
+```
+
+Run one AAPL sample first. The sample still makes its paired source and summary
+calls:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c3_summary_question_answering.py@summary_question_answering --model ollama/gemma4:e2b --sample-id aapl-a01 --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c3/e2b
+```
+
+Then run complete epochs sequentially. Run one model at a time; the smaller bank
+also makes an optional e4b comparison practical without mixing model identities
+in one retained run:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c3_summary_question_answering.py@summary_question_answering --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c3/e2b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c3_summary_question_answering.py@summary_question_answering --model ollama/gemma4:e4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c3/e4b
+```
+
+Do not use `--no-log-samples`. Retain complete prompts, raw and parsed
+responses, runtime errors, provider-reported model names, context identities,
+and structural diagnostics. Report source and summary counts, denominators,
+accuracy, confusion matrices, and per-label recall separately, with strata for
+ticker, expected answer, category, materiality, and proposition kind. Positive
+items and diagnostic controls must remain separately visible.
+
+These results calibrate fixed summary-derived proposition answering only over
+the locked transcript-summary pairs. They do not evaluate proposition
+generation, score an arbitrary candidate summary, emit an alignment or
+end-to-end QAG score, or establish general model validity. See
+`data/qag_alignment_benchmark/v1/SMOKE_RUN.md` for the run checklist and log
+review commands.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

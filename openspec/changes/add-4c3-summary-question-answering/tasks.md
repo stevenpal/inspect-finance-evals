@@ -14,12 +14,12 @@
 
 ## 3. Milestone 4C.3 Evaluation
 
-- [ ] 3.1 Implement the milestone 4C.3 dataset loader with 36 stably ordered samples and two digest-locked contexts per sample; verify tests cover exact sample counts, IDs, metadata, canonical context reuse, proposition-kind classification, and prompt isolation.
-- [ ] 3.2 Implement the registered 4C.3 Inspect task, paired solver, and scorer using temperature zero and the strict answer schema; verify task tests cover 72 calls per complete epoch, context-specific comparison, malformed-response diagnostics, runtime errors, and complete reconstruction metadata.
-- [ ] 3.3 Implement separate source- and summary-context calibration reporting with counts, denominators, accuracy, confusion matrices, per-label recall, and strata for ticker, expected answer, category, materiality, and proposition kind; verify answer-collapse tests expose zero recall for unpredicted labels and no alignment or candidate-summary score is emitted.
+- [x] 3.1 Implement the milestone 4C.3 dataset loader with 36 stably ordered samples and two digest-locked contexts per sample; verify tests cover exact sample counts, IDs, metadata, canonical context reuse, proposition-kind classification, and prompt isolation.
+- [x] 3.2 Implement the registered 4C.3 Inspect task, paired solver, and scorer using temperature zero and the strict answer schema; verify task tests cover 72 calls per complete epoch, context-specific comparison, malformed-response diagnostics, runtime errors, and complete reconstruction metadata.
+- [x] 3.3 Implement separate source- and summary-context calibration reporting with counts, denominators, accuracy, confusion matrices, per-label recall, and strata for ticker, expected answer, category, materiality, and proposition kind; verify answer-collapse tests expose zero recall for unpredicted labels and no alignment or candidate-summary score is emitted.
 
 ## 4. Documentation and Integration Verification
 
-- [ ] 4.1 Add a milestone 4C.3 section to `README.md` with task-discovery, one-sample smoke-test, and complete-run commands plus the 36-sample/72-call epoch, bank composition, execution guidance, reporting dimensions, and interpretation boundary; verify documentation tests find the registered task, runnable statements, and all stated contract values.
-- [ ] 4.2 Add a 4C.3 smoke-run guide covering one-sample execution, sequential full runs, retained logs, and model/provider recording; verify every documented command resolves the task and uses the intended sample IDs and connection limits.
-- [ ] 4.3 Run the focused 4C.1 and 4C.3 test suites plus strict OpenSpec validation, and verify the complete result demonstrates 4C.1 compatibility, frozen-context integrity, exact bank distributions, paired-trial isolation, and implementation readiness.
+- [x] 4.1 Add a milestone 4C.3 section to `README.md` with task-discovery, one-sample smoke-test, and complete-run commands plus the 36-sample/72-call epoch, bank composition, execution guidance, reporting dimensions, and interpretation boundary; verify documentation tests find the registered task, runnable statements, and all stated contract values.
+- [x] 4.2 Add a 4C.3 smoke-run guide covering one-sample execution, sequential full runs, retained logs, and model/provider recording; verify every documented command resolves the task and uses the intended sample IDs and connection limits.
+- [x] 4.3 Run the focused 4C.1 and 4C.3 test suites plus strict OpenSpec validation, and verify the complete result demonstrates 4C.1 compatibility, frozen-context integrity, exact bank distributions, paired-trial isolation, and implementation readiness.
