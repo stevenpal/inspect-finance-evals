@@ -603,6 +603,39 @@ end-to-end QAG score, or establish general model validity. See
 `data/qag_alignment_benchmark/v1/SMOKE_RUN.md` for the run checklist and log
 review commands.
 
+## Milestone 4C.4: summary-derived question generation
+
+This task makes one summary-only structured generation call for each locked
+AAPL, MSFT, and GOOG summary. The prompt requests 4 through 12 propositions,
+targets approximately eight, and asks for at least one item from every category.
+The provider schema constrains only the `questions` object and the two item
+fields (`proposition` and `category`); it intentionally omits `minItems` and
+`maxItems`. Inspect reports the raw `proposition_count`, post-generation count
+compliance, JSON and exact-shape diagnostics, category enum validity, four
+category-presence components, and `all_categories_present`.
+
+Run the focused tests and confirm task discovery:
+
+```console
+uv run pytest tests/test_milestone_04c4_generation_contract.py tests/test_milestone_04c4_inspect_task.py tests/test_milestone_04c4_documentation.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04c4_summary_question_generation.py
+```
+
+Run one e2b smoke sample, then complete epochs sequentially:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c4_summary_question_generation.py@summary_question_generation --model ollama/gemma4:e2b --sample-id aapl-summary-question-generation --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c4/e2b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c4_summary_question_generation.py@summary_question_generation --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c4/e2b
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c4_summary_question_generation.py@summary_question_generation --model ollama/gemma4:e4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c4/e4b
+```
+
+Do not use `--no-log-samples`. Review all six inventories with
+`data/qag_alignment_benchmark/v1/4C4_REVIEW.md` and copy
+`4C4_REVIEW_TEMPLATE.md` for the completed record. Compare only with positive
+4C.3 items; exclude every diagnostic control. This stage measures generation
+quality only. It does not answer propositions, calculate an alignment score,
+validate end-to-end QAG, or measure repeated-run stability.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,

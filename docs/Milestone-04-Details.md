@@ -514,6 +514,29 @@ produces atomic answerable propositions, and avoids duplicates or invented
 claims. As in 4C.2, scoring may remain manual while the project learns what a
 useful generated-question rubric requires.
 
+The runnable implementation is
+`src/inspect_finance_evals/evals/milestone_04c4_summary_question_generation.py@summary_question_generation`.
+One complete epoch contains three summary-only calls, one each for the locked
+AAPL, MSFT, and GOOG summaries. The visible prompt contains the four category
+texts but excludes citations, transcripts, 4C.3 banks, controls, gold labels,
+and annotations.
+
+Each call requests 4 through 12 propositions and targets approximately eight.
+The strict `milestone_04c4_summary_questions` schema constrains only the JSON
+shape: one `questions` array whose items contain exactly `proposition` and
+`category`. It deliberately omits array-cardinality keywords because Ollama
+does not reliably enforce them. Post-generation diagnostics retain the actual proposition count,
+4-through-12 compliance, category enum validity, one presence value per category,
+and `all_categories_present`. Missing categories
+or an out-of-range count remain distinct from JSON validity.
+
+Run one sequential three-sample epoch each for `ollama/gemma4:e2b` and
+`ollama/gemma4:e4b`, retaining complete logs. Manually review all six
+inventories for support, atomicity, fidelity, category correctness, duplication,
+set breadth, redundancy, and semantic recovery of only the eight positive 4C.3
+items per ticker. Exclude all controls. These structural and manual diagnostics
+do not answer generated propositions or produce an aggregate alignment score.
+
 ### 4C.5: Fixed-source, fixed-summary, end-to-end QAG
 
 After 4C.1 through 4C.4 characterize answering and generation, compose both QAG
