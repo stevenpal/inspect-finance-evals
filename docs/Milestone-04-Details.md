@@ -598,7 +598,7 @@ structured summary from the fixed source transcript. End-to-end QAG then:
 The initial comparisons may continue to use:
 
 - `ollama/gemma4:e2b`
-- `ollama/qwen3.5:4b`
+- `ollama/gemma4:e4b`
 
 Both models summarize the same three frozen transcripts with the 4A.1
 structured contract. Preserve the generated summary, all generated questions,
