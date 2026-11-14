@@ -636,6 +636,128 @@ Do not use `--no-log-samples`. Review all six inventories with
 quality only. It does not answer propositions, calculate an alignment score,
 validate end-to-end QAG, or measure repeated-run stability.
 
+## Milestone 4C.5: fixed-context end-to-end QAG
+
+This task composes both QAG paths over one locked transcript-summary pair per
+sample. Source-derived propositions are answered independently against source
+and summary for coverage. Summary-derived propositions are answered against
+summary and source for alignment. Paired numerators require `yes` in both
+contexts, so a proposition that fails against its generating context cannot
+inflate either metric.
+
+One ticker makes 42 through 74 model calls (about 58 at target counts). Start
+with one sequential ticker. By default, `--model` fills both roles:
+
+```console
+uv run pytest tests/test_milestone_04c5_contract.py tests/test_milestone_04c5_orchestration.py tests/test_milestone_04c5_scoring.py tests/test_milestone_04c5_inspect_task.py tests/test_milestone_04c5_documentation.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04c5_end_to_end_qag.py
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c5_end_to_end_qag.py@end_to_end_qag --model ollama/gemma4:e2b --sample-id aapl-end-to-end-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c5/e2b
+```
+
+Override generator and answerer independently with task arguments:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04c5_end_to_end_qag.py@end_to_end_qag --model ollama/gemma4:e2b -T generator_model=ollama/gemma4:e4b -T answerer_model=ollama/gemma4:e2b --sample-id aapl-end-to-end-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04c5/split-roles
+```
+
+Omit `--sample-id` for a sequential three-ticker epoch. Stable IDs are
+`aapl-end-to-end-qag`, `msft-end-to-end-qag`, and `goog-end-to-end-qag`.
+
+Retain all sample logs. Review coverage, omission, and contradiction separately
+from alignment, unsupported-claim, and alignment-contradiction results. Always
+report generating-context yes rates, generated/usable/eligible counts,
+malformed and non-evaluable trials, runtime failures, calls, and elapsed times.
+These contamination diagnostics do not correct known model errors; interpret
+them alongside the separate 4C.1 through 4C.4 benchmarks. Do not combine
+coverage and alignment. See
+`data/qag_alignment_benchmark/v1/4C5_SMOKE_RUN.md` for the checklist.
+
+#### Extracting 4C.5 metrics from a retained log
+
+Inspect displays only `coverage`, `coverage_evaluable`, `alignment`, and
+`alignment_evaluable` as top-level score values. The omission, contradiction,
+unsupported-claim, generating-context, inventory, and operational results are
+retained in the score metadata. Set `LOG_PATH` to one retained `.eval` file and
+use Inspect's JSON dump together with `jq` to extract them:
+
+```console
+LOG_PATH=logs/milestone_04c5/e2b/<retained-log>.eval
+
+.venv/bin/inspect log dump "$LOG_PATH" | jq '
+  .samples[] |
+  .scores.end_to_end_qag_scorer.metadata.aggregate.paths as $paths |
+  {
+    sample: .id,
+    coverage: $paths.coverage.coverage,
+    coverage_contradiction: $paths.coverage.outcomes.contradicted,
+    omission: $paths.coverage.outcomes.omitted,
+    alignment: $paths.alignment.alignment,
+    alignment_contradiction: $paths.alignment.outcomes.contradicted,
+    unsupported: $paths.alignment.outcomes.unsupported
+  }
+'
+```
+
+Each metric contains its `numerator`, `denominator`, and `value`. The outcome
+rates use the same eligible denominator as their path's headline metric:
+
+- Coverage contradiction is `source=yes AND summary=no` over `source=yes`.
+- Omission is `source=yes AND summary=idk` over `source=yes`.
+- Alignment contradiction is `summary=yes AND source=no` over `summary=yes`.
+- Unsupported is `summary=yes AND source=idk` over `summary=yes`.
+
+Extract the generating-context reliability, inventory counts, non-evaluable
+counts, and operational telemetry with:
+
+```console
+.venv/bin/inspect log dump "$LOG_PATH" | jq '
+  .samples[] |
+  {
+    sample: .id,
+    paths: (
+      .scores.end_to_end_qag_scorer.metadata.aggregate.paths |
+      with_entries(
+        .value |= {
+          generating_context_yes_rate,
+          counts,
+          operational
+        }
+      )
+    )
+  }
+'
+```
+
+Question-generation structural diagnostics and exclusions are stored in the
+execution record rather than the aggregate report:
+
+```console
+.venv/bin/inspect log dump "$LOG_PATH" | jq '
+  .samples[] |
+  {
+    sample: .id,
+    generation: (
+      .scores.end_to_end_qag_scorer.metadata.execution.paths |
+      with_entries(
+        .value |= {
+          generated_count: .inventory.generated_count,
+          usable_count: .inventory.usable_count,
+          diagnostics: .inventory.diagnostics,
+          exclusions: .inventory.exclusions,
+          runtime_error: .generation.runtime_error
+        }
+      )
+    )
+  }
+'
+```
+
+These generation fields cover structural validity, count and category breadth,
+usable items, exclusions, and runtime failures. Semantic qualities such as
+support, atomicity, fidelity, duplication, and category correctness still
+require manual inventory review and comparison with the separate 4C.2 and 4C.4
+generation evaluations.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
