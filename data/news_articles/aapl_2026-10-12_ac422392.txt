@@ -1,0 +1,32 @@
+Target ticker: AAPL
+Article UUID: ac422392-8849-4c56-9987-715f0a4314a2
+Title: SpaceX's Starlink could pose 3 big risks to Apple, BofA warns
+Publisher: Yahoo Finance
+Publication date: 2026-10-12
+Type: STORY
+Link: https://finance.yahoo.com/technology/article/spacexs-starlink-could-pose-3-big-risks-to-apple-bofa-warns-175500290.html
+Source: DefeatBeta stock_news dataset
+Dataset version: 2026-11-15T05:23:56Z
+Evidence normalization: source_news_items_split_on_nonempty_newline_paragraphs_v1
+
+[1] Apple's (AAPL) top and bottom lines may look vastly different years from now if SpaceX's (SPCX) Starlink becomes a major player in the wireless industry.
+
+[2] Elon Musk's rocket business said late last week that it acquired a nationwide low-band spectrum portfolio. This positions Starlink, Musk's satellite business, to challenge legacy wireless giants such as AT&T (T), Verizon (VZ), and T-Mobile (TMUS) across the US.
+
+[3] The challenge could pose a key threat to Apple, BofA analyst Wamsi Mohan said.
+
+[4] "The key implications for Apple are (1) risk to carrier subsidy model, (2) potential for a competitive device that takes share, (3) Integration with Tesla/SpaceX ecosystem including Grok creates an end-to-end competitor including AI capabilities," Mohan explained in a new note on Monday.
+
+[5] Mohan estimated that about 53 million iPhones a year move through the Big 3 wireless providers, with a blended promotional credit of $800 a unit. Subscribers who switch to Starlink potentially lose the subsidy, which could lengthen their replacement cycle or lead to a trade down to lower-end phones.
+
+[6] A 10% shift of Big 3 postpaid phone subscribers to SpaceX could cost Apple about 5 million units, or $6 billion in revenue, Mohan said.
+
+[7] "A shift with a successful Grok-powered low-cost SpaceX phone and carriers retrenching promos across their remaining base could be potentially higher," Mohan said. "We see the bigger risk as the valuation multiple where the debate becomes US iPhone pricing power and the durability of the US premium mix with lower carrier subsidies."
+
+[8] He added, "Near term, carriers are likely to defend with heavier promotions, a tailwind for upgrades. Starlink Mobile works on unmodified handsets, so most switchers keep or buy iPhones."
+
+[9] Brian Sozzi is Yahoo Finance's Executive Editor, host of the Sozzi Unleashed morning show and the Power Players with Brian Sozzi podcast, and a member of Yahoo Finance's editorial leadership team. Follow Sozzi on X @BrianSozzi, Instagram, and LinkedIn. Tips on stories? Email brian.sozzi@yahoofinance.com.
+
+[10] Click here for in-depth analysis of the latest stock market news and events moving stock prices
+
+[11] Read the latest financial and business news from Yahoo Finance

@@ -1,0 +1,30 @@
+Target ticker: GOOGL
+Article UUID: b44c2a47-c166-44db-8132-b2a855fc7211
+Title: YouTube isn't just dominating TV — it's dominating Google
+Publisher: Yahoo Finance
+Publication date: 2026-10-30
+Type: STORY
+Link: https://finance.yahoo.com/technology/article/youtube-isnt-just-dominating-tv--its-dominating-google-100000529.html
+Source: DefeatBeta stock_news dataset
+Dataset version: 2026-11-15T05:23:56Z
+Evidence normalization: source_news_items_split_on_nonempty_newline_paragraphs_v1
+
+[1] YouTube isn't just becoming a bigger part of the media landscape. It's becoming a more important business within Google (GOOG, GOOGL).
+
+[2] Ads that played on living room TVs accounted for more than one-third of all YouTube ad revenue, Google parent Alphabet reported earlier this week, highlighting how meaningful TV watching has become to both the company and the broader entertainment ecosystem.
+
+[3] It's not just Warren Buffett.
+
+[4] The company touts that YouTube continues to dominate the living room and maintains the top spot as the No. 1 streaming platform in the US by watch time.
+
+[5] YouTube advertising revenues increased 9% to $11.2 billion, the company said.
+
+[6] The earnings results show that YouTube's growing importance comes as other tech giants are making plays for the living room and longer-form content, and as streamers like Netflix (NFLX) are attempting to cater to creators and podcasters.
+
+[7] Meta's (META) Instagram announced on Monday that it's testing a new video format that allows users to upload videos up to 90 minutes long. Dubbed Features, the format marks a significant change in Instagram's strategy, which had resisted long-form video for years. It's also a direct challenge to YouTube.
+
+[8] The longer videos were pitched as part of a broader strategy to help creators better connect with audiences. But it also highlighted how Instagram is attempting to steer longer-form content to its platform — and potentially the ad dollars that come with it.
+
+[9] Last year, Instagram also announced a play for living rooms, where users can watch Reels on their TV without having to scroll through their phones.
+
+[10] Follow Hamza Shaban on X @hshaban.

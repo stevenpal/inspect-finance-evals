@@ -179,3 +179,39 @@ source quality, structure, and task fitness.
 
 Reference: the DefeatBeta dataset card and schema are published at
 `https://huggingface.co/datasets/defeatbeta/yahoo-finance-data`.
+
+## Frozen fixture validation and manual review
+
+Task 2 acquired the three selected UUIDs from dataset version
+`2026-11-15T05:23:56Z`. The acquisition validated every source-native metadata
+field before writing, split non-empty newline-delimited logical paragraphs into
+local evidence units, and then validated the saved bytes against
+`manifest.json`.
+
+| Target | File | Content words | Evidence units | Manual review |
+|---|---|---:|---:|---|
+| AAPL | `aapl_2026-10-12_ac422392.txt` | 346 | 11 | Complete argument from Starlink spectrum acquisition through BofA's three Apple risks, quantified downside case, and near-term offset; SpaceX, carriers, Tesla/Grok, and BofA attribution are explicit |
+| GOOGL | `googl_2026-10-30_b44c2a47.txt` | 265 | 10 | Complete YouTube/Alphabet business update with TV share, revenue growth, and direct Netflix/Meta/Instagram competitive context |
+| MSFT | `msft_2026-10-12_7174b314.txt` | 419 | 16 | Complete Maia 300 announcement and strategic context with company performance claims, Nvidia/AMD dependence, and Amazon/Google/Meta/OpenAI/Anthropic comparisons |
+
+All three fixtures satisfy the selected genre and target-materiality criteria.
+Their bodies are small relative to the transcript fixtures and local-model
+context limits, yet each is more than twice the 160-word summary budget, so the
+task still requires prioritization rather than copying.
+
+The newline normalization produced stable, coherent article paragraphs without
+sentence fallback. It also preserved source-supplied non-substantive material:
+AAPL units 9-11 are author and publisher footer text, GOOGL unit 10 is an author
+footer, and MSFT units 14-16 are author and publisher footer text. These remain
+in the complete frozen bytes and are valid citations, but later summarizer and
+source-question prompts must omit them as immaterial. GOOGL unit 3 is a short
+editorial transition ("It's not just Warren Buffett.") and likewise tests
+material selection rather than source normalization.
+
+The offline loader in `inspect_finance_evals.news_fixtures` reads only
+`manifest.json` and the three local text files. It imports no DefeatBeta client,
+validates the exact ordered ticker set, recomputes every digest, and checks
+ordered contiguous positive evidence identifiers and manifest counts before
+returning content. Focused tests use local temporary fixtures and representative
+in-memory DefeatBeta responses; only the one-time acquisition command contacts
+the provider.

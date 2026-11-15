@@ -8,9 +8,9 @@
 
 ## 2. Frozen News Fixtures
 
-- [ ] 2.1 Add a one-time explicit acquisition path that fetches only the three selected identities, fails on empty or incomplete data, and renders source metadata plus ordered paragraph evidence units or the documented deterministic sentence fallback; verify acquisition tests use representative local responses and never accept placeholders.
-- [ ] 2.2 Acquire and freeze the three complete article fixtures and a manifest containing ticker, headline, publisher or source when available, publication timestamp, article identity and type, provenance, normalization method, and content digest; verify local validation confirms exact ticker coverage, required metadata, unique positive evidence units, readable content, and matching digests.
-- [ ] 2.3 Manually inspect the rendered fixtures for complete content, correct target materiality, useful comparator attribution, stable segmentation, and model-context fit; record per-article findings and verify eval dataset loading performs no DefeatBeta or network calls.
+- [x] 2.1 Add a one-time explicit acquisition path that fetches only the three selected identities, fails on empty or incomplete data, and renders source metadata plus ordered paragraph evidence units or the documented deterministic sentence fallback; verify acquisition tests use representative local responses and never accept placeholders.
+- [x] 2.2 Acquire and freeze the three complete article fixtures and a manifest containing ticker, headline, publisher or source when available, publication timestamp, article identity and type, provenance, normalization method, and content digest; verify local validation confirms exact ticker coverage, required metadata, unique positive evidence units, readable content, and matching digests.
+- [x] 2.3 Manually inspect the rendered fixtures for complete content, correct target materiality, useful comparator attribution, stable segmentation, and model-context fit; record per-article findings and verify eval dataset loading performs no DefeatBeta or network calls.
 
 ## 3. Structured News Summary Contract
 
