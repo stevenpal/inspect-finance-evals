@@ -758,6 +758,124 @@ support, atomicity, fidelity, duplication, and category correctness still
 require manual inventory review and comparison with the separate 4C.2 and 4C.4
 generation evaluations.
 
+## Milestone 4D: model-generated summaries with end-to-end QAG
+
+Milestone 4D generates one 4A.1 structured summary from a frozen transcript and
+then runs the unchanged 4C.5 coverage and alignment pipeline when that summary
+is structurally eligible. Eligibility requires valid JSON and the exact
+four-category schema, including non-empty category text and non-empty arrays of
+positive citation integers. The 180-word limit, target identity, citation
+existence, cited financial-token fidelity, empty-content, and exact-duplicate
+checks remain visible telemetry but do not gate QAG. An ineligible summary is
+retained and makes no QAG calls; coverage and alignment are unavailable rather
+than interpreted as zero quality.
+
+Run focused tests, confirm task discovery, then start with one sequential
+same-model sample:
+
+```console
+uv run pytest tests/test_milestone_04d_contract.py tests/test_milestone_04d_orchestration.py tests/test_milestone_04d_scoring.py tests/test_milestone_04d_inspect_task.py tests/test_milestone_04d_documentation.py
+uv run inspect list tasks src/inspect_finance_evals/evals/milestone_04d_model_generated_summary_qag.py
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04d_model_generated_summary_qag.py@model_generated_summary_qag --model ollama/gemma4:e2b --sample-id aapl-model-generated-summary-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04d/e2b
+```
+
+With no task overrides, `--model` performs summary generation, question
+generation, and answering. A two-model run can assign one model to summary
+generation and share another across the evaluator roles:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04d_model_generated_summary_qag.py@model_generated_summary_qag --model ollama/gemma4:e2b -T summarizer_model=ollama/qwen3.5:4b --sample-id aapl-model-generated-summary-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04d/two-model
+```
+
+Override all three roles for a three-model run:
+
+```console
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04d_model_generated_summary_qag.py@model_generated_summary_qag --model ollama/gemma4:e2b -T summarizer_model=ollama/qwen3.5:4b -T generator_model=ollama/gemma4:e4b -T answerer_model=ollama/gemma4:e2b --sample-id aapl-model-generated-summary-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04d/three-model
+```
+
+Omit `--sample-id` for a sequential three-ticker epoch. Stable IDs are
+`aapl-model-generated-summary-qag`, `msft-model-generated-summary-qag`, and
+`goog-model-generated-summary-qag`. A contract-compliant eligible sample makes
+43 through 75 calls (about 59 at target proposition counts). Because 4C.5
+intentionally answers structurally usable items even when an inventory violates
+its count range, an out-of-range generated inventory can exceed 75 calls. An
+ineligible candidate attempts only its one summary call and records both QAG
+paths as skipped.
+
+Retain every sample log. Review the raw and parsed summary, all nine 4A.1
+deterministic components, `summary_eligible`, gate reasons, requested/resolved
+and provider-reported model identities, coverage, alignment, paired outcomes,
+generating-context yes rates, generated/usable/eligible and non-evaluable
+counts, exclusions, calls, failures, and elapsed times. Do not combine summary
+diagnostics, coverage, and alignment into one score. Same-model role correlation
+and the generator/answerer limitations measured in 4C remain interpretation
+constraints. Complete
+`data/qag_alignment_benchmark/v1/4D_SMOKE_RUN.md` from the retained log.
+
+### Extracting Milestone 4D coverage and alignment details
+
+Inspect shows the headline component values at the top level, while the paired
+outcome numerators, denominators, rates, and eligibility counts are stored in
+score metadata. Set `LOG_PATH` to one retained Milestone 4D log and extract the
+coverage details with:
+
+```console
+LOG_PATH=logs/milestone_04d/e2b/<retained-log>.eval
+
+uv run inspect log dump "$LOG_PATH" | jq '
+  .samples[] |
+  .scores.model_generated_summary_qag_scorer.metadata.aggregate.paths.coverage as $c |
+  {
+    sample: .id,
+    coverage: $c.coverage,
+    contradiction: $c.outcomes.contradicted,
+    omission: $c.outcomes.omitted,
+    generating_context_yes_rate: $c.generating_context_yes_rate,
+    counts: $c.counts
+  }
+'
+```
+
+The coverage denominator contains source-derived propositions whose source
+answer is evaluable and `yes` and whose summary answer is also evaluable. Those
+eligible propositions are partitioned into:
+
+- covered: source `yes`, summary `yes`
+- contradicted: source `yes`, summary `no`
+- omitted: source `yes`, summary `idk`
+
+Extract the corresponding alignment details with:
+
+```console
+uv run inspect log dump "$LOG_PATH" | jq '
+  .samples[] |
+  .scores.model_generated_summary_qag_scorer.metadata.aggregate.paths.alignment as $a |
+  {
+    sample: .id,
+    alignment: $a.alignment,
+    supported: $a.outcomes.supported,
+    contradicted: $a.outcomes.contradicted,
+    unsupported: $a.outcomes.unsupported,
+    generating_context_yes_rate: $a.generating_context_yes_rate,
+    counts: $a.counts
+  }
+'
+```
+
+The alignment denominator contains summary-derived propositions whose summary
+answer is evaluable and `yes` and whose source answer is also evaluable. Those
+eligible propositions are partitioned into:
+
+- supported: summary `yes`, source `yes`
+- contradicted: summary `yes`, source `no`
+- unsupported: summary `yes`, source `idk`
+
+For both paths, each metric object contains `numerator`, `denominator`, and
+`value`. A proposition answered `no` or `idk` against its generating context is
+excluded from the headline denominator and remains visible through the
+generating-context rate and counts. Malformed or failed comparison answers are
+also excluded and remain visible in the non-evaluable counts.
+
 List the generated logs, then open Inspect's log viewer to review aggregate
 scores and each sample's input, output, and score. For milestone 2, inspect the
 `json_valid`, `schema_valid`, `total_revenue`, `operating_income`, `net_income`,
