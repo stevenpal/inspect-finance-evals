@@ -182,10 +182,11 @@ async def _answer_question(
     contexts: Mapping[str, str],
     *,
     clock: Callable[[], float],
+    prompt_builder: Callable[[str, str], str] = build_answer_prompt,
 ) -> dict[str, Any]:
     trials: dict[str, Any] = {}
     for kind in TRIAL_KINDS:
-        prompt = build_answer_prompt(proposition, contexts[kind])
+        prompt = prompt_builder(proposition, contexts[kind])
         execution = await _timed_generate(
             model, prompt, ANSWER_RESPONSE_SCHEMA, clock=clock
         )
