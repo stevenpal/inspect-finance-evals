@@ -2,9 +2,9 @@
 
 ## 1. DefeatBeta News Discovery and Selection
 
-- [ ] 1.1 Inspect the installed DefeatBeta package and representative read-only AAPL, GOOGL, and MSFT news calls for available operations, article fields, genres, identities, timestamps, publisher metadata, full-body completeness, segmentation, size, and practical frozen-use constraints; record reproducible commands and findings in a news fixture inspection document and verify it identifies the chosen article type and rejected alternatives.
-- [ ] 1.2 Define explicit qualification criteria for material target discussion, useful multi-company or sector attribution, complete content, comparable genre, stable identity, and context size; verify the inspection document applies every criterion to candidate articles for all three tickers.
-- [ ] 1.3 Select one qualifying article of the chosen type per ticker and record its source-native identity before acquisition; verify exactly AAPL, GOOGL, and MSFT are selected and stop the change for task-contract review if a complete comparable set is unavailable.
+- [x] 1.1 Inspect the installed DefeatBeta package and representative read-only AAPL, GOOGL, and MSFT news calls for available operations, article fields, genres, identities, timestamps, publisher metadata, full-body completeness, segmentation, size, and practical frozen-use constraints; record reproducible commands and findings in a news fixture inspection document and verify it identifies the chosen article type and rejected alternatives.
+- [x] 1.2 Define explicit qualification criteria for material target discussion, useful multi-company or sector attribution, complete content, comparable genre, stable identity, and context size; verify the inspection document applies every criterion to candidate articles for all three tickers.
+- [x] 1.3 Select one qualifying article of the chosen type per ticker and record its source-native identity before acquisition; verify exactly AAPL, GOOGL, and MSFT are selected and stop the change for task-contract review if a complete comparable set is unavailable.
 
 ## 2. Frozen News Fixtures
 
