@@ -55,7 +55,7 @@ The summary response SHALL be exactly one JSON object with the keys `material_de
 
 #### Scenario: Exact structured response is returned
 - **WHEN** every claim has non-empty text and one or more positive-integer citations and no extra properties occur
-- **THEN** JSON and exact-schema validation pass even when one or more category arrays are empty
+- **THEN** JSON and exact-schema validation pass regardless of category-array length, including empty arrays and arrays above the diagnostic claim target
 
 #### Scenario: Category has no supported content
 - **WHEN** the article lacks material article-supported content for a category
@@ -84,11 +84,15 @@ Claims SHALL follow the defined category purposes: central target developments; 
 - **THEN** the model does not invent one for `uncertainties_and_watch_items`
 
 ### Requirement: Concision and claim budget
-The complete summary SHALL contain at most 160 content words across claim text, at most six claims total, and at most two claims in any category. Every claim SHALL be one atomic sentence, and citations SHALL not count toward the word budget.
+The complete summary SHOULD target at most 160 content words across claim text, at most six claims total, and at most two claims in any category. Every claim SHOULD be one atomic sentence, and citations SHALL not count toward the word budget. Word, total-claim, and per-category claim-count targets SHALL be independently diagnosed and SHALL NOT affect structural schema validity or QAG eligibility.
 
 #### Scenario: Summary categorizes the whole article
 - **WHEN** claim text exceeds the content-word or claim-count budget
-- **THEN** the applicable deterministic diagnostics fail without truncating or rewriting the response
+- **THEN** the applicable deterministic diagnostics fail without truncating, rewriting, or making an otherwise structurally usable response ineligible
+
+#### Scenario: Article focus is uneven across categories
+- **WHEN** material supported content warrants more than two claims in one category
+- **THEN** the summarizer may preserve that emphasis, the per-category target diagnostic fails, and structural schema validation still passes
 
 #### Scenario: Few facts are material
 - **WHEN** fewer than six claims are sufficient

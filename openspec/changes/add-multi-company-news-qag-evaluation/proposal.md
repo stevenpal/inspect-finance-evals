@@ -10,7 +10,7 @@ Milestone 4D established end-to-end QAG over model-generated earnings-call summa
 - Select one comparable article type and freeze one complete multi-company article for each target ticker: AAPL, GOOGL, and MSFT.
 - Normalize each fixture with stable evidence paragraph identifiers and digest-locked source metadata; eval runs remain fully offline.
 - Add a ticker-directed structured response containing `material_developments`, `target_company_significance`, `comparative_context`, and `uncertainties_and_watch_items` arrays of atomic evidence-linked claims.
-- Constrain summaries to at most 160 content words, six total claims, and two claims per category, while permitting empty arrays when the source has no material supported content for a category.
+- Target at most 160 content words, six total claims, and two claims per category while permitting empty arrays and article-driven category emphasis; diagnose budget overruns without making them structural or QAG-eligibility failures.
 - Add deterministic diagnostics for the news contract without treating them as a semantic quality score.
 - Apply end-to-end QAG using news-specific source-generation, summary-generation, and closed-answer prompts that prioritize material position-monitoring facts and preserve entity, provenance, status, time, units, comparison basis, and uncertainty.
 - Preserve coverage, alignment, contamination, contract diagnostics, model-role identities, timing, and complete proposition-level audit records separately; do not benchmark QAG again or collapse results into one score.

@@ -32,7 +32,7 @@ def test_schema_is_exact_and_optional_categories_may_be_empty() -> None:
     schema = news.STRUCTURED_NEWS_SUMMARY_SCHEMA
     assert tuple(schema["required"]) == news.CATEGORY_KEYS
     assert schema["additionalProperties"] is False
-    assert all(schema["properties"][key]["maxItems"] == 2 for key in news.CATEGORY_KEYS)
+    assert all("maxItems" not in schema["properties"][key] for key in news.CATEGORY_KEYS)
     valid, errors = news.validate_response(_valid())
     assert valid and not errors
 
@@ -47,15 +47,29 @@ def test_schema_is_exact_and_optional_categories_may_be_empty() -> None:
         (lambda value: value["material_developments"][0].__setitem__("citations", []), "non-empty array"),
         (lambda value: value["material_developments"][0].__setitem__("citations", [0]), "positive integers"),
         (lambda value: value["material_developments"][0].__setitem__("citations", [True]), "positive integers"),
-        (lambda value: value["material_developments"].extend(deepcopy(value["material_developments"]) * 2), "at most 2"),
     ],
 )
-def test_schema_rejects_missing_extra_empty_invalid_and_overflow(mutate, message) -> None:
+def test_schema_rejects_missing_extra_empty_and_invalid_claims(mutate, message) -> None:
     value = _valid()
     mutate(value)
     valid, errors = news.validate_response(value)
     assert not valid
     assert any(message in error["message"] for error in errors)
+
+
+def test_per_category_overflow_is_schema_valid_but_diagnostically_out_of_target() -> None:
+    value = _valid()
+    value["comparative_context"] = [
+        {"text": f"Comparator fact {index}.", "citations": [3]}
+        for index in range(1, 5)
+    ]
+    valid, errors = news.validate_response(value)
+    assert valid and not errors
+    result = news.evaluate_diagnostics(json.dumps(value), EVIDENCE)
+    assert result.values["schema_valid"]
+    assert not result.values["per_category_claim_count"]
+    assert result.details["per_category_claim_count"]["counts"]["comparative_context"] == 4
+    assert news.diagnose_candidate_summary(json.dumps(value), EVIDENCE)["eligibility"]["eligible"]
 
 
 def test_prompt_covers_every_behavioral_boundary_without_fixture_facts() -> None:
@@ -106,6 +120,19 @@ def test_malformed_json_retains_raw_without_repair() -> None:
     assert result.parsed_summary is None
     assert not result.values["json_valid"]
     assert all(name in result.details for name in news.COMPONENT_NAMES)
+
+
+def test_atomicity_does_not_treat_decimals_abbreviations_or_dotted_ids_as_sentences() -> None:
+    value = _valid()
+    value["material_developments"][0]["text"] = (
+        "Example Devices reported $11.2 billion and remained the No. 1 platform."
+    )
+    value["target_company_significance"][0]["text"] = (
+        "ANTH.PVT supplied 1.7 times more capacity."
+    )
+    assert news.evaluate_diagnostics(json.dumps(value), EVIDENCE).values["atomic_sentence_form"]
+    value["target_company_significance"][0]["text"] = "Revenue rose. Margin fell."
+    assert not news.evaluate_diagnostics(json.dumps(value), EVIDENCE).values["atomic_sentence_form"]
 
 
 def test_eligibility_gates_only_runtime_json_schema_and_required_content() -> None:

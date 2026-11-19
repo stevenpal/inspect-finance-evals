@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 import json
-from typing import Any, Mapping
+from time import monotonic
+from typing import Any, Callable, Mapping
 
 from inspect_finance_evals.evals import milestone_04c5_end_to_end_qag as generic_qag
 from inspect_finance_evals.evals.milestone_04e_news_summary import (
@@ -318,3 +319,80 @@ async def answer_news_question(
         clock=clock,
         prompt_builder=build_answer_prompt,
     )
+
+
+def generation_prompt(
+    path: str,
+    metadata: Mapping[str, Any],
+) -> tuple[str, dict[str, Any]]:
+    """Build one context-isolated news inventory prompt."""
+    if path == "coverage":
+        return build_source_prompt(metadata["ticker"], metadata["contexts"]["source"]), SOURCE_RESPONSE_SCHEMA
+    if path == "alignment":
+        return build_summary_prompt(metadata["ticker"], metadata["visible_summary"]), SUMMARY_RESPONSE_SCHEMA
+    raise ValueError("path must be coverage or alignment")
+
+
+async def execute_qag_path(
+    path: str,
+    metadata: Mapping[str, Any],
+    *,
+    generator_model: Any,
+    answerer_model: Any,
+    clock: Callable[[], float] = monotonic,
+) -> dict[str, Any]:
+    """Execute one news path while retaining all partial failures."""
+    started = clock()
+    prompt, schema = generation_prompt(path, metadata)
+    generation = await timed_generate(generator_model, prompt, schema, clock=clock)
+    diagnostic_inputs: dict[str, Any]
+    if path == "coverage":
+        diagnostic_inputs = {"available_evidence": set(metadata["evidence_units"])}
+    else:
+        rendered = metadata["visible_summary"]
+        diagnostic_inputs = {
+            "expected_claim_count": visible_claim_count(rendered),
+            "expected_categories": {
+                category for category, claims in rendered.items() if claims
+            },
+        }
+    inventory = select_usable_items(path, generation["raw_response"], **diagnostic_inputs)
+    propositions: list[dict[str, Any]] = []
+    if not generation["runtime_error"]:
+        for question in inventory["usable_questions"]:
+            trials = await answer_news_question(
+                answerer_model,
+                question["proposition"],
+                metadata["contexts"],
+                clock=clock,
+            )
+            propositions.append({"question": question, "trials": trials})
+    return {
+        "path": path,
+        "generation": generation,
+        "inventory": inventory,
+        "propositions": propositions,
+        "elapsed_seconds": clock() - started,
+    }
+
+
+async def execute_news_qag_pipeline(
+    metadata: Mapping[str, Any],
+    *,
+    generator_model: Any,
+    answerer_model: Any,
+    clock: Callable[[], float] = monotonic,
+) -> dict[str, Any]:
+    """Execute coverage and alignment independently and sequentially."""
+    started = clock()
+    paths = {
+        path: await execute_qag_path(
+            path,
+            metadata,
+            generator_model=generator_model,
+            answerer_model=answerer_model,
+            clock=clock,
+        )
+        for path in generic_qag.PATH_KINDS
+    }
+    return {"paths": paths, "elapsed_seconds": clock() - started}

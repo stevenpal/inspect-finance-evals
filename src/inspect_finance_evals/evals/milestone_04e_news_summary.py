@@ -48,7 +48,7 @@ CLAIM_JSON_SCHEMA = {
 STRUCTURED_NEWS_SUMMARY_SCHEMA = {
     "type": "object",
     "properties": {
-        category: {"type": "array", "maxItems": 2, "items": CLAIM_JSON_SCHEMA}
+        category: {"type": "array", "items": CLAIM_JSON_SCHEMA}
         for category in CATEGORY_KEYS
     },
     "required": list(CATEGORY_KEYS),
@@ -112,7 +112,10 @@ SURFACE_TOKEN_RE = re.compile(
     r"October|November|December)\s+\d{1,2}(?:,\s+\d{4})?(?!\w)",
     re.IGNORECASE,
 )
-SENTENCE_END_RE = re.compile(r"[.!?](?:[\"')\]]*)\s*(?=\S|$)")
+FINAL_SENTENCE_END_RE = re.compile(r"[.!?](?:[\"')\]]*)$")
+INTERNAL_SENTENCE_BOUNDARY_RE = re.compile(
+    r"[.!?](?:[\"')\]]*)\s+(?=[A-Z][a-z])"
+)
 
 COMPONENT_NAMES = (
     "json_valid",
@@ -162,8 +165,6 @@ def _schema_errors(value: Any) -> list[dict[str, Any]]:
             if category in value:
                 errors.append({"path": f"$.{category}", "message": "must be an array"})
             continue
-        if len(claims) > 2:
-            errors.append({"path": f"$.{category}", "message": "must contain at most 2 claims"})
         for index, claim in enumerate(claims):
             path = f"$.{category}[{index}]"
             if not isinstance(claim, dict):
@@ -248,7 +249,10 @@ def evaluate_diagnostics(
         {"category": category, "index": index}
         for category, index, claim in claims
         if isinstance(claim.get("text"), str)
-        and len(SENTENCE_END_RE.findall(claim["text"].strip())) != 1
+        and (
+            FINAL_SENTENCE_END_RE.search(claim["text"].strip()) is None
+            or INTERNAL_SENTENCE_BOUNDARY_RE.search(claim["text"].strip()) is not None
+        )
     ]
     atomic_ok = len(texts) == len(claims) and not non_atomic
 

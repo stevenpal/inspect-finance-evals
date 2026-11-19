@@ -885,3 +885,111 @@ scores and each sample's input, output, and score. For milestone 2, inspect the
 uv run inspect log list
 uv run inspect view
 ```
+## Milestone 4E: Multi-Company Frozen-News QAG
+
+Milestone 4E applies the established paired-context QAG method to three frozen
+Yahoo Finance technology stories acquired once through DefeatBeta. Runtime
+evaluation is offline: it reads the digest-locked AAPL, GOOGL, and MSFT files
+and `data/news_articles/manifest.json`; it never imports or calls DefeatBeta.
+The fixture discovery, rejected alternatives, source-native UUIDs, and manual
+inspection are recorded in `data/news_articles/INSPECTION.md`.
+
+The task is
+`src/inspect_finance_evals/evals/milestone_04e_multi_company_news_qag.py@multi_company_news_qag`.
+Stable sample IDs are `aapl-multi-company-news-qag`,
+`googl-multi-company-news-qag`, and `msft-multi-company-news-qag`.
+
+The summarizer returns the exact four-category claim schema:
+`material_developments`, `target_company_significance`, `comparative_context`,
+and `uncertainties_and_watch_items`. Claims have `text` and positive-integer
+`citations`; the diagnostic targets are 160 content words, six claims total,
+and two claims per category. Category arrays have no structural cardinality
+limit, so article-driven emphasis can exceed those targets without suppressing
+QAG. QAG runs only after runtime success, valid JSON, exact structural schema
+validity, and non-empty `material_developments` and
+`target_company_significance`. Word, citation-existence, duplication,
+atomicity, and numeric/date surface failures remain visible non-gating
+telemetry.
+
+All three roles default to the task model. They can be overridden independently
+with `summarizer_model`, `generator_model`, and `answerer_model`. The smoke and
+full-epoch commands below deliberately use `ollama/gemma4:e2b` for every role
+and force sequential execution:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04e_multi_company_news_qag.py@multi_company_news_qag --model ollama/gemma4:e2b --sample-id aapl-multi-company-news-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04e/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04e_multi_company_news_qag.py@multi_company_news_qag --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_04e/e2b-epoch
+```
+
+Example split-role invocation:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_04e_multi_company_news_qag.py@multi_company_news_qag --model ollama/gemma4:e2b -T summarizer_model=ollama/gemma4:e2b -T generator_model=ollama/gemma4:e2b -T answerer_model=ollama/gemma4:e2b --sample-id aapl-multi-company-news-qag --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_04e/split-roles
+```
+
+Use `uv run inspect log list --log-dir logs/milestone_04e/e2b-smoke`
+and `uv run inspect view --log-dir logs/milestone_04e/e2b-smoke` for review.
+Every sample log retains the article identity/type, all role identities and
+settings, complete prompts, raw and parsed outputs, summary diagnostics,
+evidence, exclusions, paired trials, failures, timings, and calculations.
+
+### Extracting every QAG numerator and denominator
+
+Export an Inspect log to JSON, then select each sample score's metadata. The
+following commands preserve unavailable ratios as `value: null`; do not turn a
+zero denominator into semantic zero.
+
+```bash
+LOG_PATH=logs/milestone_04e/e2b-smoke/<retained-log>.eval
+uv run inspect log dump "$LOG_PATH" > /tmp/milestone_04e.json
+
+# One compact record per sample containing every stored QAG calculation.
+jq '.samples[] | .scores.multi_company_news_qag_scorer.metadata as $m |
+  {ticker: $m.ticker, article: $m.article_identity.uuid,
+   summary: $m.aggregate.summary,
+   coverage: $m.aggregate.paths.coverage.coverage,
+   coverage_generating_yes: $m.aggregate.paths.coverage.generating_context_yes_rate,
+   coverage_outcomes: $m.aggregate.paths.coverage.outcomes,
+   alignment: $m.aggregate.paths.alignment.alignment,
+   alignment_generating_yes: $m.aggregate.paths.alignment.generating_context_yes_rate,
+   alignment_outcomes: $m.aggregate.paths.alignment.outcomes,
+   contamination: $m.aggregate.contamination,
+   counts: {coverage: $m.aggregate.paths.coverage.counts,
+            alignment: $m.aggregate.paths.alignment.counts},
+   operational: $m.aggregate.operational}' /tmp/milestone_04e.json
+```
+
+Each ratio object is exactly `{numerator, denominator, value}`. The exhaustive
+paths are:
+
+- Coverage: `metadata.aggregate.paths.coverage.coverage`
+- Coverage generating-context yes rate:
+  `metadata.aggregate.paths.coverage.generating_context_yes_rate`
+- Coverage outcomes `covered`, `contradicted`, and `omitted`:
+  `metadata.aggregate.paths.coverage.outcomes.<outcome>`
+- Alignment: `metadata.aggregate.paths.alignment.alignment`
+- Alignment generating-context yes rate:
+  `metadata.aggregate.paths.alignment.generating_context_yes_rate`
+- Alignment outcomes `supported`, `contradicted`, and `unsupported`:
+  `metadata.aggregate.paths.alignment.outcomes.<outcome>`
+- Separate contamination aliases: `metadata.aggregate.contamination.coverage_contradiction`,
+  `.alignment_contradiction`, and `.alignment_unsupported`
+
+Coverage's denominator contains source-generated propositions whose source
+trial was `yes` and whose summary trial was evaluable; its numerator is the
+subset whose summary trial was also `yes`. Alignment reverses the generating
+and comparison contexts. An outcome denominator is the same eligible paired
+set as its headline metric, and the outcome numerators partition that set.
+Generating-context yes-rate denominators count all answered usable
+propositions, including non-evaluable generating trials; their numerators
+count evaluable generating-context `yes` answers. Reconcile these ratios with
+`metadata.execution.paths.<path>.propositions`, and inspect excluded or
+malformed inventory items at
+`metadata.execution.paths.<path>.inventory.exclusions`.
+
+The per-ticker checklist is `data/news_articles/4E_REVIEW.md`. Results must keep
+coverage, alignment, contamination, deterministic contract telemetry, and
+operations separate. This is a fixture-specific transfer application, not a
+controlled news benchmark: do not claim general news-domain validation,
+compare its scores directly with transcript milestones, or combine these
+signals into a single quality score.

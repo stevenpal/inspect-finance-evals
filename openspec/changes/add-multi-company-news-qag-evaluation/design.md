@@ -47,9 +47,9 @@ Alternative: omit citations because articles lack native paragraph numbers. That
 
 ### Represent each category as an array of atomic cited claims
 
-The schema requires exactly four category keys. Each category contains zero to two objects with exactly `text` and `citations`; text is non-empty and citations contain unique positive integers. Arrays allow honest absence, claim-level evidence, and deterministic per-category limits without blank-string conventions.
+The schema requires exactly four category keys. Each category contains zero or more objects with exactly `text` and `citations`; text is non-empty and citations contain unique positive integers. Arrays allow honest absence, claim-level evidence, and article-driven emphasis without blank-string conventions. The target of at most two claims per category is a diagnostic budget, not a schema cardinality limit.
 
-`material_developments` and `target_company_significance` must each contain at least one claim for the summary to enter QAG. The remaining categories may be empty. JSON validity, exact schema validity, and those two required-category checks form the downstream eligibility gate. Word, total-claim, sentence-atomicity, citation-existence, duplication, and surface-fidelity checks remain non-gating telemetry, consistent with 4D's principle that independently useful content should not be discarded for semantic or lexical diagnostics.
+`material_developments` and `target_company_significance` must each contain at least one claim for the summary to enter QAG. The remaining categories may be empty. Runtime success, JSON validity, structural schema validity, and those two required-category checks form the downstream eligibility gate. Word, total-claim, per-category claim-count, sentence-atomicity, citation-existence, duplication, and surface-fidelity checks remain non-gating telemetry, consistent with 4D's principle that independently useful content should not be discarded for budget, semantic, or lexical diagnostics.
 
 Alternative: use one text block and citation list per category. That makes it unclear which evidence supports which sentence and forces downstream proposition generation to recover claim boundaries.
 
@@ -57,7 +57,7 @@ Alternative: require all categories to be non-empty. This rewards invention when
 
 ### Enforce a shared materiality budget
 
-The summarizer receives a maximum of 160 content words, six claims overall, two claims per category, and one atomic sentence per claim. There is no minimum beyond the two required categories. Content-word counting applies only to claim text and uses the project's established deterministic tokenizer unless the discovery spike exposes a reason to revise it before prompts are locked.
+The summarizer receives targets of at most 160 content words, six claims overall, two claims per category, and one atomic sentence per claim. There is no minimum beyond the two required categories. Content-word counting applies only to claim text and uses the project's established deterministic tokenizer. Exceeding a word, total-claim, or per-category target fails its diagnostic without invalidating an otherwise structurally usable summary; this allows the claim distribution to follow an article's actual focus, including comparator-heavy coverage.
 
 The source question generator receives the same audience and budget rationale. It targets eight propositions, with six through ten diagnosed as count-compliant, and selects facts based on what a concise position-monitoring brief should contain rather than exhaustive article recall. This prevents the coverage metric from punishing deliberate omission of minor details.
 

@@ -14,7 +14,7 @@ Milestone 4E SHALL provide one stable end-to-end sample for each frozen AAPL, GO
 - **THEN** all three ticker samples execute independently
 
 ### Requirement: News summary eligibility gate
-Downstream news QAG SHALL execute only when the summary has valid JSON, the exact structured news schema, and structurally usable claim text. Every failed attempt and gate reason SHALL remain available, and both QAG paths SHALL be unavailable rather than scored as zero.
+Downstream news QAG SHALL execute only when summary generation succeeds and the response has valid JSON, the exact four-category structural schema, and required central-category claim text. Structural schema validity SHALL validate keys and claim shape without imposing word, total-claim, or per-category claim-count limits. Every failed attempt and gate reason SHALL remain available, and both QAG paths SHALL be unavailable rather than scored as zero.
 
 #### Scenario: Candidate summary is ineligible
 - **WHEN** summary generation fails or cannot provide the exact usable structure
@@ -23,6 +23,10 @@ Downstream news QAG SHALL execute only when the summary has valid JSON, the exac
 #### Scenario: Non-gating telemetry fails
 - **WHEN** a structurally usable summary exceeds a budget or has another designated non-gating deterministic failure
 - **THEN** QAG executes and the failed diagnostic remains visible beside its results
+
+#### Scenario: Article emphasis exceeds a category target
+- **WHEN** a structurally valid summary contains more than two well-formed claims in a category because the article materially emphasizes that category
+- **THEN** the per-category claim-count diagnostic fails while the summary remains eligible for QAG
 
 ### Requirement: Materiality-budgeted source proposition generation
 The news source generator SHALL create closed declarative propositions for the most material ticker-relevant information an existing position holder could reasonably expect within the summary's claim and word budget. It SHALL NOT target exhaustive article recall or immaterial detail.
