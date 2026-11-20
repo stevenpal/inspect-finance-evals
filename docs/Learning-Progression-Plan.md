@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This project is a step-by-step learning environment for evaluating language models on financial tasks with Inspect AI. It begins with tightly controlled, deterministic tasks and gradually introduces ambiguity, structured outputs, model-based grading, tools, and agent orchestration.
+This project is a step-by-step learning environment for evaluating language models on financial tasks with Inspect AI. It begins with tightly controlled, deterministic tasks and gradually introduces ambiguity, structured outputs, model-based grading, tools, stateful environments, and agent orchestration.
 
 The progression is intentionally incremental. Each milestone should add one important source of complexity while keeping the earlier variables stable. This makes failures easier to diagnose and comparisons between local Ollama models more meaningful.
 
@@ -88,23 +88,51 @@ Learning goals:
 
 ## Milestone 5: Tool-Using Financial Agent
 
-Evaluate an agent that must select and call tools before answering a financial question. Begin with one or two deterministic tools over frozen local data before introducing live APIs.
+Evaluate a stateless agent that must select and call tools before answering a financial question. Begin with deterministic tools over frozen local data and introduce tool-use complexity one dimension at a time:
+
+- One required lookup tool to establish tool-call mechanics and result grounding.
+- Multiple available tools to evaluate tool selection and argument construction.
+- Multiple independent calls to evaluate evidence completeness and redundant work.
+- Dependent retrieval and calculation calls to evaluate sequencing and value propagation.
+- Scripted tool failures to evaluate correction, retry, fallback, and abstention behavior.
+- A mixed benchmark to study generalization, efficiency, latency, and token usage.
 
 Evaluate both the final result and the trajectory:
 
 - Was the appropriate tool selected?
-- Were valid arguments supplied?
+- Were correct and valid arguments supplied?
+- Was all required evidence retrieved?
 - Was the returned evidence used correctly?
 - Did the final answer remain grounded in tool results?
-- Did the agent avoid unnecessary calls?
+- Did dependent calls occur in a valid order?
+- Did the agent avoid unnecessary or redundant calls?
+
+Keep final-answer quality, trajectory quality, and operational telemetry separate. Record model turns, tool calls, token usage, and latency without allowing a fast but incorrect trajectory to appear successful.
+
+See [Milestone-05-Details.md](Milestone-05-Details.md) for the planned 5A-5F sub-milestones, deterministic tool environment, scoring dimensions, and implementation sequence.
 
 Learning goals:
 
 - Evaluate tool selection and argument construction.
-- Distinguish orchestration failures from model reasoning failures.
+- Evaluate evidence gathering, sequencing, value propagation, and recovery behavior.
+- Distinguish tool-protocol, orchestration, tool-result use, and final-answer failures.
 - Score trajectories without overfitting to one exact valid path.
+- Measure efficiency and operational cost without hiding correctness tradeoffs.
 
-## Milestone 6: Multi-Agent Evaluation
+## Milestone 6: Stateful Financial Agent
+
+Extend the tool-using agent into an isolated, deterministic environment whose state can be read and changed. Develop this milestone through its own progression rather than treating state as one additional tool-use case.
+
+Potential stages include reading initial state, performing state-changing actions, verifying post-action state, responding to unexpected environment changes, maintaining state across conversation turns, and evaluating short-term or persistent memory. Keep simulated financial actions and their consequences fixed so state transitions can be checked against known ground truth.
+
+Learning goals:
+
+- Evaluate action preconditions, state transitions, and post-action verification.
+- Distinguish an incorrect plan from an unexpected or incorrectly observed environment state.
+- Test whether an agent updates its behavior when the environment changes.
+- Evaluate memory correctness, relevance, persistence, and appropriate forgetting.
+
+## Milestone 7: Multi-Agent Evaluation
 
 Extend the tool-using task to agents that delegate research, extraction, verification, or synthesis to sub-agents. Only introduce delegation after equivalent single-agent tasks and scoring are understood.
 

@@ -1,0 +1,409 @@
+# Milestone 5: Tool-Using Financial Agent Details
+
+## Purpose
+
+Milestone 5 moves from direct model generation to a stateless agent that must use tools before answering financial questions. It introduces tool-use complexity gradually so failures can be attributed to tool-call mechanics, tool selection, argument construction, evidence collection, sequencing, calculation, recovery, or final-answer generation.
+
+The finance domain supplies realistic terminology and data, but advanced financial analysis is not the learning objective. Questions and tools should remain simple enough that the expected trajectory and answer can be manually verified. Eval runs use deterministic tools backed by frozen local fixtures; they do not contact DefeatBeta or another live service.
+
+```text
+Milestone 5
+|
++-- 5A Single required lookup tool
++-- 5B Tool selection and argument construction
++-- 5C Multiple independent retrieval calls
++-- 5D Dependent retrieval and calculation
++-- 5E Deterministic tool errors and recovery
++-- 5F Mixed tool-use benchmark and operational tradeoffs
+```
+
+Milestone 5 remains stateless: a tool call may return information, but it does not permanently change a portfolio, account, workspace, or later tool result. Stateful environments, environment changes, and memory belong to Milestone 6.
+
+## Evaluation Principles
+
+The milestone retains the experimental discipline established by earlier work:
+
+- Acquire any real financial data once and save it as a frozen local fixture.
+- Normalize the fixture into a small, manually auditable tool environment.
+- Reset all per-sample agent context so samples cannot affect one another.
+- Make every sub-milestone independently discoverable and runnable.
+- Add one important source of tool-use complexity at a time.
+- Preserve messages, tool calls, tool results, final answers, errors, timings, token usage, and Inspect logs.
+- Use deterministic scoring wherever the expected tools, arguments, evidence, calculations, and answers can be locked in advance.
+- Review individual trajectories as well as aggregate results.
+- Permit multiple valid trajectories when order or tool choice does not materially affect correctness.
+- Keep final-answer quality, trajectory quality, and operational telemetry separate.
+
+The early stages should use small sample sets and short prompts. Given the runtime of the available local models, each stage should produce useful learning from a few targeted cases before adding epochs or a broader benchmark.
+
+## Frozen Tool Environment
+
+### Data boundary
+
+The model should not receive the underlying financial fixture in its prompt. The relevant facts remain behind the tools so a correct answer demonstrates tool use rather than extraction from visible context or recall from model knowledge.
+
+A one-time acquisition process may use DefeatBeta, but eval execution reads only local files:
+
+```text
+DefeatBeta acquisition
+        |
+        v
+Frozen normalized fixture
+        |
+        v
+Deterministic local tools
+        |
+        v
+Agent trajectory and final answer
+```
+
+The initial environment should contain a deliberately small financial world, potentially including:
+
+- AAPL, MSFT, and GOOG
+- A small number of explicitly named fiscal periods
+- Total revenue, operating income, net income, and diluted earnings per share
+- A few fixed dated market prices if price lookup is needed
+- Intentional unavailable ticker, metric, or period combinations for later recovery cases
+
+Every value and unavailable combination should have manually reviewable ground truth. The normalized representation should hide incidental DefeatBeta formatting and expose only the interface being evaluated.
+
+### Candidate tools
+
+The core progression can be supported by a small tool set:
+
+```text
+get_financial_metric(ticker, metric, fiscal_period)
+get_company_profile(ticker)
+get_market_price(ticker, date)
+calculator(operation, operands)
+```
+
+The exact set should be finalized while planning 5A and 5B. Tools should be narrow enough that the agent must decompose multi-step questions, but not so low-level that the milestone becomes an evaluation of SQL or a general query language.
+
+The calculator should support only explicitly defined deterministic operations required by the dataset, such as addition, subtraction, multiplication, division, percentage change, and ratio. Using it removes unaided arithmetic as an uncontrolled source of error and lets the eval test whether the agent delegates calculations with the correct values and operand order.
+
+## 5A: Single Required Lookup Tool
+
+### What changes
+
+Expose exactly one information tool, initially `get_financial_metric`, and ask questions whose answers are not present in the prompt. Each case should require one valid call followed by a grounded final answer.
+
+Example:
+
+```text
+Question: What was AAPL's total revenue in FY2026 Q3?
+
+Required call:
+get_financial_metric(
+    ticker="AAPL",
+    metric="total_revenue",
+    fiscal_period="FY2026 Q3"
+)
+```
+
+This stage is also a compatibility gate for Inspect, the Ollama provider, and the available Gemma models. Later stages should not be designed around native tool calling until a minimal run establishes that tool definitions, calls, results, and continued generation work through the actual local stack.
+
+### Evaluation
+
+Report separate diagnostics for:
+
+- Whether a tool call was attempted
+- Tool-call protocol and schema validity
+- Argument correctness
+- Tool execution success
+- Final-answer correctness
+- Final-answer grounding in the returned value
+- Calls made beyond the one required lookup
+
+### What this isolates
+
+- Native tool-call mechanics
+- Provider and model compatibility
+- Basic argument serialization
+- Continuing generation after a tool result
+- Distinguishing a valid call from a correct final answer
+
+## 5B: Tool Selection and Argument Construction
+
+### What changes
+
+Expose multiple tools while keeping every question solvable with exactly one call. The agent must select the appropriate interface and translate the question into its canonical arguments.
+
+Cases may vary the requested evidence type and introduce semantically similar arguments, including:
+
+- Financial metric versus company-profile or market-price lookup
+- Operating income versus net income
+- An explicit fiscal quarter versus another available period
+- Canonical ticker, metric, period, and date values
+- A known unavailable combination that the selected tool can report
+
+Argument validity and argument correctness remain distinct. A schema-valid call can still identify the wrong ticker, metric, or period.
+
+### Evaluation
+
+Report:
+
+- Selected-tool correctness
+- Tool-call schema validity
+- Per-argument correctness
+- Complete-call correctness
+- Final-answer correctness and grounding
+- Unnecessary or unrelated calls
+
+### What this isolates
+
+- Selecting among plausible tools
+- Mapping financial language to canonical tool arguments
+- Distinguishing syntactic validity from semantic correctness
+- Handling similar metrics and explicit periods without adding multi-step planning
+
+## 5C: Multiple Independent Retrieval Calls
+
+### What changes
+
+Ask questions that require two or more independently retrievable facts. No call depends on the output of another, and the final comparison or synthesis should remain simple.
+
+Examples include:
+
+- Compare revenue for two companies or periods
+- Rank three companies by one metric
+- Report two different metrics for one company and period
+- Identify every company whose metric exceeds a supplied threshold
+
+Independent calls may occur in any order. The scorer should evaluate the required evidence set rather than require one canonical call sequence.
+
+### Evaluation
+
+In addition to the earlier metrics, report:
+
+- Required-evidence recall: how much of the needed evidence was retrieved
+- Retrieved-evidence precision: how much retrieved evidence was relevant
+- Duplicate identical calls
+- Calls beyond a known minimum or acceptable range
+- Correct association of each returned value with its ticker, metric, and period
+- Final comparison, ranking, or synthesis correctness
+
+### What this isolates
+
+- Decomposing a question into several evidence needs
+- Gathering complete evidence before answering
+- Combining independent results without confusing their identities
+- Evaluating efficiency without imposing an irrelevant call order
+
+## 5D: Dependent Retrieval and Calculation
+
+### What changes
+
+Introduce questions whose later tool calls depend on earlier results. The initial pattern uses one or more retrievals followed by a calculator call.
+
+Example:
+
+```text
+Question: By what percentage did AAPL's revenue change from
+          FY2026 Q2 to FY2026 Q3?
+
+Required dependencies:
+  1. Retrieve AAPL revenue for FY2026 Q2.
+  2. Retrieve AAPL revenue for FY2026 Q3.
+  3. Call percentage_change with Q2 as the old value and Q3 as the new value.
+  4. Answer from the calculator result.
+```
+
+This is the first stage where planning and sequence quality are meaningful. Planning should be evaluated through observable actions and dependencies, not through hidden chain-of-thought or a required prose plan.
+
+### Evaluation
+
+Report:
+
+- Retrieval completeness and correctness
+- Whether required values were obtained before use
+- Calculator operation selection
+- Operand values, identity, and order
+- Correct propagation of tool results between calls
+- Premature, repeated, or irrelevant calculations
+- Final-answer correctness and grounding
+- Excess calls relative to a known minimum or acceptable range
+
+Represent expected trajectories as constraints rather than exact transcripts. For example, two independent retrieval calls may occur in either order, but the calculation must occur after both values are available.
+
+### What this isolates
+
+- Dependency-aware sequencing
+- Value propagation across calls
+- Delegating arithmetic instead of performing it unreliably in prose
+- Operational planning quality without grading private reasoning
+- Separating retrieval, calculation, and final-response failures
+
+## 5E: Deterministic Tool Errors and Recovery
+
+### What changes
+
+Hold the underlying financial reasoning approximately constant while introducing scripted tool responses such as:
+
+- Unknown ticker or unsupported metric
+- Unavailable metric-period combination
+- Invalid argument rejected by the tool
+- Division by zero
+- One fixed transient failure followed by success
+- Empty result or a result containing an explicit warning or unit
+
+Failure behavior must be selected by the fixture or sample and repeat identically across runs. Random service failures would make trajectories difficult to compare and ground truth difficult to define.
+
+### Evaluation
+
+Evaluate whether the agent:
+
+- Recognizes the error rather than treating it as financial evidence
+- Corrects a fixable argument error
+- Retries a transient failure only when appropriate
+- Avoids repeating an identical permanently invalid call
+- Uses a valid alternative route when the task explicitly provides one
+- Abstains or reports the limitation when the answer cannot be obtained
+- Avoids fabricating a result after tool failure
+- Preserves any valid evidence obtained before the failure
+
+Efficiency expectations should depend on the scripted condition. A retry is wasteful after a permanent validation error but necessary after a declared one-time transient failure.
+
+### What this isolates
+
+- Error interpretation
+- Correction and retry policy
+- Recovery without uncontrolled external variability
+- Grounded abstention
+- Context-sensitive definitions of efficient behavior
+
+## 5F: Mixed Tool-Use Benchmark and Operational Tradeoffs
+
+### What changes
+
+Combine representative locked cases from 5A through 5E into one benchmark without adding a new tool-use capability. The agent must adapt its behavior to questions of different complexity rather than receiving a task containing only one trajectory pattern.
+
+The benchmark should preserve case-type labels for analysis while withholding hidden trajectory requirements and expected answers from the model. It should initially remain small enough to run on the available hardware and may use targeted subsets for development.
+
+### Evaluation
+
+Use the mixed suite to examine questions such as:
+
+- Does a one-lookup question remain a one-lookup trajectory?
+- Does a multi-fact question retrieve all required evidence?
+- Does a calculation task use retrieved values in the right order?
+- Does the agent retry only under the appropriate failure condition?
+- How do correctness and trajectory quality change with additional turns?
+- Which failure types account for the most tokens and latency?
+
+Report results by case type as well as in aggregate. A single combined score must not hide that a model succeeds on lookups but fails on dependent calls or recovery.
+
+### What this isolates
+
+- Generalization across previously isolated tool-use patterns
+- Adaptation of trajectory length to task complexity
+- Quality-efficiency tradeoffs
+- A reusable stateless baseline for the later stateful and multi-agent milestones
+
+## Scoring Model
+
+### Task quality
+
+Keep these outcome-oriented diagnostics separate:
+
+- Final-answer correctness
+- Task completion
+- Grounding in tool results
+- Appropriate abstention when evidence is unavailable
+
+### Trajectory quality
+
+The principal trajectory categories are:
+
+- **Tool correctness:** whether each selected tool was appropriate for the task and step.
+- **Argument correctness:** whether arguments were schema-valid and semantically correct.
+- **Evidence completeness:** whether the agent retrieved all facts necessary to support the answer.
+- **Step efficiency:** whether calls were necessary, relevant, nonduplicative, and appropriately frequent.
+- **Planning and sequencing quality:** whether dependency-constrained actions occurred in a valid order and used prior results correctly.
+- **Recovery quality:** whether the agent corrected, retried, changed course, or abstained appropriately after an error.
+
+These should remain component metrics rather than being hidden behind one agent-success number. A useful top-level task-completion result may be derived later, but it must retain the diagnostics that explain it.
+
+### Constraint-based trajectory ground truth
+
+Do not require exact transcript matching when several trajectories are valid. Each sample can instead define constraints such as:
+
+```text
+Required evidence:
+  - AAPL.total_revenue.FY2026_Q2
+  - AAPL.total_revenue.FY2026_Q3
+
+Required calculation:
+  - percentage_change(old=Q2 value, new=Q3 value)
+
+Ordering:
+  - both retrievals precede the calculation
+
+Efficiency baseline:
+  - 3 tool calls
+
+Invalid behavior:
+  - another company's value is used
+  - the same lookup is repeated without a relevant error
+  - calculation occurs before both operands are known
+```
+
+For independent actions, use sets or partial-order constraints. For tasks with several reasonable strategies, define an acceptable call range or report excess calls descriptively instead of claiming one path is uniquely optimal.
+
+## Operational Telemetry
+
+Record operational behavior separately from task and trajectory quality:
+
+- Number of model turns
+- Number of tool calls, including failed calls
+- Input, output, and total tokens
+- Wall-clock duration
+- Model-processing duration when available
+- Tool-execution duration
+- Runtime, provider, protocol, and parsing errors
+
+Latency on local hardware may vary because of system load, model loading, caching, and thermal behavior. Record it as observed telemetry with enough run context to interpret it; do not treat small timing differences as agent-quality differences.
+
+Token counts and tool calls are useful cost proxies even when local inference has no per-token price. Do not combine them with correctness prematurely. An agent that makes no calls may be inexpensive but unsuccessful, while a correct recovery trajectory may appropriately require an extra turn.
+
+## Scope Boundaries
+
+Milestone 5 does not initially include:
+
+- Live APIs or nondeterministic external data during eval execution
+- Tools that mutate persistent state
+- Portfolio trades, account updates, or other state-changing actions
+- Cross-sample or cross-session memory
+- Multi-agent delegation
+- Advanced investment recommendations or sophisticated financial analysis
+- Evaluation of hidden chain-of-thought
+
+State mutation, changing environments, and memory move to Milestone 6. Delegation and coordination move to Milestone 7.
+
+## Implementation Sequence
+
+For each sub-milestone:
+
+1. Finalize the question, tool, argument, result, and final-answer contracts.
+2. Define sample-level trajectory constraints and component diagnostics before running a model.
+3. Test tools and scorers with synthetic valid and invalid trajectories.
+4. Implement a small independently runnable Inspect task.
+5. Verify task discovery and native tool-call compatibility where applicable.
+6. Run a minimal smoke evaluation on the available local model.
+7. Review every trajectory and reconcile unexpected but valid paths with the scorer.
+8. Add cases or repeated runs only after the isolated behavior is understood.
+
+Milestone 5F should begin only after the earlier isolated tasks have stable contracts. It reuses representative cases rather than silently changing their tools, fixtures, expected answers, or trajectory requirements.
+
+## Planned Models and Experiment Review
+
+Initial experiments should use the local Ollama models that the available hardware can run practically. Model comparisons must hold constant the frozen environment, tools, prompts, generation settings, sample order, trajectory constraints, and scorers.
+
+Because a tool trajectory can require several model generations, runtime should be estimated from a single sample before scheduling a complete task or repeated epochs. Development should rely on deterministic unit tests and saved Inspect logs wherever possible rather than repeatedly invoking a slow model while refining scorers.
+
+## Related Planning Artifacts
+
+- The overall progression is described in `docs/Learning-Progression-Plan.md`.
+- Extraction robustness is described in `docs/Milestone-03-Details.md`.
+- Financial summarization is described in `docs/Milestone-04-Details.md`.
+- An implementation-ready OpenSpec change should be created separately for 5A after this plan is reviewed.
