@@ -36,7 +36,7 @@ This keeps the new variable limited to tool interaction. Exposing complete sourc
 
 ### Expose a narrow typed tool whose docstring is the source of model-facing guidance
 
-`get_financial_metric` will require three string arguments: `ticker`, `metric`, and `fiscal_period`. Its docstring will explain the tool's purpose, canonical values supported by 5A, and returned object. The execute function will return a deterministic JSON-serializable result for valid combinations and an inspectable error for unsupported combinations.
+`get_financial_metric` will require three string arguments: `ticker`, `metric`, and `fiscal_period`. Its docstring will explain the tool's purpose, canonical values supported by 5A, and returned object. The execute function will return a deterministic JSON string because Inspect tool results accept text and content values rather than arbitrary mappings; unsupported combinations produce an inspectable error.
 
 The task prompt will not duplicate the function signature. Duplicate schemas can drift and would obscure whether Inspect correctly injected the registered definition. Tool contract tests will inspect the generated `ToolInfo`, and the first saved eval log will be reviewed to confirm how the Ollama adapter represented it.
 

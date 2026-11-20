@@ -993,3 +993,71 @@ operations separate. This is a fixture-specific transfer application, not a
 controlled news benchmark: do not claim general news-domain validation,
 compare its scores directly with transcript milestones, or combine these
 signals into a single quality score.
+
+## Milestone 5A: Single Required Financial Tool
+
+Milestone 5A establishes the smallest native tool-calling baseline. The task is
+`src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric`.
+It contains three stable samples:
+`aapl-single-tool-total-revenue`, `msft-single-tool-total-revenue`, and
+`goog-single-tool-total-revenue`.
+
+Each prompt identifies one ticker, the `total_revenue` metric, and the `TTM`
+period without exposing the value or source statement. Inspect's `use_tools`
+solver places the registered `get_financial_metric` definition in task state;
+the Ollama provider is responsible for presenting that native definition to
+the model. The tool's typed callable and docstring supply its name, purpose,
+three required string arguments, and argument descriptions. The user prompt
+does not duplicate that schema or provide a worked call.
+
+The solver forces one tool-call opportunity with `tool_choice="any"`, resolves
+at most one call set, changes the choice to `none`, and performs one final
+generation with a strict response schema. The visible answer must be exactly
+one JSON object with one non-empty string and no extra keys:
+
+```json
+{"value": "466,823,000"}
+```
+
+The task itself sets temperature zero, `message_limit=6`, `turn_limit=2`, and
+`token_limit=4096`. Run one sequential AAPL smoke sample before attempting all
+three samples:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e2b --sample-id aapl-single-tool-total-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05a/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05a/e2b-epoch
+```
+
+Use the same locked protocol for the larger local model:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e4b --sample-id aapl-single-tool-total-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05a/e4b-smoke
+```
+
+Review retained logs with:
+
+```bash
+uv run inspect log list --log-dir logs/milestone_05a/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05a/e2b-smoke
+```
+
+The scorer keeps these component metrics separate:
+
+- `tool_call_present`, `tool_protocol_valid`, and `tool_name_correct`
+- `ticker_argument_correct`, `metric_argument_correct`,
+  `fiscal_period_argument_correct`, and `all_arguments_correct`
+- `exactly_one_call` and `tool_execution_successful`
+- `json_valid`, `schema_valid`, and `value_correct`
+- `value_grounded` and `task_complete`
+
+Score metadata retains the complete prompt, logical tool contract, expected
+call, observed native calls and results, frozen source identity, final output,
+component diagnostics, and final-generation usage, timing, and error fields.
+Inspect logs retain the complete message history and per-generation events.
+
+A provider or model that cannot receive the native definition, emit a native
+call, resolve it, or continue after its result has a compatibility failure.
+That is distinct from financial-answer accuracy. Do not replace a native-call
+failure with a text-formatted function-call fallback, and do not run or claim
+the three-sample result until the one-sample protocol succeeds. Record reviewed
+compatibility and result evidence in `data/financial_metrics/5A_RESULTS.md`.

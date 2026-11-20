@@ -1,0 +1,27 @@
+{
+  "version": "milestone-05a-v1",
+  "unit": "thousands of USD",
+  "records": [
+    {
+      "ticker": "AAPL",
+      "metric": "total_revenue",
+      "fiscal_period": "TTM",
+      "value": "466,823,000",
+      "source_file": "data/income_statements/aapl_quarterly_income_statement.txt"
+    },
+    {
+      "ticker": "MSFT",
+      "metric": "total_revenue",
+      "fiscal_period": "TTM",
+      "value": "331,839,000",
+      "source_file": "data/income_statements/msft_quarterly_income_statement.txt"
+    },
+    {
+      "ticker": "GOOG",
+      "metric": "total_revenue",
+      "fiscal_period": "TTM",
+      "value": "445,866,000",
+      "source_file": "data/income_statements/goog_quarterly_income_statement.txt"
+    }
+  ]
+}
