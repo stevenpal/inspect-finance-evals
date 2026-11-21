@@ -129,6 +129,29 @@ Report separate diagnostics for:
 
 Expose multiple tools while keeping every question solvable with exactly one call. The agent must select the appropriate interface and translate the question into its canonical arguments.
 
+The finalized 5B task exposes exactly these three frozen, local interfaces:
+
+```text
+get_financial_metric(ticker, metric, fiscal_period)
+get_company_profile(ticker)
+get_market_price(ticker, date)
+```
+
+Its 15 stable cases comprise six metric successes, three profile successes,
+three dated-price successes, one canonical metric lookup whose data is
+unavailable, and two requests for which no offered tool applies. The latter
+must return `{"error":"no_applicable_tool"}` without a call; the canonical
+absence must be discovered through the metric tool and return
+`{"error":"data_unavailable"}`.
+
+Tool choice is automatic. A trajectory may recover from a wrong tool or
+argument, but is capped at three executed information calls and four tool-enabled generations.
+The first assistant generation with no native calls
+is the natural final response. It must independently obey the exclusive
+`{"value":"..."}` / enumerated `{"error":"..."}` JSON contract. 5B does not pass a response schema
+and does not repair malformed output. A separate future
+schema-enforced comparison is intentionally deferred without renumbering 5C–5F.
+
 Cases may vary the requested evidence type and introduce semantically similar arguments, including:
 
 - Financial metric versus company-profile or market-price lookup

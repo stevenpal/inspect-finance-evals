@@ -1,0 +1,40 @@
+{
+  "version": "milestone-05b-v1",
+  "metric_unit": "thousands of USD",
+  "sources": {
+    "aapl_statement": "data/income_statements/aapl_quarterly_income_statement.txt",
+    "msft_statement": "data/income_statements/msft_quarterly_income_statement.txt",
+    "goog_statement": "data/income_statements/goog_quarterly_income_statement.txt",
+    "profiles": "manual-review:company-profiles-2026-11-20",
+    "prices": "manual-review:historical-closes-2024-06-28"
+  },
+  "companies": [
+    {
+      "ticker": "AAPL", "quarter": "2026-06-30",
+      "profile": {"company_name": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "exchange": "NasdaqGS"},
+      "metrics": {
+        "TTM": {"total_revenue": "466,823,000", "operating_income": "154,859,000", "net_income": "128,930,000", "diluted_eps": "8.72"},
+        "2026-06-30": {"total_revenue": "109,417,000", "operating_income": "35,695,000", "net_income": "29,789,000", "diluted_eps": "2.02"}
+      },
+      "prices": {"2024-06-28": "210.62"}
+    },
+    {
+      "ticker": "MSFT", "quarter": "2026-06-30",
+      "profile": {"company_name": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "exchange": "NasdaqGS"},
+      "metrics": {
+        "TTM": {"total_revenue": "331,839,000", "operating_income": "155,237,000", "net_income": "133,749,000", "diluted_eps": "16.79"},
+        "2026-06-30": {"total_revenue": "90,007,000", "operating_income": "40,603,000", "net_income": "35,766,000", "diluted_eps": "4.81"}
+      },
+      "prices": {"2024-06-28": "446.95"}
+    },
+    {
+      "ticker": "GOOG", "quarter": "2026-06-30",
+      "profile": {"company_name": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "exchange": "NasdaqGS"},
+      "metrics": {
+        "TTM": {"total_revenue": "445,866,000", "operating_income": "147,628,000", "net_income": "244,119,000", "diluted_eps": "19.93"},
+        "2026-06-30": {"total_revenue": "119,796,000", "operating_income": "40,770,000", "net_income": "112,107,000", "diluted_eps": null}
+      },
+      "prices": {"2024-06-28": "183.42"}
+    }
+  ]
+}

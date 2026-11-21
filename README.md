@@ -1055,6 +1055,48 @@ call, observed native calls and results, frozen source identity, final output,
 component diagnostics, and final-generation usage, timing, and error fields.
 Inspect logs retain the complete message history and per-generation events.
 
+## Milestone 5B: Tool Selection and Argument Construction
+
+The independently runnable task is
+`src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent`.
+It presents `get_financial_metric`, `get_company_profile`, and
+`get_market_price` with automatic choice over a versioned offline fixture. The
+stable matrix contains 6 metric, 3 profile, 3 dated-price, 1 canonical
+unavailable-data, and 2 no-applicable-tool cases.
+
+Each answerable case needs one fact. The model may recover within ceilings of
+three executed information calls and four tool-enabled generations. Its first
+assistant message without native calls is final and must naturally be exactly
+one of `{"value":"<exact displayed value>"}`,
+`{"error":"data_unavailable"}`, or `{"error":"no_applicable_tool"}`. No
+response schema, calculator, submission tool, or malformed-output repair is
+used. A schema-enforced final comparison is deferred to a separate experiment.
+
+Diagnostics remain separate across disposition/selection, each canonical
+argument, evidence and execution, call efficiency and recovery, JSON/union
+formatting, exact answer, grounding, clean/recovered completion, and overall
+task completion. Compatibility means the provider/model received all three
+tools, emitted a parseable native call, continued after its result, and could
+finish with ordinary output; it is not the same as financial-answer accuracy.
+
+Run the retained one-sample smoke gate first, with temperature zero and one
+connection. Only after it establishes compatibility should the same model run
+the full 15-case set sequentially:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent --model ollama/gemma4:e2b --sample-id aapl-ttm-operating-income --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05b/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05b/e2b-full
+uv run inspect log list --log-dir logs/milestone_05b/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05b/e2b-smoke
+```
+
+The task fixes temperature at zero, `message_limit=16`, `turn_limit=5`, and
+`token_limit=8192`. Retained score metadata includes the complete prompt, all
+three contracts, case expectations and frozen sources, every generation and
+attempted/executed call, results/errors, stopping and forced-finalization
+state, component values, model settings, budgets, token usage, timing, and
+runtime errors.
+
 A provider or model that cannot receive the native definition, emit a native
 call, resolve it, or continue after its result has a compatibility failure.
 That is distinct from financial-answer accuracy. Do not replace a native-call
