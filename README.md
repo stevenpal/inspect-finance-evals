@@ -1103,3 +1103,55 @@ That is distinct from financial-answer accuracy. Do not replace a native-call
 failure with a text-formatted function-call fallback, and do not run or claim
 the three-sample result until the one-sample protocol succeeds. Record reviewed
 compatibility and result evidence in `data/financial_metrics/5A_RESULTS.md`.
+
+## Milestone 5C: Multiple Independent Retrieval Calls
+
+The independently runnable retrieval-only task is
+`src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent`.
+Its stable 12-case matrix contains six same-tool and six mixed-tool cases. Each
+case requires two or three independent successful calls to the frozen 5B
+financial world. Four cases in each half require two facts and two require
+three. No case asks for a comparison, ranking, threshold decision, calculation,
+or other analysis.
+
+The prompt assigns a unique `request_id` to every requested fact. The first
+assistant message without native calls is final and must naturally have this
+shape, with exact displayed evidence values:
+
+```json
+{"results":[{"request_id":"<requested id>","value":"<exact displayed value>"}]}
+```
+
+The array is unordered: call order and entry order do not affect correctness.
+The structural contract requires exactly the top-level `results` field and
+exactly `request_id` and `value` in each entry, but it deliberately does not
+constrain IDs or array length.
+This lets valid JSON expose missing, unexpected, duplicate, conflicting, and swapped entries to semantic scoring.
+No provider response schema or malformed-output repair is used.
+
+The agent may recover within ceilings of six executed information calls and
+six tool-enabled generations. Exhaustion permits one additional unconstrained,
+tool-free diagnostic finalization, which cannot count as clean completion.
+Diagnostics separately report required-evidence recall and retrieved-evidence precision.
+They also report required-result recall, returned-result precision, duplicate and
+beyond-minimum calls, identity association, grounding, clean/recovered
+completion, and overall task completion.
+
+Run the retained one-sample smoke gate first with one connection. Review its
+log for native multiple-call support, continuation after results, natural JSON
+stopping, and request/value grounding; compatibility is distinct from
+financial-answer accuracy. Only then run the full 12-case baseline:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/gemma4:e2b --sample-id two-company-ttm-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05c/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05c/e2b-full
+uv run inspect log list --log-dir logs/milestone_05c/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05c/e2b-smoke
+```
+
+The task fixes temperature at zero, `message_limit=32`, `turn_limit=7`, and
+`token_limit=16384`. Retained score metadata includes the complete prompt,
+logical tool contracts, request records, minimum calls, frozen source identity,
+every generation and attempted/executed call, tool results and errors, final
+entries, budgets, component diagnostics, model settings, usage, timing, and
+runtime errors.

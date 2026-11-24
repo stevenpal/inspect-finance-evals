@@ -184,16 +184,11 @@ Report:
 
 ### What changes
 
-Ask questions that require two or more independently retrievable facts. No call depends on the output of another, and the final comparison or synthesis should remain simple.
+Use 12 locked samples that are retrieval-only and require two or three independently retrievable facts. Six cases repeat one tool and six use multiple tools; each half contains four two-fact and two three-fact cases. No call depends on another result. Tasks involving comparison, ranking, filtering, threshold decisions, calculation, and other derived analysis are explicitly excluded.
 
-Examples include:
+The prompt assigns each requested fact a unique `request_id`. The natural final response contains only an unordered `results` array whose entries each contain exactly `request_id` and `value`. Call order and result order do not matter. No provider response schema or repair turn is used, and structurally valid extra or duplicate entries remain visible to semantic scoring.
 
-- Compare revenue for two companies or periods
-- Rank three companies by one metric
-- Report two different metrics for one company and period
-- Identify every company whose metric exceeds a supplied threshold
-
-Independent calls may occur in any order. The scorer should evaluate the required evidence set rather than require one canonical call sequence.
+The bounded loop allows six executed information calls and six tool-enabled generations, followed only on exhaustion by one unconstrained tool-free diagnostic finalization.
 
 ### Evaluation
 
@@ -203,8 +198,12 @@ In addition to the earlier metrics, report:
 - Retrieved-evidence precision: how much retrieved evidence was relevant
 - Duplicate identical calls
 - Calls beyond a known minimum or acceptable range
-- Correct association of each returned value with its ticker, metric, and period
-- Final comparison, ranking, or synthesis correctness
+- Required-result recall and returned-result precision
+- Missing expected request IDs
+- Unexpected result entries
+- Duplicate and conflicting request IDs
+- Swapped or incorrect request/value associations
+- Per-request grounding and exact unordered collection correctness
 
 ### What this isolates
 

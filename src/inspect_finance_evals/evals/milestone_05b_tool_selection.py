@@ -23,8 +23,8 @@ ERROR_CODES = ("data_unavailable", "no_applicable_tool")
 
 PROMPT_PREFIX = """You are answering one question using zero or one of the available information tools. Choose a tool only when its interface applies. Use native tool calls, rely only on returned evidence, and correct a failed or mistaken call while budget remains. Do not invent missing data.
 
-Your final response must contain only one JSON object in exactly one of these mutually exclusive forms, with no prose or additional fields:
-{"value":"<exact displayed value>"}
+Your first assistant response containing no native tool calls is final. It must contain only one JSON object in exactly one of these mutually exclusive forms, with no prose or additional fields:
+{"value":"SYNTHETIC_EXACT_RESULT"}
 {"error":"data_unavailable"}
 {"error":"no_applicable_tool"}
 
