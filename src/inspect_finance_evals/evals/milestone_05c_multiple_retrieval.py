@@ -35,11 +35,41 @@ Structural example using synthetic identifiers and values only:
 Requested facts:
 {requests}"""
 
-PROMPT_PREFIX = """You are answering one retrieval request using the available information tools. Every requested fact is independent. Use native tool calls, rely only on returned evidence, and correct a failed or mistaken call while budget remains. Do not invent missing data.
+PROMPT_PREFIX_V1_ARGS = """You are answering one retrieval request using the available information tools. Every requested fact is independent. Use native tool calls, rely only on returned evidence, and correct a failed or mistaken call while budget remains. Do not invent missing data.
 
 Your first assistant response containing no native tool calls is final. It must contain only one JSON object with exactly one field named results. results must be an array containing exactly one entry for every requested request_id. Each entry must contain exactly two non-empty string fields, request_id and value, with no additional fields. Array order does not matter. Copy each displayed value exactly from its corresponding evidence.
 
 When making a native tool call, pass the arguments directly using the parameter names defined by that tool. Do not wrap arguments in JSON Schema fields such as "properties", "type", or "required".
+
+Structural example using synthetic identifiers and values only:
+{"results":[{"request_id":"synthetic_fact_a","value":"SYNTHETIC_VALUE_A"},{"request_id":"synthetic_fact_b","value":"SYNTHETIC_VALUE_B"}]}
+
+Requested facts:
+{requests}"""
+
+PROMPT_PREFIX_V2_ARGS_JSON = """You are answering one retrieval request using the available information tools. Every requested fact is independent. Use native tool calls, rely only on returned evidence, and correct a failed or mistaken call while budget remains. Do not invent missing data.
+
+Your first assistant response containing no native tool calls is final. It must contain only one JSON object with exactly one field named results. results must be an array containing exactly one entry for every requested request_id. Each entry must contain exactly two non-empty string fields, request_id and value, with no additional fields. Array order does not matter. Copy each displayed value exactly from its corresponding evidence.
+
+When making a native tool call, pass the arguments directly using the parameter names defined by that tool. Do not wrap arguments in JSON Schema fields such as "properties", "type", or "required".
+
+When all requested evidence has been collected, return the final JSON object directly. Do not wrap it in markdown code fences and do not include explanatory or conversational text.
+
+Structural example using synthetic identifiers and values only:
+{"results":[{"request_id":"synthetic_fact_a","value":"SYNTHETIC_VALUE_A"},{"request_id":"synthetic_fact_b","value":"SYNTHETIC_VALUE_B"}]}
+
+Requested facts:
+{requests}"""
+
+PROMPT_PREFIX = """You are answering one retrieval request using the available information tools. Every requested fact is independent. Use native tool calls, rely only on returned evidence, and correct a failed or mistaken call while budget remains. Do not invent missing data.
+
+When making a native tool call, pass the arguments directly using the parameter names defined by that tool. Do not wrap arguments in JSON Schema fields such as "properties", "type", or "required".
+
+When all requested evidence has been collected, return the final JSON object directly. Do not wrap it in markdown code fences and do not include explanatory or conversational text.
+
+You must obtain successful tool evidence for every requested fact before producing the final response. Do not answer any requested fact from memory or general knowledge. If a requested fact does not yet have successful evidence, continue using the available tools while budget remains.
+
+Your first assistant response containing no native tool calls is final. It must contain only one JSON object with exactly one field named results. results must be an array containing exactly one entry for every requested request_id. Each entry must contain exactly two non-empty string fields, request_id and value, with no additional fields. Array order does not matter. Copy each displayed value exactly from its corresponding evidence.
 
 Structural example using synthetic identifiers and values only:
 {"results":[{"request_id":"synthetic_fact_a","value":"SYNTHETIC_VALUE_A"},{"request_id":"synthetic_fact_b","value":"SYNTHETIC_VALUE_B"}]}
