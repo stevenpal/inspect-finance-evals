@@ -19,12 +19,21 @@ FIXTURE_PATH = Path(__file__).resolve().parents[3] / "data/financial_metrics/mil
 METRIC = "total_revenue"
 METRIC_TOOL = "get_financial_metric"
 OPERATION = "percentage_change"
-FINAL_CONTRACT = (
+FINAL_CONTRACT_V1 = (
     'Use native tool calls and use the calculator result for your answer. '
     'Correct failed or mistaken calls while budget remains. '
     'Your first assistant response without native tool calls is final. '
     'Return only one JSON object with a numeric "percentage_change" field in percent units '
     '(5 means a 5% increase). Use raw JSON with no Markdown code fences or prose.'
+)
+FINAL_CONTRACT = (
+    'Use native tool calls and use the calculator result for your answer. '
+    'Do not calculate any values yourself. Trust the calculator tool completely. '
+    'Correct failed or mistaken calls while budget remains. '
+    'Your first assistant response without native tool calls is final. '
+    'Return the final JSON object directly. Do not wrap it in markdown code fences and do not include explanatory or conversational text. '
+    'Return only one JSON object with a numeric "percentage_change" field in percent units (5 means a 5% increase). '
+    'Structural example using synthetic identifiers and values only: {"percentage_change": value}'
 )
 
 
@@ -91,7 +100,7 @@ def load_samples():
 
 def smoke_sample():
     return _sample("calculator-percentage-change", "Revenue changed from 125 to 118. "
-                   "What was the percentage change?", [125, 118], "-5.60")
+                   "What was the percentage change? Use the calculator tool to find the answer.", [125, 118], "-5.60")
 
 
 def _budgeted_tools(require_lookup, budget, trajectory):
