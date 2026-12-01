@@ -1155,3 +1155,71 @@ logical tool contracts, request records, minimum calls, frozen source identity,
 every generation and attempted/executed call, tool results and errors, final
 entries, budgets, component diagnostics, model settings, usage, timing, and
 runtime errors.
+
+Here's how to run qwen with reasoning turned off.
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/qwen3.5:4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --extra-body '{"reasoning_effort":"none"}' --log-dir logs/milestone_05c/qwen-no-thinking-full
+```
+
+## Milestone 5D: Dependent Retrieval and Calculation
+
+The calculator smoke test uses one synthetic case. The full eval uses nine
+frozen revenue comparisons across AAPL, MSFT, and GOOGL. Each full case requires
+two successful lookups before the model calls the calculator with the old and
+new values in that order. Both tasks require a raw JSON answer grounded in the
+calculator result. Review the smoke result separately from the full eval.
+
+Run from the repository root with Ollama running and the corresponding models
+installed. Set the task path once in your shell, then run the commands for the
+models you want to evaluate.
+
+```bash
+task_5d=src/inspect_finance_evals/evals/milestone_05d_dependent_calculation.py
+```
+
+### Qwen3.5 4B (reasoning off)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/qwen-no-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/qwen-no-thinking-full
+```
+
+### Gemma 4 e2b (reasoning on)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/gemma4:e2b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e2b-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/gemma4:e2b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e2b-thinking-full
+```
+
+### Gemma 4 e4b (reasoning on)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/gemma4:e4b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e4b-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/gemma4:e4b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e4b-thinking-full
+```
+
+`--max-samples 1` runs one sample at a time. The full task still runs all
+nine cases. Use `uv run inspect log list --log-dir logs/milestone_05d` to find the
+logs and `uv run inspect view --log-dir logs/milestone_05d` to review the traces.

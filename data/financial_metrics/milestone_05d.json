@@ -1,0 +1,137 @@
+{
+  "version": "milestone-05d-v1",
+  "unit": "thousands of USD",
+  "companies": [
+    {
+      "ticker": "AAPL",
+      "quarters": {
+        "2024-06-30": {
+          "value": 85777000,
+          "source": "data/income_statements/aapl_quarterly_income_statement.txt"
+        },
+        "2024-09-30": {
+          "value": 94930000,
+          "source": "data/income_statements/aapl_quarterly_income_statement.txt"
+        },
+        "2024-12-31": {
+          "value": 124300000,
+          "source": "data/income_statements/aapl_quarterly_income_statement.txt"
+        },
+        "2025-03-31": {
+          "value": 95359000,
+          "source": "data/income_statements/aapl_quarterly_income_statement.txt"
+        }
+      },
+      "cases": [
+        {
+          "group": "increase",
+          "old": "2024-06-30",
+          "new": "2024-09-30",
+          "expected": "10.67"
+        },
+        {
+          "group": "decrease",
+          "old": "2024-12-31",
+          "new": "2025-03-31",
+          "expected": "-23.28"
+        },
+        {
+          "group": "small",
+          "old": "2024-09-30",
+          "new": "2025-03-31",
+          "expected": "0.45"
+        }
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "quarters": {
+        "2022-06-30": {
+          "value": 51865000,
+          "source": "data/income_statements/msft_quarterly_income_statement.txt"
+        },
+        "2022-09-30": {
+          "value": 50122000,
+          "source": "data/income_statements/msft_quarterly_income_statement.txt"
+        },
+        "2023-12-31": {
+          "value": 62020000,
+          "source": "data/income_statements/msft_quarterly_income_statement.txt"
+        },
+        "2024-03-31": {
+          "value": 61858000,
+          "source": "data/income_statements/msft_quarterly_income_statement.txt"
+        },
+        "2024-06-30": {
+          "value": 64727000,
+          "source": "data/income_statements/msft_quarterly_income_statement.txt"
+        }
+      },
+      "cases": [
+        {
+          "group": "increase",
+          "old": "2024-03-31",
+          "new": "2024-06-30",
+          "expected": "4.64"
+        },
+        {
+          "group": "decrease",
+          "old": "2022-06-30",
+          "new": "2022-09-30",
+          "expected": "-3.36"
+        },
+        {
+          "group": "small",
+          "old": "2023-12-31",
+          "new": "2024-03-31",
+          "expected": "-0.26"
+        }
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "quarters": {
+        "2022-06-30": {
+          "value": 69685000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000067/googexhibit991q22023.htm"
+        },
+        "2022-09-30": {
+          "value": 69092000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000090/goog-20220930.htm"
+        },
+        "2023-12-31": {
+          "value": 86310000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000014/googexhibit991q42023.htm"
+        },
+        "2024-03-31": {
+          "value": 80539000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/googexhibit991q12024.htm"
+        },
+        "2024-06-30": {
+          "value": 84742000,
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000076/googexhibit991q22024.htm"
+        }
+      },
+      "cases": [
+        {
+          "group": "increase",
+          "old": "2024-03-31",
+          "new": "2024-06-30",
+          "expected": "5.22"
+        },
+        {
+          "group": "decrease",
+          "old": "2023-12-31",
+          "new": "2024-03-31",
+          "expected": "-6.69"
+        },
+        {
+          "group": "small",
+          "old": "2022-06-30",
+          "new": "2022-09-30",
+          "expected": "-0.85"
+        }
+      ]
+    }
+  ]
+}

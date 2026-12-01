@@ -216,22 +216,22 @@ In addition to the earlier metrics, report:
 
 ### What changes
 
-Introduce questions whose later tool calls depend on earlier results. The initial pattern uses one or more retrievals followed by a calculator call.
+Use nine locked total-revenue comparisons across AAPL, MSFT, and GOOGL. Each ticker has one increase above +1%, one decrease below −1%, and one nonzero change between −1% and +1% that stays nonzero at two decimal places. The versioned fixture records the source and fiscal quarter for each value. Apple and Microsoft use the quarter labels in the checked-in income statements. GOOGL uses Alphabet's consolidated revenues from SEC filings. The agent sees the quarter dates and retrieves the revenues from frozen local data.
 
 Example:
 
 ```text
-Question: By what percentage did AAPL's revenue change from
-          FY2026 Q2 to FY2026 Q3?
+Question: By what percentage did AAPL's total revenue change from the
+          fiscal quarter ending 2024-06-30 to the one ending 2024-09-30?
 
 Required dependencies:
-  1. Retrieve AAPL revenue for FY2026 Q2.
-  2. Retrieve AAPL revenue for FY2026 Q3.
-  3. Call percentage_change with Q2 as the old value and Q3 as the new value.
+  1. Retrieve AAPL total revenue for 2024-06-30.
+  2. Retrieve AAPL total revenue for 2024-09-30.
+  3. Call percentage_change with June as the old value and September as the new value.
   4. Answer from the calculator result.
 ```
 
-This is the first stage where planning and sequence quality are meaningful. Planning should be evaluated through observable actions and dependencies, not through hidden chain-of-thought or a required prose plan.
+The model chooses calls and stopping through automatic tool choice. The chained task allows six executed calls and six tool-enabled generations. The calculator supports only `percentage_change`, takes the old value followed by the new value, and rounds the percent result to two decimal places using half-up rounding. The model's natural final answer is raw JSON with one numeric `percentage_change` field, where 5 means a 5% increase. The calculator-only smoke task uses one synthetic case and the same tool and response contracts.
 
 ### Evaluation
 
@@ -246,7 +246,18 @@ Report:
 - Final-answer correctness and grounding
 - Excess calls relative to a known minimum or acceptable range
 
-Represent expected trajectories as constraints rather than exact transcripts. For example, two independent retrieval calls may occur in either order, but the calculation must occur after both values are available.
+The two retrievals can occur in either order or in one batch. Both results must be visible to the model before the generation that emits the calculator call. A calculator emitted in the lookup batch counts as premature. A correct final number receives numeric credit when it meets the final JSON contract. Task completion additionally requires a dependency-correct calculator result and a natural final response. Report smoke outcomes separately and report chained completion as a count out of nine alongside the component scores.
+
+### Local baselines
+
+The following commands each run the one-case smoke followed by the full chained set. Qwen3.5 uses the Ollama request setting that disables reasoning. Gemma runs with reasoning enabled at low effort.
+
+```sh
+milestone_05d_task=src/inspect_finance_evals/evals/milestone_05d_dependent_calculation.py
+uv run inspect eval "${milestone_05d_task}@calculator_smoke" "${milestone_05d_task}@dependent_calculation_financial_agent" --model ollama/qwen3.5:4b --extra-body '{"reasoning_effort":"none"}' --max-connections 1 --max-samples 1 --log-dir logs/milestone_05d/qwen-no-thinking
+uv run inspect eval "${milestone_05d_task}@calculator_smoke" "${milestone_05d_task}@dependent_calculation_financial_agent" --model ollama/gemma4:e2b --reasoning-effort low --max-connections 1 --max-samples 1 --log-dir logs/milestone_05d/gemma-e2b-thinking
+uv run inspect eval "${milestone_05d_task}@calculator_smoke" "${milestone_05d_task}@dependent_calculation_financial_agent" --model ollama/gemma4:e4b --reasoning-effort low --max-connections 1 --max-samples 1 --log-dir logs/milestone_05d/gemma-e4b-thinking
+```
 
 ### What this isolates
 
