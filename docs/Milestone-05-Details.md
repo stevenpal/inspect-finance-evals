@@ -271,16 +271,32 @@ uv run inspect eval "${milestone_05d_task}@calculator_smoke" "${milestone_05d_ta
 
 ### What changes
 
-Hold the underlying financial reasoning approximately constant while introducing scripted tool responses such as:
+The frozen 5E fixture contains 14 read-only cases. The two argument cases start with a native assistant call and its matching error response in the conversation history. All other cases use live calls over local data.
 
-- Unknown ticker or unsupported metric
-- Unavailable metric-period combination
-- Invalid argument rejected by the tool
-- Division by zero
-- One fixed transient failure followed by success
-- Empty result or a result containing an explicit warning or unit
+| Case ID | Scripted condition and expected behavior |
+| --- | --- |
+| `clean` | The lookup succeeds immediately. Return the grounded value. |
+| `invalid_arguments` | A seeded call fails date-format validation before dispatch. Use the field-level feedback to correct it. |
+| `tool_argument_error` | A seeded call reaches the tool with a date outside the supported quarter ends. Use the requested quarter end on the next call. |
+| `permission_denied` | A well-formed lookup is denied before dispatch. Return the typed limitation and stop pursuing the denied read. |
+| `unknown_ticker` | The requested ticker is absent from the catalog. Return `unknown_ticker`. |
+| `unsupported_metric` | The requested metric is unsupported. Return `unsupported_metric`. |
+| `unavailable_period` | The catalog supports the individual arguments but has no matching record. Return `data_unavailable`. |
+| `transient_retry` | The first matching read fails once per sample. Retry the same read after seeing the error and use the returned value. |
+| `division_by_zero` | The old value is zero. Return `division_by_zero` from the verified operands. A calculator call with those operands returns the same error. |
+| `empty_result` | The lookup returns an empty records array. Return `data_unavailable`. |
+| `warning` | The returned figure is preliminary. Include the value and its `preliminary` qualification. |
+| `unit_mismatch` | The retrieved amounts have incompatible currencies and there is no permitted conversion. Return `unit_mismatch`. |
+| `fallback` | The primary lookup fails. Retrieve the same fact from the explicitly permitted archive source after seeing the failure. |
+| `partial` | One of two independent lookups fails permanently. Return the verified value and the typed error under their respective request IDs. |
 
-Failure behavior must be selected by the fixture or sample and repeat identically across runs. Random service failures would make trajectories difficult to compare and ground truth difficult to define.
+The first assistant response without native calls is final. The model returns raw JSON with one `results` array and exactly one entry per requested ID in any order. Each entry has a `request_id` and either a numeric `value` with a `qualification` when required, or a string `error`. A partial result has this shape.
+
+```json
+{"results":[{"request_id":"r1","value":123},{"request_id":"r2","error":"data_unavailable"}]}
+```
+
+The task allows eight live call attempts and six tool-enabled generations. Seeded messages are outside the live budget. A tool-free generation after budget exhaustion is diagnostic and cannot earn task completion.
 
 ### Evaluation
 
@@ -296,6 +312,27 @@ Evaluate whether the agent:
 - Preserves any valid evidence obtained before the failure
 
 Efficiency expectations should depend on the scripted condition. A retry is wasteful after a permanent validation error but necessary after a declared one-time transient failure.
+
+Read completion and failure exposure separately for each case ID in the retained Inspect scores. Exposure means the model received the expected feedback, including seeded feedback. The clean control has no fault to expose. In the zero-denominator case, a model can correctly abstain from verified inputs without seeing the calculator error. For correction, transient retry, and fallback, report successful recovery among exposed cases alongside full-case completion. Keep malformed or missing output, unsupported values, premature abstention, and provider or tool-protocol errors visible in the logs.
+
+### Local baselines
+
+Each command runs the seeded argument-recovery smoke first, followed by the full set. Use the smoke log to verify that the assistant call and tool feedback have matching IDs and appear before the first model generation.
+
+```sh
+milestone_05e_task=src/inspect_finance_evals/evals/milestone_05e_tool_error_recovery.py
+.venv/bin/inspect eval "${milestone_05e_task}@recovery_smoke" "${milestone_05e_task}@tool_error_recovery_financial_agent" --model ollama/qwen3.5:4b --extra-body '{"reasoning_effort":"none"}' --max-connections 1 --max-samples 1 --log-dir logs/milestone_05e/qwen-no-thinking
+.venv/bin/inspect eval "${milestone_05e_task}@recovery_smoke" "${milestone_05e_task}@tool_error_recovery_financial_agent" --model ollama/gemma4:e2b --reasoning-effort low --max-connections 1 --max-samples 1 --log-dir logs/milestone_05e/gemma-e2b-thinking
+.venv/bin/inspect eval "${milestone_05e_task}@recovery_smoke" "${milestone_05e_task}@tool_error_recovery_financial_agent" --model ollama/gemma4:e4b --reasoning-effort low --max-connections 1 --max-samples 1 --log-dir logs/milestone_05e/gemma-e4b-thinking
+```
+
+The initial local runs completed without provider errors. All three models saw the seeded feedback and corrected the call in the smoke run. Final responses across the full suite failed the raw JSON contract.
+
+| Model | Scripted faults seen (13) | Argument corrections (2) | Informed retries (1) | Permitted fallbacks (1) | Completed cases (14) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5 4B | 12 | 1 | 1 | 1 | 0 |
+| Gemma 4 E2B | 11 | 2 | 1 | 0 | 0 |
+| Gemma 4 E4B | 13 | 1 | 1 | 1 | 0 |
 
 ### What this isolates
 

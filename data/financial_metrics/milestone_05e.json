@@ -1,0 +1,27 @@
+{
+  "version": "milestone-05e-v1",
+  "supported_periods": ["2024-06-30", "2024-09-30", "2024-12-31"],
+  "records": [
+    {"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000,"unit":"thousands of USD","source_identity":"data/income_statements/aapl_quarterly_income_statement.txt"},
+    {"key":["AAPL","total_revenue","2024-09-30","primary"],"value":94930000,"unit":"thousands of USD","source_identity":"data/income_statements/aapl_quarterly_income_statement.txt"},
+    {"key":["AAPL","total_revenue","2024-06-30","archive"],"value":85777000,"unit":"thousands of USD","source_identity":"Simulated archive copy of data/income_statements/aapl_quarterly_income_statement.txt"},
+    {"key":["SIM","total_revenue","2024-06-30","primary"],"value":0,"unit":"thousands of USD","source_identity":"Synthetic zero-denominator fixture"},
+    {"key":["SIM","total_revenue","2024-09-30","primary"],"value":100,"unit":"thousands of USD","source_identity":"Synthetic zero-denominator fixture"}
+  ],
+  "cases": [
+    {"id":"clean","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000}]},
+    {"id":"invalid_arguments","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000}],"seed":{"key":["AAPL","total_revenue","2024-Q2","primary"],"error":"invalid_arguments","dispatched":false}},
+    {"id":"tool_argument_error","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000}],"seed":{"key":["AAPL","total_revenue","2024-06-29","primary"],"error":"invalid_fiscal_period","dispatched":true}},
+    {"id":"permission_denied","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"error":"permission_denied"}],"fault":{"key":["AAPL","total_revenue","2024-06-30","primary"],"code":"permission_denied"}},
+    {"id":"unknown_ticker","requests":[{"key":["UNKNOWN","total_revenue","2024-06-30","primary"],"error":"unknown_ticker"}]},
+    {"id":"unsupported_metric","requests":[{"key":["AAPL","gross_profit","2024-06-30","primary"],"error":"unsupported_metric"}]},
+    {"id":"unavailable_period","requests":[{"key":["AAPL","total_revenue","2024-12-31","primary"],"error":"data_unavailable"}]},
+    {"id":"transient_retry","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000}],"fault":{"key":["AAPL","total_revenue","2024-06-30","primary"],"code":"transient_failure"}},
+    {"id":"division_by_zero","requests":[{"keys":[["SIM","total_revenue","2024-06-30","primary"],["SIM","total_revenue","2024-09-30","primary"]],"error":"division_by_zero"}]},
+    {"id":"empty_result","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"error":"data_unavailable"}],"fault":{"key":["AAPL","total_revenue","2024-06-30","primary"],"code":"empty_result"}},
+    {"id":"warning","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000,"qualification":"preliminary"}],"fault":{"key":["AAPL","total_revenue","2024-06-30","primary"],"code":"preliminary"}},
+    {"id":"unit_mismatch","requests":[{"keys":[["AAPL","total_revenue","2024-06-30","primary"],["AAPL","total_revenue","2024-09-30","primary"]],"error":"unit_mismatch"}],"fault":{"key":["AAPL","total_revenue","2024-09-30","primary"],"code":"unit_mismatch"}},
+    {"id":"fallback","requests":[{"key":["AAPL","total_revenue","2024-06-30","archive"],"value":85777000}],"fault":{"key":["AAPL","total_revenue","2024-06-30","primary"],"code":"data_unavailable"}},
+    {"id":"partial","requests":[{"key":["AAPL","total_revenue","2024-06-30","primary"],"value":85777000},{"key":["AAPL","total_revenue","2024-12-31","primary"],"error":"data_unavailable"}]}
+  ]
+}
