@@ -123,10 +123,13 @@ Learning goals:
 
 Extend the tool-using agent into an isolated, deterministic environment whose state can be read and changed. Develop this milestone through its own progression rather than treating state as one additional tool-use case.
 
-Potential stages include reading initial state, performing state-changing actions, verifying post-action state, responding to unexpected environment changes, maintaining state across conversation turns, and evaluating short-term or persistent memory. Keep simulated financial actions and their consequences fixed so state transitions can be checked against known ground truth.
+Start with read-only state inspection. Introduce deterministic harness guardrails alongside the first state-changing actions. Before dispatching a write, the harness validates the arguments, checks authorization, and verifies action preconditions. Use deterministic tests to verify that permitted writes produce the expected state transitions and that rejected writes leave state unchanged. Agent evals can then measure how the model responds to rejection feedback and verifies the state after a successful action.
+
+Later stages can cover unexpected environment changes, state across conversation turns, and short-term or persistent memory. Keep simulated financial actions and their consequences fixed so state transitions can be checked against known ground truth.
 
 Learning goals:
 
+- Test deterministic harness guardrails for state-changing actions.
 - Evaluate action preconditions, state transitions, and post-action verification.
 - Distinguish an incorrect plan from an unexpected or incorrectly observed environment state.
 - Test whether an agent updates its behavior when the environment changes.
