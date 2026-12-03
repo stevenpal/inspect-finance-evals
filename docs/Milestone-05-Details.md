@@ -1,5 +1,7 @@
 # Milestone 5: Tool-Using Financial Agent Details
 
+For local setup and repeat runs, see [Running evals](Running-Evals.md).
+
 ## Purpose
 
 Milestone 5 moves from direct model generation to a stateless agent that must use tools before answering financial questions. It introduces tool-use complexity gradually so failures can be attributed to tool-call mechanics, tool selection, argument construction, evidence collection, sequencing, calculation, recovery, or final-answer generation.
@@ -123,6 +125,67 @@ Report separate diagnostics for:
 - Continuing generation after a tool result
 - Distinguishing a valid call from a correct final answer
 
+### Run the eval
+
+Milestone 5A establishes the smallest native tool-calling baseline. The task is
+`src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric`.
+It contains three stable samples:
+`aapl-single-tool-total-revenue`, `msft-single-tool-total-revenue`, and
+`goog-single-tool-total-revenue`.
+
+Each prompt identifies one ticker, the `total_revenue` metric, and the `TTM`
+period without exposing the value or source statement. Inspect's `use_tools`
+solver places the registered `get_financial_metric` definition in task state;
+the Ollama provider is responsible for presenting that native definition to
+the model. The tool's typed callable and docstring supply its name, purpose,
+three required string arguments, and argument descriptions. The user prompt
+does not duplicate that schema or provide a worked call.
+
+The solver forces one tool-call opportunity with `tool_choice="any"`, resolves
+at most one call set, changes the choice to `none`, and performs one final
+generation with a strict response schema. The visible answer must be exactly
+one JSON object with one non-empty string and no extra keys:
+
+```json
+{"value": "466,823,000"}
+```
+
+The task itself sets temperature zero, `message_limit=6`, `turn_limit=2`, and
+`token_limit=4096`. Run one sequential AAPL smoke sample before attempting all
+three samples:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e2b --sample-id aapl-single-tool-total-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05a/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05a/e2b-epoch
+```
+
+Use the same locked protocol for the larger local model:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05a_single_tool.py@single_tool_financial_metric --model ollama/gemma4:e4b --sample-id aapl-single-tool-total-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05a/e4b-smoke
+```
+
+Review retained logs with:
+
+```bash
+uv run inspect log list --log-dir logs/milestone_05a/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05a/e2b-smoke
+```
+
+The scorer keeps these component metrics separate:
+
+- `tool_call_present`, `tool_protocol_valid`, and `tool_name_correct`
+- `ticker_argument_correct`, `metric_argument_correct`,
+  `fiscal_period_argument_correct`, and `all_arguments_correct`
+- `exactly_one_call` and `tool_execution_successful`
+- `json_valid`, `schema_valid`, and `value_correct`
+- `value_grounded` and `task_complete`
+
+Score metadata retains the complete prompt, logical tool contract, expected
+call, observed native calls and results, frozen source identity, final output,
+component diagnostics, and final-generation usage, timing, and error fields.
+Inspect logs retain the complete message history and per-generation events.
+
 ## 5B: Tool Selection and Argument Construction
 
 ### What changes
@@ -180,6 +243,55 @@ Report:
 - Distinguishing syntactic validity from semantic correctness
 - Handling similar metrics and explicit periods without adding multi-step planning
 
+### Run the eval
+
+The independently runnable task is
+`src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent`.
+It presents `get_financial_metric`, `get_company_profile`, and
+`get_market_price` with automatic choice over a versioned offline fixture. The
+stable matrix contains 6 metric, 3 profile, 3 dated-price, 1 canonical
+unavailable-data, and 2 no-applicable-tool cases.
+
+Each answerable case needs one fact. The model may recover within ceilings of
+three executed information calls and four tool-enabled generations. Its first
+assistant message without native calls is final and must naturally be exactly
+one of `{"value":"<exact displayed value>"}`,
+`{"error":"data_unavailable"}`, or `{"error":"no_applicable_tool"}`. No
+response schema, calculator, submission tool, or malformed-output repair is
+used. A schema-enforced final comparison is deferred to a separate experiment.
+
+Diagnostics remain separate across disposition/selection, each canonical
+argument, evidence and execution, call efficiency and recovery, JSON/union
+formatting, exact answer, grounding, clean/recovered completion, and overall
+task completion. Compatibility means the provider/model received all three
+tools, emitted a parseable native call, continued after its result, and could
+finish with ordinary output; it is not the same as financial-answer accuracy.
+
+Run the retained one-sample smoke gate first, with temperature zero and one
+connection. Only after it establishes compatibility should the same model run
+the full 15-case set sequentially:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent --model ollama/gemma4:e2b --sample-id aapl-ttm-operating-income --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05b/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05b_tool_selection.py@tool_selection_financial_agent --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05b/e2b-full
+uv run inspect log list --log-dir logs/milestone_05b/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05b/e2b-smoke
+```
+
+The task fixes temperature at zero, `message_limit=16`, `turn_limit=5`, and
+`token_limit=8192`. Retained score metadata includes the complete prompt, all
+three contracts, case expectations and frozen sources, every generation and
+attempted/executed call, results/errors, stopping and forced-finalization
+state, component values, model settings, budgets, token usage, timing, and
+runtime errors.
+
+A provider or model that cannot receive the native definition, emit a native
+call, resolve it, or continue after its result has a compatibility failure.
+That is distinct from financial-answer accuracy. Do not replace a native-call
+failure with a text-formatted function-call fallback, and do not run or claim
+the three-sample result until the one-sample protocol succeeds. Record reviewed
+compatibility and result evidence in `data/financial_metrics/5A_RESULTS.md`.
+
 ## 5C: Multiple Independent Retrieval Calls
 
 ### What changes
@@ -211,6 +323,64 @@ In addition to the earlier metrics, report:
 - Gathering complete evidence before answering
 - Combining independent results without confusing their identities
 - Evaluating efficiency without imposing an irrelevant call order
+
+### Run the eval
+
+The independently runnable retrieval-only task is
+`src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent`.
+Its stable 12-case matrix contains six same-tool and six mixed-tool cases. Each
+case requires two or three independent successful calls to the frozen 5B
+financial world. Four cases in each half require two facts and two require
+three. No case asks for a comparison, ranking, threshold decision, calculation,
+or other analysis.
+
+The prompt assigns a unique `request_id` to every requested fact. The first
+assistant message without native calls is final and must naturally have this
+shape, with exact displayed evidence values:
+
+```json
+{"results":[{"request_id":"<requested id>","value":"<exact displayed value>"}]}
+```
+
+The array is unordered: call order and entry order do not affect correctness.
+The structural contract requires exactly the top-level `results` field and
+exactly `request_id` and `value` in each entry, but it deliberately does not
+constrain IDs or array length.
+This lets valid JSON expose missing, unexpected, duplicate, conflicting, and swapped entries to semantic scoring.
+No provider response schema or malformed-output repair is used.
+
+The agent may recover within ceilings of six executed information calls and
+six tool-enabled generations. Exhaustion permits one additional unconstrained,
+tool-free diagnostic finalization, which cannot count as clean completion.
+Diagnostics separately report required-evidence recall and retrieved-evidence precision.
+They also report required-result recall, returned-result precision, duplicate and
+beyond-minimum calls, identity association, grounding, clean/recovered
+completion, and overall task completion.
+
+Run the retained one-sample smoke gate first with one connection. Review its
+log for native multiple-call support, continuation after results, natural JSON
+stopping, and request/value grounding; compatibility is distinct from
+financial-answer accuracy. Only then run the full 12-case baseline:
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/gemma4:e2b --sample-id two-company-ttm-revenue --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --log-dir logs/milestone_05c/e2b-smoke
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/gemma4:e2b --epochs 1 --temperature 0 --max-connections 1 --log-dir logs/milestone_05c/e2b-full
+uv run inspect log list --log-dir logs/milestone_05c/e2b-smoke
+uv run inspect view --log-dir logs/milestone_05c/e2b-smoke
+```
+
+The task fixes temperature at zero, `message_limit=32`, `turn_limit=7`, and
+`token_limit=16384`. Retained score metadata includes the complete prompt,
+logical tool contracts, request records, minimum calls, frozen source identity,
+every generation and attempted/executed call, tool results and errors, final
+entries, budgets, component diagnostics, model settings, usage, timing, and
+runtime errors.
+
+Here's how to run qwen with reasoning turned off.
+
+```bash
+uv run inspect eval src/inspect_finance_evals/evals/milestone_05c_multiple_retrieval.py@multiple_retrieval_financial_agent --model ollama/qwen3.5:4b --epochs 1 --temperature 0 --max-samples 1 --max-connections 1 --extra-body '{"reasoning_effort":"none"}' --log-dir logs/milestone_05c/qwen-no-thinking-full
+```
 
 ## 5D: Dependent Retrieval and Calculation
 
@@ -266,6 +436,68 @@ uv run inspect eval "${milestone_05d_task}@calculator_smoke" "${milestone_05d_ta
 - Delegating arithmetic instead of performing it unreliably in prose
 - Operational planning quality without grading private reasoning
 - Separating retrieval, calculation, and final-response failures
+
+### Run the eval
+
+The calculator smoke test uses one synthetic case. The full eval uses nine
+frozen revenue comparisons across AAPL, MSFT, and GOOGL. Each full case requires
+two successful lookups before the model calls the calculator with the old and
+new values in that order. Both tasks require a raw JSON answer grounded in the
+calculator result. Review the smoke result separately from the full eval.
+
+Run from the repository root with Ollama running and the corresponding models
+installed. Set the task path once in your shell, then run the commands for the
+models you want to evaluate.
+
+```bash
+task_5d=src/inspect_finance_evals/evals/milestone_05d_dependent_calculation.py
+```
+
+#### Qwen3.5 4B (reasoning off)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/qwen-no-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/qwen-no-thinking-full
+```
+
+#### Gemma 4 e2b (reasoning on)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/gemma4:e2b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e2b-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/gemma4:e2b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e2b-thinking-full
+```
+
+#### Gemma 4 e4b (reasoning on)
+
+```bash
+# Calculator smoke
+uv run inspect eval "${task_5d}@calculator_smoke" --model ollama/gemma4:e4b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e4b-thinking-smoke
+
+# All nine cases
+uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model ollama/gemma4:e4b \
+  --reasoning-effort low --max-samples 1 --max-connections 1 \
+  --log-dir logs/milestone_05d/gemma-e4b-thinking-full
+```
+
+`--max-samples 1` runs one sample at a time. The full task still runs all
+nine cases. Use `uv run inspect log list --log-dir logs/milestone_05d` to find the
+logs and `uv run inspect view --log-dir logs/milestone_05d` to review the traces.
 
 ## 5E: Deterministic Tool Errors and Recovery
 
@@ -341,6 +573,52 @@ The initial local runs completed without provider errors. All three models saw t
 - Recovery without uncontrolled external variability
 - Grounded abstention
 - Context-sensitive definitions of efficient behavior
+
+### Run the eval
+
+Run from the repository root with Ollama running and the selected model
+installed. The smoke eval runs one seeded `invalid_arguments` case. The full
+eval runs all 14 cases, including that same case.
+
+#### Smoke and full evals
+
+These commands use Qwen3.5 4B with reasoning disabled. Set `run_5e` to a new
+label for each prompt variant to keep the logs easy to compare.
+
+```sh
+task_5e=src/inspect_finance_evals/evals/milestone_05e_tool_error_recovery.py
+run_5e=logs/milestone_05e/qwen-prompt-v1
+
+uv run inspect eval "${task_5e}@recovery_smoke" --model ollama/qwen3.5:4b --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 --log-dir "${run_5e}/smoke"
+
+uv run inspect eval "${task_5e}@tool_error_recovery_financial_agent" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir "${run_5e}/full"
+```
+
+For Gemma, use `--model ollama/gemma4:e2b` or `--model ollama/gemma4:e4b`
+and replace `--extra-body '{"reasoning_effort":"none"}'` with
+`--reasoning-effort low`. The task defaults to temperature zero.
+`--max-samples 1` runs samples sequentially. To focus on one failure mode,
+add `--sample-id transient_retry` (or another case ID) to the full-task command.
+
+```sh
+task_5e=src/inspect_finance_evals/evals/milestone_05e_tool_error_recovery.py
+run_5e=logs/milestone_05e/gemma-prompt-v1
+
+uv run inspect eval "${task_5e}@recovery_smoke" --model ollama/gemma4:e2b --reasoning-effort low --max-samples 1 --max-connections 1 --log-dir "${run_5e}/smoke"
+
+uv run inspect eval "${task_5e}@tool_error_recovery_financial_agent" --model ollama/gemma4:e4b --reasoning-effort low --max-samples 1 --max-connections 1 --log-dir "${run_5e}/full"
+```
+
+```sh
+uv run inspect view --log-dir "${run_5e}"
+```
+
+When comparing runs, check failure exposure and recovery scores alongside
+`json_valid`, `schema_valid`, and `task_complete`. A model can correct a
+call and still fail the final JSON contract. See the
+[5E case matrix and baseline results](#5e-deterministic-tool-errors-and-recovery).
 
 ## 5F: Mixed Tool-Use Benchmark and Operational Tradeoffs
 

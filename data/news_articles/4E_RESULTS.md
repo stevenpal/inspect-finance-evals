@@ -53,6 +53,6 @@ and should not be compared directly with transcript scores. Coverage,
 alignment, contamination, deterministic summary telemetry, and operational
 behavior remain separate; there is no combined quality score.
 
-Use `README.md` for commands that extract every ratio's numerator, denominator,
-and value from either retained Inspect log. Use `4E_REVIEW.md` for the complete
-per-ticker human-review checklist.
+See the [QAG log extraction commands](../../docs/Milestone-04-Details.md#extracting-every-qag-numerator-and-denominator)
+for each ratio's numerator, denominator, and value from either retained Inspect
+log. Use `4E_REVIEW.md` for the complete per-ticker human-review checklist.
