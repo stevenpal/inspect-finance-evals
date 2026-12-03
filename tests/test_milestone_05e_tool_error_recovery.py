@@ -57,6 +57,8 @@ def test_dispatch_and_sample_local_faults():
         _, dispatched, result = asyncio.run(dispatch(m5e.RecoveryTools(case), seed["key"]))
         assert dispatched == seed["dispatched"]
         assert result["error"] == seed["error"]
+        assert "call again" in result["message"]
+        assert "retryable" not in result
 
     denied = m5e.RecoveryTools(SAMPLES["permission_denied"].metadata)
     for ticker, source in (("AAPL", "primary"), (" aapl ", "PRIMARY"), ("AAPL", "archive")):
@@ -68,7 +70,10 @@ def test_dispatch_and_sample_local_faults():
         case = SAMPLES["transient_retry"].metadata
         env = m5e.RecoveryTools(case)
         key = case["fault"]["key"]
-        assert asyncio.run(dispatch(env, key))[2]["retryable"]
+        failure = asyncio.run(dispatch(env, key))[2]
+        assert failure["error"] == "transient_failure"
+        assert "Retry the same read once" in failure["message"]
+        assert "retryable" not in failure
         assert "value" in asyncio.run(dispatch(env, key))[2]
 
     for case_id, field, expected in (

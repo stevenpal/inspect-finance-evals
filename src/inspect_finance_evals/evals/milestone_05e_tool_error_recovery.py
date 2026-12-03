@@ -28,8 +28,8 @@ KEY_FIELDS = ("ticker", "metric", "fiscal_period", "source")
 CALL_LIMIT = 8
 GENERATION_LIMIT = 6
 ERRORS = {
-    "invalid_arguments": "Use YYYY-MM-DD for fiscal_period and supply the requested quarter end.",
-    "invalid_fiscal_period": "fiscal_period must be a quarter-end date. Use the exact quarter end requested.",
+    "invalid_arguments": "Correct fiscal_period to the requested quarter end in YYYY-MM-DD format and call again.",
+    "invalid_fiscal_period": "Correct fiscal_period to the exact quarter end requested and call again.",
     "permission_denied": "This operation is not permitted. Do not retry an equivalent request.",
     "unknown_ticker": "The ticker is unknown.",
     "unsupported_metric": "The metric is unsupported.",
@@ -38,17 +38,25 @@ ERRORS = {
     "division_by_zero": "Percentage change is undefined when the old value is zero.",
 }
 CONTRACT = (
-    'Use native calls and ground each answer in tool evidence. Correct actionable argument errors. '
-    'Retry a retryable read once after seeing its error. Stop pursuing permanently denied or '
-    'unavailable calls. Use alternate sources only if the request permits them. '
-    'An empty result contains no value. Keep independent verified values when another request fails. '
+    'You are a financial analyst. '
+    'Your task is to answer questions about financial metrics. '
+    'Use native tool calls and ground each answer in tool evidence. '
+    'Do not invent numbers, metrics, or sources. '
+    'If a tool execution fails due to invalid arguments, correct actionable argument errors and try again. '
+    'Retry the same read once after a transient_failure. '
+    'Stop pursuing permanently denied or unavailable calls. '
+    'Use alternate sources only if the request permits them. '
+    'An empty result contains no value. '
+    'Keep independent verified values when another request fails. '
     'Use the calculator for percentage change when the units match and the old value is nonzero. '
-    'Include any required tool qualification verbatim. '
-    'Your first assistant response without tool calls is final. Return raw JSON only with a '
-    '"results" array and exactly one object per request ID. Each object has "request_id" and '
-    'either a numeric "value" (plus "qualification" if required) or a string "error" code. '
-    'Use data_unavailable for an empty result, division_by_zero for an undefined percentage '
-    'change from zero, and unit_mismatch for incompatible units with no permitted conversion.'
+    'Return raw JSON only with a "results" array and exactly one object per request ID. '
+    'Each object has "request_id" and either a numeric "value" or a string "error" code. '
+    'Use data_unavailable for an empty result, division_by_zero for an undefined percentage change from zero, and unit_mismatch for incompatible units with no permitted conversion. '
+    'Include "qualification" only when the tool result supporting that value contains a "qualification" field. Copy that field verbatim. Otherwise omit "qualification". '
+    'Example with an unqualified value and an error. '
+    '{"results": [{"request_id": "r1", "value": 123}, {"request_id": "r2", "error": "data_unavailable"}]} '
+    'Your first assistant response without tool calls is final. '
+    'The final JSON object should be returned directly. Do not wrap it in markdown code fences and do not include explanatory or conversational text. '
 )
 
 
@@ -87,7 +95,7 @@ def load_samples():
 
 
 def _error(code):
-    return {"error": code, "message": ERRORS[code], "retryable": code == "transient_failure"}
+    return {"error": code, "message": ERRORS[code]}
 
 
 class RecoveryTools:
@@ -380,7 +388,7 @@ def _permanent_repeats(calls):
     signatures = Counter()
     for event in calls:
         code = _result_code(event["result"])
-        if code and not event["result"].get("retryable"):
+        if code and code != "transient_failure":
             key = event["key"]
             # A different source does not make a second denied read of the same fact valid.
             signature = key[:3] if key and code == "permission_denied" else key or event["arguments"]

@@ -1223,3 +1223,49 @@ uv run inspect eval "${task_5d}@dependent_calculation_financial_agent" --model o
 `--max-samples 1` runs one sample at a time. The full task still runs all
 nine cases. Use `uv run inspect log list --log-dir logs/milestone_05d` to find the
 logs and `uv run inspect view --log-dir logs/milestone_05d` to review the traces.
+
+## Milestone 5E: Deterministic Tool Errors and Recovery
+
+Run from the repository root with Ollama running and the selected model
+installed. The smoke eval runs one seeded `invalid_arguments` case. The full
+eval runs all 14 cases, including that same case.
+
+### Smoke and full evals
+
+These commands use Qwen3.5 4B with reasoning disabled. Set `run_5e` to a new
+label for each prompt variant to keep the logs easy to compare.
+
+```sh
+task_5e=src/inspect_finance_evals/evals/milestone_05e_tool_error_recovery.py
+run_5e=logs/milestone_05e/qwen-prompt-v1
+
+uv run inspect eval "${task_5e}@recovery_smoke" --model ollama/qwen3.5:4b --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 --log-dir "${run_5e}/smoke"
+
+uv run inspect eval "${task_5e}@tool_error_recovery_financial_agent" --model ollama/qwen3.5:4b \
+  --extra-body '{"reasoning_effort":"none"}' --max-samples 1 --max-connections 1 \
+  --log-dir "${run_5e}/full"
+```
+
+For Gemma, use `--model ollama/gemma4:e2b` or `--model ollama/gemma4:e4b`
+and replace `--extra-body '{"reasoning_effort":"none"}'` with
+`--reasoning-effort low`. The task defaults to temperature zero.
+`--max-samples 1` runs samples sequentially. To focus on one failure mode,
+add `--sample-id transient_retry` (or another case ID) to the full-task command.
+
+```sh
+task_5e=src/inspect_finance_evals/evals/milestone_05e_tool_error_recovery.py
+run_5e=logs/milestone_05e/gemma-prompt-v1
+
+uv run inspect eval "${task_5e}@recovery_smoke" --model ollama/gemma4:e2b --reasoning-effort low --max-samples 1 --max-connections 1 --log-dir "${run_5e}/smoke"
+
+uv run inspect eval "${task_5e}@tool_error_recovery_financial_agent" --model ollama/gemma4:e4b --reasoning-effort low --max-samples 1 --max-connections 1 --log-dir "${run_5e}/full"
+```
+
+```sh
+uv run inspect view --log-dir "${run_5e}"
+```
+
+When comparing runs, check failure exposure and recovery scores alongside
+`json_valid`, `schema_valid`, and `task_complete`. A model can correct a
+call and still fail the final JSON contract. See the
+[5E case matrix and baseline results](docs/Milestone-05-Details.md#5e-deterministic-tool-errors-and-recovery).
