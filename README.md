@@ -4,6 +4,12 @@ A hands-on project for learning how to evaluate AI agents with [Inspect AI](http
 
 Financial statements, earnings calls, and company news provide concrete source material for checking numbers, claims, and tool actions. Each milestone adds a capability or failure mode and shows how to measure it. The project is in progress, with runnable evals through deterministic tool-error recovery in milestone 5E.
 
+## Why small local models?
+
+Frontier models would likely pass many of the early evals, leaving fewer failures to investigate. Small models running in Ollama make it easier to observe what happens near the limits of a model's capabilities. What is the smallest, least expensive model that meets the task's quality bar? How does it fail, and which guardrails help it recover or keep a mistake from propagating?
+
+Local runs incur no API charges, so you can repeat experiments freely with the hardware you have. The main costs of learning are your time and access to a machine with suitable hardware.
+
 ## Quickstart
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Ollama](https://ollama.com/download). From the repository root, install the pinned Python version and project dependencies.
