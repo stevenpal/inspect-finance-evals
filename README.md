@@ -1,8 +1,12 @@
-# Inspect Finance Evals
+# Inspect Finance Evals - AI Agent Evaluation & Reliability
 
-A hands-on project for learning how to evaluate AI agents with [Inspect AI](https://inspect.aisi.org.uk/). It starts with single-turn financial extraction and builds toward multi-turn agents that use tools and memory, then systems where multiple agents coordinate.
+A self-directed technical exploration of AI agent evaluation, reliability, and safety using [Inspect AI](https://inspect.aisi.org.uk/) and local language models.
 
-Financial statements, earnings calls, and company news provide concrete source material for checking numbers, claims, and tool actions. Each milestone adds a capability or failure mode and shows how to measure it. The project is in progress, with runnable evals through deterministic tool-error recovery in milestone 5E.
+The project investigates how evaluation methodologies and guardrails must evolve as AI systems progress from simple single-turn tasks to autonomous agents with tools, state, memory, and multi-agent coordination.
+
+Financial data provides a domain with verifiable ground truth, complex reasoning requirements, and meaningful failure modes. Each milestone introduces a controlled increase in complexity, enabling reproducible experiments, systematic failure analysis, and comparisons across models and agent architectures.
+
+The project is ongoing, with runnable evaluations currently covering financial extraction, structured outputs, summarization, tool-use trajectories, and tool-error recovery.
 
 ## Why small local models?
 
